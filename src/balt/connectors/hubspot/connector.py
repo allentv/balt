@@ -23,7 +23,7 @@ constructor seam instead of touching the network.
 import json
 import math
 from collections.abc import Callable, Iterator, Mapping
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
@@ -380,7 +380,7 @@ def _parse_timestamp(field: pa.Field, value: Any, stream: str) -> datetime:
             f"stream {stream!r}: field {field.name!r} must be a datetime, "
             f"got {type(value).__name__}"
         )
-    return datetime.fromtimestamp(epoch_ms / 1000, tz=timezone.utc)
+    return datetime.fromtimestamp(epoch_ms / 1000, tz=UTC)
 
 
 def _send(

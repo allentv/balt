@@ -35,7 +35,7 @@ Conventions and caveats:
 """
 
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 from urllib.parse import parse_qs, unquote, urlparse
 
@@ -246,7 +246,7 @@ def _delete_partitions(cursor: Any, relation: str, spec: StreamSpec, table: pa.T
 def _bind(value: Any) -> Any:
     """Adapt a value for binding: aware datetimes become UTC wall-clock naive."""
     if isinstance(value, datetime) and value.tzinfo is not None:
-        return value.astimezone(timezone.utc).replace(tzinfo=None)
+        return value.astimezone(UTC).replace(tzinfo=None)
     return value
 
 

@@ -1,7 +1,7 @@
 """End-to-end tests for the DuckDB writer against real DuckDB databases (tmp_path)."""
 
 import sys
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -14,8 +14,6 @@ from balt import ExtractResult, StreamSpec
 from balt.contracts import WriteMode
 from balt.writers import duckdb as duckdb_writer
 from balt.writers.duckdb import write_duckdb
-
-UTC = timezone.utc
 
 SCHEMA = pa.schema(
     [

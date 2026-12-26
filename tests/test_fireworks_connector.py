@@ -7,7 +7,7 @@ like the real API), so no network or real credentials are involved.
 
 import json
 from collections.abc import Mapping
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
@@ -24,8 +24,6 @@ from balt.connectors.fireworks import (
 )
 from balt.contracts import ExtractWindow, as_batch_reader
 from balt.testing import assert_connector_contract
-
-UTC = timezone.utc
 
 API_KEY_ENV = "BALT_FIREWORKS_API_KEY"
 ACCOUNT_ID_ENV = "BALT_FIREWORKS_ACCOUNT_ID"

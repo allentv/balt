@@ -7,7 +7,7 @@ pattern for the three server databases.
 """
 
 import sys
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from decimal import Decimal
 from typing import Any
 
@@ -17,8 +17,6 @@ import pytest
 
 from balt.contracts import ExtractResult, StreamSpec
 from balt.writers.sqlserver import write_sqlserver
-
-UTC = timezone.utc
 
 DSN = "sqlserver://sa:secret@dbhost/balt"
 
@@ -340,7 +338,7 @@ def test_connect_settings_use_utc_and_transactions(monkeypatch: pytest.MonkeyPat
     _, calls = _install(monkeypatch)
     write_sqlserver(spec, _result(ROWS), dsn=DSN, table="events")
     kwargs = calls[0]
-    assert kwargs["use_tz"] is timezone.utc  # required: pytds rejects tz-aware params otherwise
+    assert kwargs["use_tz"] is UTC  # required: pytds rejects tz-aware params otherwise
     assert kwargs["autocommit"] is False
     assert kwargs["dsn"] == "dbhost"
     assert kwargs["port"] == 1433  # default when the DSN omits it

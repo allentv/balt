@@ -8,7 +8,7 @@ objects), no network, no real credentials.
 import io
 import json
 from collections.abc import Mapping
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from email.message import Message
 from typing import Any
 from urllib.error import HTTPError, URLError
@@ -22,8 +22,6 @@ from balt.connectors.google_ads import (
 )
 from balt.contracts import ExtractWindow
 from balt.testing import assert_connector_contract
-
-UTC = timezone.utc
 
 WINDOW = ExtractWindow(
     start=datetime(2026, 1, 1, tzinfo=UTC),

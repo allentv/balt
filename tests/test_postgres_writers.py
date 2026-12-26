@@ -9,7 +9,7 @@ and the SPEC 4.4 empty-load branches.
 
 import sys
 from collections.abc import Callable, Iterator
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from typing import Any
 
 import psycopg
@@ -18,8 +18,6 @@ import pytest
 
 from balt.contracts import StreamSpec
 from balt.writers.postgres import write_postgres
-
-UTC = timezone.utc
 
 DSN = "postgresql://user:secret@db-host:5432/balt"
 

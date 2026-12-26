@@ -7,7 +7,7 @@ pattern for the three server databases.
 """
 
 import sys
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Any
 
@@ -17,8 +17,6 @@ import pytest
 
 from balt.contracts import ExtractResult, StreamSpec
 from balt.writers.mysql import write_mysql
-
-UTC = timezone.utc
 
 DSN = "mysql://user:secret@dbhost:3307/balt"
 

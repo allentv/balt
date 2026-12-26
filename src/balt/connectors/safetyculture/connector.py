@@ -37,7 +37,7 @@ import urllib.parse
 import urllib.request
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 import pyarrow as pa
@@ -165,8 +165,8 @@ class SafetyCultureConnector:
         spec = self._resolve(stream)
         token, base_url = self._config()
         headers = {"Authorization": f"Bearer {token}", "Accept": "application/json"}
-        start = window.start.astimezone(timezone.utc)
-        end = window.end.astimezone(timezone.utc)
+        start = window.start.astimezone(UTC)
+        end = window.end.astimezone(UTC)
         # Every page is fetched and validated before the first batch exists:
         # a failed page anywhere in the pagination raises with zero batches.
         rows: list[dict[str, Any]] = []
@@ -290,7 +290,7 @@ def _first_request_url(base_url: str, window: ExtractWindow) -> str:
 
 def _rfc3339(moment: datetime) -> str:
     """Format a UTC instant as RFC 3339 with a ``Z`` suffix, lossless to the microsecond."""
-    return moment.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+    return moment.astimezone(UTC).isoformat().replace("+00:00", "Z")
 
 
 def _join_next_page(base_url: str, next_page: str) -> str:
@@ -409,8 +409,8 @@ def _parse_timestamp(value: Any, stream: str, column: str) -> datetime | None:
             f"stream {stream!r}: field {column!r} has an unparseable timestamp {value!r}"
         ) from exc
     if parsed.tzinfo is None:
-        parsed = parsed.replace(tzinfo=timezone.utc)
-    return parsed.astimezone(timezone.utc)
+        parsed = parsed.replace(tzinfo=UTC)
+    return parsed.astimezone(UTC)
 
 
 def _batches(rows: list[dict[str, Any]], schema: pa.Schema) -> list[pa.RecordBatch]:

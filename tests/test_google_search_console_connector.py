@@ -9,7 +9,7 @@ the declared dimensions, click-descending row order, extra response fields).
 import io
 import json
 from collections.abc import Mapping
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from email.message import Message
 from typing import Any
 from urllib.error import HTTPError, URLError
@@ -24,8 +24,6 @@ from balt.connectors.google_search_console import (
 from balt.connectors.google_search_console.connector import GoogleSearchConsoleAPIError
 from balt.contracts import ExtractWindow
 from balt.testing import assert_connector_contract
-
-UTC = timezone.utc
 
 SITE_URL = "sc-domain:example.com"
 ACCESS_TOKEN = "gsc-token"

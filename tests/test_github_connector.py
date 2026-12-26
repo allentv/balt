@@ -12,7 +12,7 @@ import json
 import urllib.error
 import urllib.parse
 from collections.abc import Mapping
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 from email.message import Message
 from typing import Any
 
@@ -23,8 +23,6 @@ from balt import ExtractWindow, StreamSpec, as_batch_reader
 from balt.connectors.github import ISSUES_SPEC, GitHubConnector, GitHubSettings
 from balt.connectors.github.connector import GitHubAPIError, TransportResponse
 from balt.testing import assert_connector_contract
-
-UTC = timezone.utc
 
 TOKEN = "sanitized-github-token"
 REPOSITORY = "example-org/example-repo"

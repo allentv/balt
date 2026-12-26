@@ -11,7 +11,7 @@ bucket init), Lakekeeper (Iceberg REST: migrate, server, bootstrap, warehouse).
 
 import json
 import os
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 from urllib.request import urlopen
@@ -34,7 +34,6 @@ pytestmark = pytest.mark.integration
 # for the test process (honored by aws-config and botocore alike).
 os.environ.setdefault("AWS_EC2_METADATA_DISABLED", "true")
 
-UTC = timezone.utc
 
 # One endpoint for every vantage point (see compose.integration.yaml).
 S3_ENDPOINT = "http://172.30.50.10:9000"

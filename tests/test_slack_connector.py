@@ -11,7 +11,7 @@ rather than hand-copied epoch literals.
 import json
 import urllib.parse
 from collections.abc import Callable, Mapping
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from email.message import Message
 from typing import Any
 from urllib.error import HTTPError
@@ -29,8 +29,6 @@ from balt.connectors.slack import (
 from balt.connectors.slack.connector import Transport
 from balt.contracts import StreamSpec
 from balt.testing import assert_connector_contract
-
-UTC = timezone.utc
 
 TOKEN = "xoxb-sanitized-test-token"
 APPROVALS = "C0APPROVALS"

@@ -39,7 +39,7 @@ import urllib.parse
 import urllib.request
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass, replace
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pyarrow as pa
@@ -296,8 +296,8 @@ def _fetch_rows(
 
 def _request_payload(definition: GooglePlayConsoleStream, window: ExtractWindow) -> dict[str, Any]:
     """Query body: HOURLY UTC bounds derived from the window + declared projection."""
-    start = window.start.astimezone(timezone.utc)
-    end = window.end.astimezone(timezone.utc)
+    start = window.start.astimezone(UTC)
+    end = window.end.astimezone(UTC)
     return {
         "timeline_spec": {
             "aggregation_period": _HOURLY,
@@ -562,7 +562,7 @@ def _bucket_start(stream: str, raw: Any) -> Any:
             int(raw.get("hours", 0)),
             int(raw.get("minutes", 0)),
             int(raw.get("seconds", 0)),
-            tzinfo=timezone.utc,
+            tzinfo=UTC,
         )
     except (TypeError, ValueError) as exc:
         raise ValueError(

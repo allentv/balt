@@ -26,7 +26,7 @@ import urllib.parse
 import urllib.request
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pyarrow as pa
@@ -42,7 +42,7 @@ _TOKEN_ENV = "BALT_SLACK_BOT_TOKEN"
 _ENDPOINT = "https://slack.com/api/conversations.history"
 _PAGE_LIMIT = 200
 _BATCH_ROWS = 10_000
-_EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
+_EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
 # Fields every message must carry; thread_ts/reply_count are sparse (NULL when absent).
 _REQUIRED_FIELDS = ("ts", "user", "text", "type")
 _MISSING_TOKEN = f"no Slack bot token: pass token=... to the constructor or set {_TOKEN_ENV}"

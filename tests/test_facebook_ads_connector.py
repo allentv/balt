@@ -7,7 +7,7 @@ credentials.
 
 import json
 from collections.abc import Mapping
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from typing import Any
 from urllib.error import URLError
 from urllib.parse import parse_qs, urlsplit
@@ -24,8 +24,6 @@ from balt.connectors.facebook_ads import (
 )
 from balt.contracts import ExtractWindow, as_batch_reader
 from balt.testing import assert_connector_contract
-
-UTC = timezone.utc
 
 TOKEN = "test-access-token"
 ACCOUNT = "[PHONE]"

@@ -7,7 +7,7 @@ payloads, no network, no real credentials.
 import base64
 import io
 import json
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from email.message import Message
 from typing import Any
 from urllib.error import HTTPError, URLError
@@ -19,8 +19,6 @@ import pytest
 from balt.connectors.hibob import TIME_OFF_CHANGES_SPEC, HiBobConnector, HiBobSettings
 from balt.contracts import ExtractWindow, StreamSpec, to_table
 from balt.testing import assert_connector_contract
-
-UTC = timezone.utc
 
 WINDOW = ExtractWindow(
     start=datetime(2026, 1, 1, 10, tzinfo=UTC),

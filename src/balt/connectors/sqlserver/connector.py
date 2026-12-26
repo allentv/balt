@@ -15,7 +15,7 @@ import os
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass
-from datetime import timezone
+from datetime import UTC
 from typing import Any
 from urllib.parse import parse_qsl, unquote, urlparse
 
@@ -159,7 +159,7 @@ class SqlServerConnector:
                 password=target.password,
                 database=target.database,
                 as_dict=True,
-                use_tz=timezone.utc,
+                use_tz=UTC,
                 autocommit=True,
                 cafile=target.cafile,
                 validate_host=target.validate_host,

@@ -10,7 +10,7 @@ import json
 import urllib.error
 import urllib.parse
 from collections.abc import Callable, Mapping
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from typing import Any
 
 import pyarrow as pa
@@ -26,8 +26,6 @@ from balt.connectors.safetyculture import (
 from balt.connectors.safetyculture.connector import Transport, TransportResponse
 from balt.contracts import StreamSpec
 from balt.testing import assert_connector_contract
-
-UTC = timezone.utc
 
 TOKEN = "sc-sanitized-test-token"
 DEFAULT_BASE_URL = "https://api.mitti.com"

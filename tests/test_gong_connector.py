@@ -11,7 +11,7 @@ import base64
 import json
 import urllib.error
 from collections.abc import Iterator, Mapping
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
@@ -21,8 +21,6 @@ import pytest
 from balt.connectors.gong import CALLS_SPEC, GongConnector, GongSettings, TransportResponse
 from balt.contracts import ExtractWindow, to_table
 from balt.testing import assert_connector_contract
-
-UTC = timezone.utc
 
 BASE_URL = "https://example.api.gong.io"
 ACCESS_KEY = "sanitized-gong-access-key"

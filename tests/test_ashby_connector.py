@@ -13,7 +13,7 @@ import base64
 import json
 import urllib.error
 from collections.abc import Iterator
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from typing import Any
 
 import pyarrow as pa
@@ -27,8 +27,6 @@ from balt.connectors.ashby import (
 )
 from balt.contracts import ExtractWindow
 from balt.testing import assert_connector_contract
-
-UTC = timezone.utc
 
 BASE_URL = "https://api.ashbyhq.com"
 API_KEY = "sanitized-ashby-api-key"

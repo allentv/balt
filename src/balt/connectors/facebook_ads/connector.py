@@ -27,7 +27,7 @@ constructor seam instead of touching the network.
 import json
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
@@ -307,8 +307,8 @@ def _insights_url(
     endpoint: str, definition: FacebookAdsStream, spec: StreamSpec, window: ExtractWindow
 ) -> str:
     """Build the insights URL: inclusive window dates, level, projection, page size."""
-    since = window.start.astimezone(timezone.utc).date().isoformat()
-    until = window.end.astimezone(timezone.utc).date().isoformat()
+    since = window.start.astimezone(UTC).date().isoformat()
+    until = window.end.astimezone(UTC).date().isoformat()
     time_ranges = json.dumps([{"since": since, "until": until}], separators=(",", ":"))
     # event_date is derived locally; the API only knows the declared source fields.
     fields = [name for name in spec.schema.names if name != _EVENT_DATE]
@@ -369,7 +369,7 @@ def _coerce(field: pa.Field, value: Any, stream: str) -> Any:
                 f"stream {stream!r}: field {field.name!r} has an unparseable date {value!r}"
             ) from exc
         # Insights days are daily aggregates: materialize UTC midnight of the day.
-        return datetime.combine(day, datetime.min.time(), tzinfo=timezone.utc)
+        return datetime.combine(day, datetime.min.time(), tzinfo=UTC)
     if pa.types.is_integer(field_type):
         try:
             return int(value)

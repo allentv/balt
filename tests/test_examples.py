@@ -1,7 +1,7 @@
 """Guardrails for the examples suite.
 
 Deliberately dependency-free beyond the balt core (pyarrow + pytest): every
-example is AST-parsed and compiled against the Python 3.10 grammar, orchestrator
+example is AST-parsed and compiled against the Python 3.13 grammar, orchestrator
 imports are confined to their own folder, windows are never taken from the wall
 clock, and the plain-Python example is executed end to end against a mock
 connector — no orchestrator installed, no network.
@@ -10,7 +10,7 @@ connector — no orchestrator installed, no network.
 import ast
 import runpy
 from collections.abc import Iterator
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -47,7 +47,7 @@ def _example_files() -> list[Path]:
 
 def _parse(path: Path) -> ast.Module:
     source = path.read_text(encoding="utf-8")
-    return ast.parse(source, filename=str(path), feature_version=(3, 10))
+    return ast.parse(source, filename=str(path), feature_version=(3, 13))
 
 
 def _imported_roots(tree: ast.Module) -> set[str]:
@@ -113,7 +113,6 @@ def test_no_example_reads_the_wall_clock() -> None:
 
 # --- 4. the plain example runs end to end against a mock connector ----------
 
-UTC = timezone.utc
 
 _SEED_ROWS: list[dict[str, Any]] = [
     {

@@ -6,7 +6,7 @@ pages, no network, no real credentials.
 
 import io
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from email.message import Message
 from typing import Any
 from urllib.error import HTTPError, URLError
@@ -22,8 +22,6 @@ from balt.connectors.hubspot import (
 )
 from balt.contracts import ExtractWindow, StreamSpec
 from balt.testing import assert_connector_contract
-
-UTC = timezone.utc
 
 SEARCH_URL = "https://api.hubspot.com/crm/objects/2026-09/contacts/search"
 

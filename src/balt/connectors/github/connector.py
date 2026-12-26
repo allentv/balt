@@ -27,7 +27,7 @@ import urllib.parse
 import urllib.request
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any, cast
 
 import pyarrow as pa
@@ -168,8 +168,8 @@ class GitHubConnector:
             )
         if repository.count("/") != 1 or not all(repository.split("/")):
             raise ValueError(f"GitHub repository must be 'owner/repo', got {repository!r}")
-        start = window.start.astimezone(timezone.utc)
-        end = window.end.astimezone(timezone.utc)
+        start = window.start.astimezone(UTC)
+        end = window.end.astimezone(UTC)
         headers = {
             "Authorization": f"Bearer {token}",
             "Accept": "application/vnd.github+json",
@@ -237,7 +237,7 @@ def _page_url(repository: str, start: datetime, page: int) -> str:
             "state": "all",
             "sort": "updated",
             "direction": "asc",
-            "since": start.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "since": start.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "per_page": str(_PER_PAGE),
             "page": str(page),
         }
@@ -346,8 +346,8 @@ def _parse_timestamp(spec: StreamSpec, column: str, value: Any, url: str) -> dat
             f"timestamp: {value!r}"
         ) from exc
     if parsed.tzinfo is None:
-        parsed = parsed.replace(tzinfo=timezone.utc)
-    return parsed.astimezone(timezone.utc)
+        parsed = parsed.replace(tzinfo=UTC)
+    return parsed.astimezone(UTC)
 
 
 def _pluck(value: Any, key: str) -> list[str]:

@@ -22,7 +22,7 @@ core dependency set stays pyarrow-only.
 import json
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode
@@ -235,8 +235,8 @@ def _hour_bounds(window: ExtractWindow) -> tuple[datetime, datetime]:
     not already whole, so the request bounds satisfy the endpoint's whole-hour
     requirement without ever leaking outside the window's intent.
     """
-    start = window.start.astimezone(timezone.utc)
-    end = window.end.astimezone(timezone.utc)
+    start = window.start.astimezone(UTC)
+    end = window.end.astimezone(UTC)
     start = start.replace(minute=0, second=0, microsecond=0)
     if end.minute or end.second or end.microsecond:
         end = end.replace(minute=0, second=0, microsecond=0) + timedelta(hours=1)
@@ -532,4 +532,4 @@ def _order_key(row: dict[str, Any]) -> tuple[str, datetime]:
 
 
 def _iso(value: datetime) -> str:
-    return value.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+    return value.astimezone(UTC).isoformat().replace("+00:00", "Z")

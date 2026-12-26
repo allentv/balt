@@ -10,7 +10,7 @@ window-parameter, ordering, batching, and temporal-normalization cases.
 
 import sys
 from collections.abc import Iterator
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 import neo4j
@@ -22,8 +22,6 @@ from neo4j.time import DateTime
 from balt.connectors.neo4j import Neo4jConnector, Neo4jStream
 from balt.contracts import ExtractWindow, StreamSpec
 from balt.testing import assert_connector_contract
-
-UTC = timezone.utc
 
 SCHEMA = pa.schema(
     [

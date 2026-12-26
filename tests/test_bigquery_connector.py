@@ -7,7 +7,7 @@ idempotent / error) is joined by the fifth schema-drift case from AGENTS.md.
 """
 
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 import google.api_core.exceptions
@@ -17,8 +17,6 @@ import pytest
 from balt.connectors.bigquery import BigQueryConnector, BigQueryStream
 from balt.contracts import ExtractWindow, StreamSpec
 from balt.testing import assert_connector_contract
-
-UTC = timezone.utc
 
 SCHEMA = pa.schema(
     [

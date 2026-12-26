@@ -10,7 +10,7 @@ import base64
 import json
 import urllib.error
 from collections.abc import Iterator
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
@@ -20,8 +20,6 @@ import pytest
 from balt.connectors.jira import ISSUES_SPEC, JiraConnector, JiraSettings
 from balt.contracts import ExtractWindow, to_table
 from balt.testing import assert_connector_contract
-
-UTC = timezone.utc
 
 BASE_URL = "https://example.atlassian.net"
 EMAIL = "bot@example.com"

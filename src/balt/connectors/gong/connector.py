@@ -33,7 +33,7 @@ import urllib.parse
 import urllib.request
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 import pyarrow as pa
@@ -193,8 +193,8 @@ class GongConnector:
         window: ExtractWindow,
     ) -> Iterator[pa.RecordBatch]:
         params = {
-            "fromDateTime": window.start.astimezone(timezone.utc).isoformat(),
-            "toDateTime": window.end.astimezone(timezone.utc).isoformat(),
+            "fromDateTime": window.start.astimezone(UTC).isoformat(),
+            "toDateTime": window.end.astimezone(UTC).isoformat(),
         }
         rows: list[dict[str, Any]] = []
         cursor: str | None = None
@@ -395,5 +395,5 @@ def _parse_timestamp(value: Any, stream: str, column: str) -> datetime | None:
             f"stream {stream!r}: field {column!r} has an unparseable timestamp {value!r}"
         ) from exc
     if parsed.tzinfo is None:
-        parsed = parsed.replace(tzinfo=timezone.utc)
-    return parsed.astimezone(timezone.utc)
+        parsed = parsed.replace(tzinfo=UTC)
+    return parsed.astimezone(UTC)

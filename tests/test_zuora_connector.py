@@ -6,7 +6,7 @@ sanitized inline JSON pages, no network, no real credentials.
 
 import io
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from email.message import Message
 from typing import Any
 from urllib.error import HTTPError, URLError
@@ -17,8 +17,6 @@ import pytest
 from balt.connectors.zuora import INVOICES_SPEC, ZuoraConnector, ZuoraSettings
 from balt.contracts import ExtractWindow
 from balt.testing import assert_connector_contract
-
-UTC = timezone.utc
 
 WINDOW = ExtractWindow(
     start=datetime(2026, 1, 1, 10, tzinfo=UTC),

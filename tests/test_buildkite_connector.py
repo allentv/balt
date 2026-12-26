@@ -12,7 +12,7 @@ import json
 import urllib.error
 import urllib.parse
 from collections.abc import Mapping
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from email.message import Message
 from typing import Any
 
@@ -23,8 +23,6 @@ from balt import ExtractWindow, StreamSpec, as_batch_reader
 from balt.connectors.buildkite import BUILDS_SPEC, BuildkiteConnector, BuildkiteSettings
 from balt.connectors.buildkite.connector import BuildkiteAPIError, TransportResponse
 from balt.testing import assert_connector_contract
-
-UTC = timezone.utc
 
 API_TOKEN = "sanitized-buildkite-token"
 ORG_SLUG = "example-org"

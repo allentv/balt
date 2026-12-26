@@ -8,7 +8,7 @@ real credentials are involved.
 
 import json
 from collections.abc import Mapping
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
@@ -25,8 +25,6 @@ from balt.connectors.x_ads import (
 )
 from balt.contracts import ExtractWindow, StreamSpec, as_batch_reader
 from balt.testing import assert_connector_contract
-
-UTC = timezone.utc
 
 ACCESS_TOKEN_ENV = "BALT_X_ADS_ACCESS_TOKEN"
 ACCOUNT_ID_ENV = "BALT_X_ADS_ACCOUNT_ID"

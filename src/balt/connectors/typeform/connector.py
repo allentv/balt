@@ -30,7 +30,7 @@ import urllib.parse
 import urllib.request
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pyarrow as pa
@@ -184,7 +184,7 @@ def _bound(moment: datetime, *, up: bool) -> str:
     ``up=False`` floors to the second; ``up=True`` ceils it — widening only,
     because both ``since`` and ``until`` are inclusive at the API.
     """
-    utc = moment.astimezone(timezone.utc)
+    utc = moment.astimezone(UTC)
     if up and utc.microsecond:
         utc += timedelta(seconds=1)
     return utc.replace(microsecond=0).strftime("%Y-%m-%dT%H:%M:%S")
@@ -325,8 +325,8 @@ def _parse_timestamp(value: Any, stream: str, column: str) -> datetime:
             f"stream {stream!r}: field {column!r} has an unparseable timestamp {value!r}"
         ) from exc
     if parsed.tzinfo is None:
-        parsed = parsed.replace(tzinfo=timezone.utc)
-    return parsed.astimezone(timezone.utc)
+        parsed = parsed.replace(tzinfo=UTC)
+    return parsed.astimezone(UTC)
 
 
 def _batches(rows: list[dict[str, Any]], schema: pa.Schema) -> list[pa.RecordBatch]:

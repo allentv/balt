@@ -10,7 +10,7 @@ Plus harness rejection cases (duplicate/empty/mismatched streams).
 
 import json
 import subprocess
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -21,8 +21,6 @@ from pyarrow import json as pa_json
 from balt import ExtractResult, ExtractWindow, StreamSpec, as_batch_reader
 from balt._cli import CliExecutionError, run_cli
 from balt.testing import assert_connector_contract
-
-UTC = timezone.utc
 
 POPULATED_WINDOW = ExtractWindow(
     start=datetime(2026, 1, 1, 10, tzinfo=UTC),

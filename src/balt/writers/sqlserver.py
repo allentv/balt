@@ -25,13 +25,13 @@ Conventions and caveats:
   merge into tables this writer created, or add the unique key first.
 - ``timestamp(tz='UTC')`` maps to ``DATETIMEOFFSET(6)``; aware UTC
   datetimes are bound unchanged. The connection opens with
-  ``use_tz=timezone.utc``, which is required — pytds raises ``DataError``
+  ``use_tz=UTC``, which is required — pytds raises ``DataError``
   when binding tz-aware parameters without it.
 """
 
 import re
 from dataclasses import dataclass
-from datetime import timezone
+from datetime import UTC
 from typing import Any
 from urllib.parse import parse_qsl, unquote, urlparse
 
@@ -94,7 +94,7 @@ def write_sqlserver(
         password=target.password,
         database=target.database,
         autocommit=False,
-        use_tz=timezone.utc,
+        use_tz=UTC,
         cafile=target.cafile,
         validate_host=target.validate_host,
         enc_login_only=target.enc_login_only,

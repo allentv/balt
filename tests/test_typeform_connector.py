@@ -11,7 +11,7 @@ hand-copied literals.
 import json
 import urllib.parse
 from collections.abc import Callable, Mapping
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from typing import Any
 from urllib.error import URLError
 
@@ -28,8 +28,6 @@ from balt.connectors.typeform import (
 from balt.connectors.typeform.connector import Transport
 from balt.contracts import StreamSpec
 from balt.testing import assert_connector_contract
-
-UTC = timezone.utc
 
 TOKEN = "tf-sanitized-test-token"
 FEEDBACK = "form-feedback"

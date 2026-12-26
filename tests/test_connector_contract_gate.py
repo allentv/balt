@@ -19,7 +19,7 @@ behavior-level check in each connector's own test module.
 import importlib
 import inspect
 from collections.abc import Callable
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import cast
 
@@ -38,8 +38,8 @@ from balt.contracts import Connector, ExtractWindow, StreamSpec
 from balt.testing import assert_connector_contract
 
 CANONICAL_WINDOW = ExtractWindow(
-    start=datetime(2026, 1, 1, 0, tzinfo=timezone.utc),
-    end=datetime(2026, 1, 1, 1, tzinfo=timezone.utc),
+    start=datetime(2026, 1, 1, 0, tzinfo=UTC),
+    end=datetime(2026, 1, 1, 1, tzinfo=UTC),
 )
 
 
@@ -99,7 +99,7 @@ def _postgres_contract_case(monkeypatch: pytest.MonkeyPatch) -> Connector:
         ),
     )
     rows: list[dict[str, object]] = [
-        {"id": 1, "event_ts": datetime(2026, 1, 1, 0, 30, tzinfo=timezone.utc)}
+        {"id": 1, "event_ts": datetime(2026, 1, 1, 0, 30, tzinfo=UTC)}
     ]
 
     class _Cursor:
@@ -149,7 +149,7 @@ def _redshift_contract_case(monkeypatch: pytest.MonkeyPatch) -> Connector:
         ),
     )
     rows: list[dict[str, object]] = [
-        {"id": 1, "event_ts": datetime(2026, 1, 1, 0, 30, tzinfo=timezone.utc)}
+        {"id": 1, "event_ts": datetime(2026, 1, 1, 0, 30, tzinfo=UTC)}
     ]
 
     class _Cursor:
@@ -197,7 +197,7 @@ def _bigquery_contract_case(monkeypatch: pytest.MonkeyPatch) -> Connector:
         ),
     )
     rows: list[dict[str, object]] = [
-        {"id": 1, "event_ts": datetime(2026, 1, 1, 0, 30, tzinfo=timezone.utc)}
+        {"id": 1, "event_ts": datetime(2026, 1, 1, 0, 30, tzinfo=UTC)}
     ]
 
     class _Job:
@@ -229,7 +229,7 @@ def _mysql_contract_case(monkeypatch: pytest.MonkeyPatch) -> Connector:
         ),
     )
     rows: list[dict[str, object]] = [
-        {"id": 1, "event_ts": datetime(2026, 1, 1, 0, 30, tzinfo=timezone.utc)}
+        {"id": 1, "event_ts": datetime(2026, 1, 1, 0, 30, tzinfo=UTC)}
     ]
 
     class _Cursor:
@@ -277,7 +277,7 @@ def _neo4j_contract_case(monkeypatch: pytest.MonkeyPatch) -> Connector:
         ),
     )
     rows: list[dict[str, object]] = [
-        {"id": 1, "event_ts": datetime(2026, 1, 1, 0, 30, tzinfo=timezone.utc)}
+        {"id": 1, "event_ts": datetime(2026, 1, 1, 0, 30, tzinfo=UTC)}
     ]
 
     class _Record:
@@ -348,7 +348,7 @@ def _sqlserver_contract_case(monkeypatch: pytest.MonkeyPatch) -> Connector:
         ),
     )
     rows: list[dict[str, object]] = [
-        {"id": 1, "event_ts": datetime(2026, 1, 1, 0, 30, tzinfo=timezone.utc)}
+        {"id": 1, "event_ts": datetime(2026, 1, 1, 0, 30, tzinfo=UTC)}
     ]
 
     class _Cursor:
@@ -399,7 +399,7 @@ def _iceberg_contract_case(monkeypatch: pytest.MonkeyPatch) -> Connector:
         ),
     )
     rows: list[dict[str, object]] = [
-        {"id": 1, "event_ts": datetime(2026, 1, 1, 0, 30, tzinfo=timezone.utc)}
+        {"id": 1, "event_ts": datetime(2026, 1, 1, 0, 30, tzinfo=UTC)}
     ]
     source_schema = Schema(
         NestedField(1, "id", LongType(), required=False),
@@ -617,7 +617,7 @@ def _slack_contract_case(monkeypatch: pytest.MonkeyPatch) -> Connector:
 
     monkeypatch.setenv("BALT_SLACK_BOT_TOKEN", "gate-bot-token")
 
-    ts = f"{datetime(2026, 1, 1, 0, 2, 30, tzinfo=timezone.utc).timestamp():.6f}"
+    ts = f"{datetime(2026, 1, 1, 0, 2, 30, tzinfo=UTC).timestamp():.6f}"
     body = json.dumps(
         {
             "ok": True,
@@ -655,13 +655,13 @@ def _hubspot_contract_case(monkeypatch: pytest.MonkeyPatch) -> Connector:
                         "lifecyclestage": "lead",
                         "createdate": str(
                             round(
-                                datetime(2026, 1, 1, 0, 10, tzinfo=timezone.utc).timestamp()
+                                datetime(2026, 1, 1, 0, 10, tzinfo=UTC).timestamp()
                                 * 1000
                             )
                         ),
                         "lastmodifieddate": str(
                             round(
-                                datetime(2026, 1, 1, 0, 30, tzinfo=timezone.utc).timestamp()
+                                datetime(2026, 1, 1, 0, 30, tzinfo=UTC).timestamp()
                                 * 1000
                             )
                         ),
@@ -1047,7 +1047,7 @@ def _intercom_contract_case(monkeypatch: pytest.MonkeyPatch) -> Connector:
 
     monkeypatch.setenv("BALT_INTERCOM_ACCESS_TOKEN", "gate-token")
 
-    now = int(datetime(2026, 1, 1, 0, 30, tzinfo=timezone.utc).timestamp())
+    now = int(datetime(2026, 1, 1, 0, 30, tzinfo=UTC).timestamp())
     conversation = {
         "type": "conversation",
         "id": "gate-1",

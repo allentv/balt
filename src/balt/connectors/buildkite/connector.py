@@ -25,7 +25,7 @@ import urllib.parse
 import urllib.request
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any, cast
 
 import pyarrow as pa
@@ -168,8 +168,8 @@ class BuildkiteConnector:
                 f"or set {_ORG_ENV}"
             )
         spec = definition.spec
-        start = window.start.astimezone(timezone.utc)
-        end = window.end.astimezone(timezone.utc)
+        start = window.start.astimezone(UTC)
+        end = window.end.astimezone(UTC)
         headers = {"Authorization": f"Bearer {token}", "Accept": "application/json"}
         # The whole window is fetched before the first batch is yielded: a
         # failed page raises here and can never emit partial results.
@@ -379,8 +379,8 @@ def _parse_timestamp(
             f"timestamp: {value!r}"
         ) from exc
     if parsed.tzinfo is None:
-        parsed = parsed.replace(tzinfo=timezone.utc)
-    return parsed.astimezone(timezone.utc)
+        parsed = parsed.replace(tzinfo=UTC)
+    return parsed.astimezone(UTC)
 
 
 def _project(

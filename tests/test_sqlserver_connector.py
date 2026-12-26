@@ -7,7 +7,7 @@ AGENTS.md is covered along with config/DSN resolution and batching.
 """
 
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 import pyarrow as pa
@@ -17,8 +17,6 @@ import pytest
 from balt.connectors.sqlserver import SqlServerConnector, SqlServerStream
 from balt.contracts import ExtractWindow, StreamSpec
 from balt.testing import assert_connector_contract
-
-UTC = timezone.utc
 
 SCHEMA = pa.schema(
     [

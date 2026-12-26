@@ -1,14 +1,12 @@
 """Core contract tests: window validation, StreamSpec rules, PyCapsule streams."""
 
 from collections.abc import Iterator
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 
 import pyarrow as pa
 import pytest
 
 from balt import Connector, ExtractResult, ExtractWindow, StreamSpec, as_batch_reader, to_table
-
-UTC = timezone.utc
 
 SCHEMA = pa.schema(
     [

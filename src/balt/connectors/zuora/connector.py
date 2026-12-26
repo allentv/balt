@@ -24,7 +24,7 @@ seam instead of touching the network.
 import json
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
@@ -270,8 +270,8 @@ def _query_url(
     cursor: str | None,
 ) -> str:
     """Build the object-query URL: window filters, sort, projection, pagination."""
-    start = window.start.astimezone(timezone.utc).isoformat()
-    end = window.end.astimezone(timezone.utc).isoformat()
+    start = window.start.astimezone(UTC).isoformat()
+    end = window.end.astimezone(UTC).isoformat()
     # event_date is derived locally; the API only knows the declared source fields.
     fields = [name for name in spec.schema.names if name != _EVENT_DATE]
     params: dict[str, Any] = {
@@ -333,8 +333,8 @@ def _coerce(field: pa.Field, value: Any, stream: str) -> Any:
                 f"got {type(value).__name__}"
             )
         if value.tzinfo is None:
-            return value.replace(tzinfo=timezone.utc)
-        return value.astimezone(timezone.utc)
+            return value.replace(tzinfo=UTC)
+        return value.astimezone(UTC)
     if pa.types.is_date32(field_type):
         if isinstance(value, str):
             try:

@@ -25,7 +25,7 @@ touching the network.
 import json
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass
-from datetime import date, datetime, time, timezone
+from datetime import UTC, date, datetime, time
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
@@ -232,8 +232,8 @@ def _gaql_query(spec: StreamSpec, resource: str, window: ExtractWindow) -> str:
     inclusive query range over-fetches the boundary days and the exact
     client-side ``[start, end)`` filter decides which rows are emitted.
     """
-    start = window.start.astimezone(timezone.utc).date().isoformat()
-    end = window.end.astimezone(timezone.utc).date().isoformat()
+    start = window.start.astimezone(UTC).date().isoformat()
+    end = window.end.astimezone(UTC).date().isoformat()
     select = ", ".join(
         _GAQL_FIELDS[name] for name in spec.schema.names if name != _EVENT_DATE
     )
@@ -372,7 +372,7 @@ def _coerce(field: pa.Field, value: Any, stream: str) -> Any:
                 f"stream {stream!r}: field {field.name!r} has an unparseable "
                 f"date {value!r}"
             ) from exc
-        return datetime.combine(day, time.min, tzinfo=timezone.utc)
+        return datetime.combine(day, time.min, tzinfo=UTC)
     if pa.types.is_integer(field_type):
         # int64 metrics arrive JSON-encoded as strings; accept both.
         if isinstance(value, str):

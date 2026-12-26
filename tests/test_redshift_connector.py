@@ -7,7 +7,7 @@ is joined by the fifth schema-drift case from AGENTS.md.
 """
 
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 import psycopg
@@ -17,8 +17,6 @@ import pytest
 from balt.connectors.redshift import RedshiftConnector, RedshiftStream
 from balt.contracts import ExtractWindow, StreamSpec
 from balt.testing import assert_connector_contract
-
-UTC = timezone.utc
 
 SCHEMA = pa.schema(
     [

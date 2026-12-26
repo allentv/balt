@@ -25,7 +25,7 @@ import base64
 import calendar
 import json
 from collections.abc import Callable, Iterator, Mapping
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
@@ -238,8 +238,8 @@ def _validate_window(window: ExtractWindow) -> None:
 
 def _changes_url(base_url: str, window: ExtractWindow) -> str:
     """Build the changes URL: window bounds solely from ``ExtractWindow``, never the clock."""
-    start = window.start.astimezone(timezone.utc).isoformat()
-    end = window.end.astimezone(timezone.utc).isoformat()
+    start = window.start.astimezone(UTC).isoformat()
+    end = window.end.astimezone(UTC).isoformat()
     # includePending=true: the documented default (false) silently drops changes
     # on requests still in pending status.
     params = {"since": start, "to": end, "includePending": "true"}
@@ -392,8 +392,8 @@ def _coerce(field: pa.Field, value: Any, stream: str) -> Any:
             ) from exc
         # Bob's documented examples carry no offset: naive createdOn is UTC.
         if parsed.tzinfo is None:
-            return parsed.replace(tzinfo=timezone.utc)
-        return parsed.astimezone(timezone.utc)
+            return parsed.replace(tzinfo=UTC)
+        return parsed.astimezone(UTC)
     if pa.types.is_date32(field_type):
         if isinstance(value, str):
             try:

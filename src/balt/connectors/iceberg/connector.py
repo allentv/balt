@@ -16,7 +16,7 @@ import os
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 import pyarrow as pa
@@ -212,4 +212,4 @@ def _normalize(rows: list[dict[str, Any]], spec: StreamSpec) -> None:
         for name in tz_fields:
             value = row.get(name)
             if isinstance(value, datetime) and value.tzinfo is None:
-                row[name] = value.replace(tzinfo=timezone.utc)
+                row[name] = value.replace(tzinfo=UTC)

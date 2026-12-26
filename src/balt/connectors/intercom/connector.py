@@ -33,7 +33,7 @@ import json
 import urllib.error
 import urllib.request
 from collections.abc import Callable, Iterator
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pyarrow as pa
@@ -56,7 +56,7 @@ _API_VERSION = "2.19"
 _PAGE_SIZE = 150
 # Mirrors _BATCH_ROWS in the postgres connector.
 _BATCH_ROWS = 10_000
-_EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
+_EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
 
 #: One synchronous HTTP call: ``(url, headers, body) -> (status, body)``.
 Transport = Callable[[str, dict[str, str], str], tuple[int, str]]

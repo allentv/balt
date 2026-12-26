@@ -7,7 +7,7 @@ batching coverage.
 """
 
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 import pyarrow as pa
@@ -17,8 +17,6 @@ import pytest
 from balt.connectors.mysql import MySQLConnector, MySQLStream
 from balt.contracts import ExtractWindow, StreamSpec
 from balt.testing import assert_connector_contract
-
-UTC = timezone.utc
 
 SCHEMA = pa.schema(
     [

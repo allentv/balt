@@ -9,7 +9,7 @@ literals and authentication are asserted directly against the built query.
 import json
 import urllib.parse
 from collections.abc import Callable, Mapping
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from typing import Any
 from urllib.error import URLError
 
@@ -26,8 +26,6 @@ from balt.connectors.salesforce import (
 from balt.connectors.salesforce.connector import Transport
 from balt.contracts import StreamSpec
 from balt.testing import assert_connector_contract
-
-UTC = timezone.utc
 
 INSTANCE_URL = "https://sanitized-example.my.salesforce.com"
 TOKEN = "00D-sanitized-test-token"

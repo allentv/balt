@@ -6,7 +6,7 @@ the suite never touches the network.
 
 import json
 from collections.abc import Callable, Mapping
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from typing import Any
 
 import pyarrow as pa
@@ -20,8 +20,6 @@ from balt.connectors.google_play_console import (
 )
 from balt.contracts import ExtractWindow, StreamSpec, as_batch_reader
 from balt.testing import assert_connector_contract
-
-UTC = timezone.utc
 
 PACKAGE = "com.example.sandbox"  # sanitized example package name
 TOKEN = "ya29-sanitized-test-token"

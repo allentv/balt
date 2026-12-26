@@ -112,7 +112,7 @@ secret or environment-variable mechanism, and change nothing in the DAG.
 
 ## Guardrails
 
-`tests/test_examples.py` AST-checks every file here — Python 3.10 grammar,
+`tests/test_examples.py` AST-checks every file here — Python 3.13 grammar,
 orchestrator imports confined to their own folder, no wall-clock windows — and
 executes the plain example against a mock connector. No orchestrator needs to
 be installed for the test suite:

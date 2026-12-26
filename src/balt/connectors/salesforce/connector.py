@@ -34,7 +34,7 @@ import urllib.parse
 import urllib.request
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pyarrow as pa
@@ -282,7 +282,7 @@ def _literal(moment: datetime, *, round_up: bool) -> str:
     window; the exact half-open ``[start, end)`` re-check in ``_project``
     restores the requested bounds regardless of literal precision.
     """
-    utc = moment.astimezone(timezone.utc)
+    utc = moment.astimezone(UTC)
     second = utc.replace(microsecond=0)
     if round_up and utc.microsecond:
         second += timedelta(seconds=1)
@@ -385,8 +385,8 @@ def _timestamp(column: str, value: Any, stream: str) -> datetime:
             f"stream {stream!r}: field {column!r} has an unparseable timestamp {value!r}"
         ) from exc
     if parsed.tzinfo is None:
-        return parsed.replace(tzinfo=timezone.utc)
-    return parsed.astimezone(timezone.utc)
+        return parsed.replace(tzinfo=UTC)
+    return parsed.astimezone(UTC)
 
 
 def _batches(rows: list[dict[str, Any]], schema: pa.Schema) -> list[pa.RecordBatch]:
