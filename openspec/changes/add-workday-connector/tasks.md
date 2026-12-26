@@ -2,12 +2,12 @@
 
 ## 1. Package scaffolding
 
-- [ ] 1.1 Create `src/balt/connectors/workday/` with `__init__.py`
+- [x] 1.1 Create `src/balt/connectors/workday/` with `__init__.py`
       re-exporting `WorkdayConnector`, plus `README.md`/`CHANGELOG.md`
       matching the buildkite connector layout — verify the package
       imports (`python -c "from balt.connectors.workday import
       WorkdayConnector"`).
-- [ ] 1.2 Declare `WORKERS_SPEC` in `schemas.py` (a module-level frozen
+- [x] 1.2 Declare `WORKERS_SPEC` in `schemas.py` (a module-level frozen
       `StreamSpec` constant with a fixed `pa.Schema`: declared worker
       columns with `tz="UTC"` on `Hire_Date`, derived `event_date` in
       `partition_by`) and verify with tests that
@@ -17,7 +17,7 @@
 
 ## 2. Connector implementation
 
-- [ ] 2.1 Implement config resolution and the authenticated request
+- [x] 2.1 Implement config resolution and the authenticated request
       shape: `WorkdaySettings` (`BALT_WORKDAY_REPORT_URL`,
       `BALT_WORKDAY_USERNAME`, `BALT_WORKDAY_PASSWORD`),
       constructor-first precedence, `https`-only report URL validation,
@@ -34,7 +34,7 @@
       `BALT_WORKDAY_REPORT_URL`, `format=json` appended and existing
       query preserved, Basic header value, unreachable host preserves
       the original failure.
-- [ ] 2.2 Implement the windowed extract pipeline per design.md:
+- [x] 2.2 Implement the windowed extract pipeline per design.md:
       single GET of the report URL, `Report_Entry` array validation
       (non-JSON / missing / non-array raises naming the endpoint with
       zero batches), exact client-side `[start, end)` re-check on
@@ -48,7 +48,7 @@
       boundary rows kept/dropped, split ordering of shuffled input,
       batching at `_BATCH_ROWS=2`, extra source fields dropped, nested
       value raises, malformed body raises.
-- [ ] 2.3 Write `tests/test_workday_connector.py` with a canned
+- [x] 2.3 Write `tests/test_workday_connector.py` with a canned
       transport covering the five required cases (populated window via
       `assert_connector_contract`, empty window yielding zero batches
       with `spec.schema`, idempotent rerun producing identical batches,
@@ -61,12 +61,12 @@
 
 ## 3. Contract gate and docs
 
-- [ ] 3.1 Register a `WorkdayConnector` factory in `tests/contract_cases/workday.py`, setting the three
+- [x] 3.1 Register a `WorkdayConnector` factory in `tests/contract_cases/workday.py`, setting the three
       `BALT_WORKDAY_*` variables and monkeypatching the transport seam
       with a populated fake `Report_Entry` response — verify the gate
       collects `WorkdayConnector` and its canonical-window contract
       passes.
-- [ ] 3.2 Expand `src/balt/connectors/workday/README.md` (install note —
+- [x] 3.2 Expand `src/balt/connectors/workday/README.md` (install note —
       no extra required, plain `pip install balt-etl`; the three
       `BALT_WORKDAY_*` variables; tenant-side report contract: Advanced
       report on Worker, Enable as Web Service, Web Services → View URLs
@@ -79,6 +79,6 @@
 
 ## 4. Verification gates
 
-- [ ] 4.1 `ruff check src tests` passes.
-- [ ] 4.2 `pyrefly check src tests` passes.
-- [ ] 4.3 `pytest -m "not integration"` passes.
+- [x] 4.1 `ruff check src tests` passes.
+- [x] 4.2 `pyrefly check src tests` passes.
+- [x] 4.3 `pytest -m "not integration"` passes.

@@ -2,7 +2,7 @@
 
 ## 1. Scaffold, configuration, and docs
 
-- [ ] 1.1 Create the folder `src/balt/connectors/twilio/` with the required
+- [x] 1.1 Create the folder `src/balt/connectors/twilio/` with the required
       layout — `__init__.py` (public re-exports only: `TwilioConnector` and
       the declared `StreamSpec`s), `schemas.py`, `connector.py`,
       `README.md`, `CHANGELOG.md`: `schemas.py` holds the module-level fixed
@@ -17,7 +17,7 @@
       verify all five files exist,
       `python -c "from balt.connectors.twilio import TwilioConnector"`
       succeeds, and `StreamSpec` construction raises on non-UTC timestamps.
-- [ ] 1.2 Map environment configuration to a `pydantic-settings`
+- [x] 1.2 Map environment configuration to a `pydantic-settings`
       `BaseSettings` class (`TwilioSettings`, `env_prefix="BALT_TWILIO_"`:
       `account_sid` ↔ `BALT_TWILIO_ACCOUNT_SID`, `auth_token` ↔
       `BALT_TWILIO_AUTH_TOKEN`, every field description naming its variable)
@@ -28,7 +28,7 @@
       from env, env used when constructor omits, constructor overrides env,
       missing config names the variable, unknown stream lists declared
       names, Basic header encodes the configured credentials.
-- [ ] 1.3 Write `README.md` documenting the two endpoints and their window
+- [x] 1.3 Write `README.md` documenting the two endpoints and their window
       mappings (usage records: inclusive GMT `StartDate`/`EndDate` day
       bounds plus exact client-side `[start, end)` filter on `start_date`,
       sub-day semantics; messages: `DateSent>=`/`DateSent<=` day prefilter
@@ -44,14 +44,14 @@
       the exact docs URLs resolve), and a usage example showing `extract()`
       called with an `ExtractWindow` — verify the table names each
       environment variable implemented in task 1.2.
-- [ ] 1.4 Seed `CHANGELOG.md` with the connector's initial revision entry
+- [x] 1.4 Seed `CHANGELOG.md` with the connector's initial revision entry
       (endpoints, streams, and layout introduced by this change) — verify
       the changelog's first entry describes the `usage_records` and
       `messages` streams.
 
 ## 2. Windowed extraction
 
-- [ ] 2.1 Implement the injectable transport seam (stdlib `urllib` default,
+- [x] 2.1 Implement the injectable transport seam (stdlib `urllib` default,
       `transport=` constructor arg) and request construction per design.md
       Decisions 2–4:
       `GET https://api.twilio.com/2010-04-01/Accounts/{AccountSid}/Usage/Records/Daily.json`
@@ -63,7 +63,7 @@
       tests asserting the fake transport receives the expected URLs,
       window-derived date parameters (never wall-clock values), and the
       Basic header.
-- [ ] 2.2 Implement the exact client-side `[start, end)` filters: usage
+- [x] 2.2 Implement the exact client-side `[start, end)` filters: usage
       rows selected on `start_date`'s UTC midnight (inclusive `EndDate`
       never leaks the end day; sub-day windows emit no synthesized row) and
       messages selected on `date_sent` parsed from RFC 2822 GMT (null
@@ -71,14 +71,14 @@
       the window is excluded) — verify with tests: boundary rows
       kept/dropped for both streams, null `date_sent` skipped without
       error, historical window independent of current time.
-- [ ] 2.3 Implement `next_page_uri` pagination per design.md Decision 5:
+- [x] 2.3 Implement `next_page_uri` pagination per design.md Decision 5:
       follow `https://api.twilio.com<next_page_uri>` with the original
       query string dropped until it is null, collecting every page before
       emission so a failure on any later page raises with zero batches —
       verify with tests: multi-page window emits every matching record
       exactly once, `null` termination stops paging, failed later page
       emits zero batches.
-- [ ] 2.4 Implement spec-driven projection, ordering, and batching:
+- [x] 2.4 Implement spec-driven projection, ordering, and batching:
       parse only declared keys (undeclared fields such as `media_url`,
       `uri`, `more_info` dropped), mandatory fields (`category`,
       `start_date`, `end_date` / `sid`, `date_created`, `from`, `to`,
@@ -93,7 +93,7 @@
 
 ## 3. Error handling
 
-- [ ] 3.1 Raise actionable errors for Twilio error payloads (`code` +
+- [x] 3.1 Raise actionable errors for Twilio error payloads (`code` +
       `message` + status, including auth failure 20003), HTTP-level
       failures, and malformed JSON — verify with tests: each failure mode
       raises the expected error type and message, and no batch is emitted
@@ -101,21 +101,21 @@
 
 ## 4. Contract acceptance tests
 
-- [ ] 4.1 Add `tests/test_twilio_connector.py` with sanitized inline JSON
+- [x] 4.1 Add `tests/test_twilio_connector.py` with sanitized inline JSON
       fixtures and a fake transport covering the populated-window case via
       `assert_connector_contract(TwilioConnector(...), window)` — verify
       the contract test passes for both streams.
-- [ ] 4.2 Cover the empty-window case — verify: zero-row extract completes
+- [x] 4.2 Cover the empty-window case — verify: zero-row extract completes
       with schema equal to `spec.schema` for each stream.
-- [ ] 4.3 Cover idempotent rerun — verify: two extracts of the same window
+- [x] 4.3 Cover idempotent rerun — verify: two extracts of the same window
       emit identical batches in identical order.
-- [ ] 4.4 Cover schema drift: an undeclared field added to a response row
+- [x] 4.4 Cover schema drift: an undeclared field added to a response row
       leaves the stream unchanged, and a declared field missing from a row
       raises with zero batches emitted — verify both drift tests pass.
 
 ## 5. Contract gate
 
-- [ ] 5.1 Register a `TwilioConnector` contract case in
+- [x] 5.1 Register a `TwilioConnector` contract case in
       `tests/contract_cases/twilio.py`,
       monkeypatching the transport seam with populated fakes for both
       streams — verify the gate collects `TwilioConnector` and its
@@ -123,6 +123,6 @@
 
 ## 6. Verification gates
 
-- [ ] 6.1 `ruff check src tests` passes.
-- [ ] 6.2 `pyrefly check src tests` passes.
-- [ ] 6.3 `pytest -m "not integration"` passes.
+- [x] 6.1 `ruff check src tests` passes.
+- [x] 6.2 `pyrefly check src tests` passes.
+- [x] 6.3 `pytest -m "not integration"` passes.

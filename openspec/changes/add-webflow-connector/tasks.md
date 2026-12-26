@@ -2,7 +2,7 @@
 
 ## 1. Scaffold, configuration, and docs
 
-- [ ] 1.1 Create the folder `src/balt/connectors/webflow/` with the required
+- [x] 1.1 Create the folder `src/balt/connectors/webflow/` with the required
       layout — `__init__.py` (public re-exports only: `WebflowConnector` and
       the declared `StreamSpec`s), `schemas.py`, `connector.py`,
       `README.md`, `CHANGELOG.md`: `schemas.py` holds the module-level fixed
@@ -13,7 +13,7 @@
       `field_data` column) — verify all five files exist,
       `python -c "from balt.connectors.webflow import WebflowConnector"`
       succeeds, and `StreamSpec` construction raises on non-UTC timestamps.
-- [ ] 1.2 Map environment configuration to a `pydantic-settings`
+- [x] 1.2 Map environment configuration to a `pydantic-settings`
       `BaseSettings` class (`WebflowSettings`, `env_prefix="BALT_WEBFLOW_"`:
       `access_token` ↔ `BALT_WEBFLOW_ACCESS_TOKEN`, `site_id` ↔
       `BALT_WEBFLOW_SITE_ID`, every field description naming its variable)
@@ -23,7 +23,7 @@
       construct directly from env, env used when constructor omits,
       constructor overrides env, missing config names the variable, unknown
       stream lists declared names.
-- [ ] 1.3 Write `README.md` documenting the three endpoints and the window
+- [x] 1.3 Write `README.md` documenting the three endpoints and the window
       mapping (exact client-side `[start, end)` filter on `last_updated`,
       sub-day semantics), API versioning (v2 pinned by the `/v2/` URI
       namespace and `Accept: application/json`; the v1
@@ -40,21 +40,21 @@
       exact docs URLs resolve), and a usage example showing `extract()`
       called with an `ExtractWindow` — verify the table names each
       environment variable implemented in task 1.2.
-- [ ] 1.4 Seed `CHANGELOG.md` with the connector's initial revision entry
+- [x] 1.4 Seed `CHANGELOG.md` with the connector's initial revision entry
       (endpoints, streams, and layout introduced by this change) — verify
       the changelog's first entry describes the `sites`, `collections`, and
       `items` streams.
 
 ## 2. Windowed extraction
 
-- [ ] 2.1 Implement the injectable transport seam (stdlib `urllib` default,
+- [x] 2.1 Implement the injectable transport seam (stdlib `urllib` default,
       `transport=` constructor arg) and request construction per design.md
       Decision 2: every request on a `/v2/` path against
       `https://api.webflow.com` with `Authorization: Bearer`,
       `Accept: application/json`, and no `accept-version`/`api_version`/
       `X-Webflow-Version` header — verify with a test asserting the headers
       and path namespace the fake transport receives.
-- [ ] 2.2 Implement `sites` and `collections`: single-response fetches
+- [x] 2.2 Implement `sites` and `collections`: single-response fetches
       (`GET /v2/sites`, `GET /v2/sites/{site_id}/collections`), exact
       client-side `[start, end)` filter on parsed `last_updated`, spec-driven
       projection (mandatory fields raise naming stream and field when
@@ -63,7 +63,7 @@
       verify with tests: boundary rows kept/dropped, historical window
       independent of current time, declared-missing field raises with zero
       batches, added response fields leave the stream unchanged.
-- [ ] 2.3 Implement `items` per design.md Decisions 4–5: enumerate the
+- [x] 2.3 Implement `items` per design.md Decisions 4–5: enumerate the
       configured site's collections, page each with `offset`/`limit=100`
       advancing until `offset >= pagination.total` (failure on a later page
       raises with zero batches), stamp `collection_id` on every row,
@@ -79,7 +79,7 @@
 
 ## 3. Error handling
 
-- [ ] 3.1 Raise actionable errors for HTTP-level failures (status,
+- [x] 3.1 Raise actionable errors for HTTP-level failures (status,
       endpoint, body snippet — including 401/403 and rate-limit 429) and
       malformed JSON — verify with tests: each failure mode raises the
       expected error type and message, and no batch is emitted from a
@@ -87,21 +87,21 @@
 
 ## 4. Contract acceptance tests
 
-- [ ] 4.1 Add `tests/test_webflow_connector.py` with sanitized inline JSON
+- [x] 4.1 Add `tests/test_webflow_connector.py` with sanitized inline JSON
       fixtures and a fake transport covering the populated-window case via
       `assert_connector_contract(WebflowConnector(...), window)` — verify
       the contract test passes for all three streams.
-- [ ] 4.2 Cover the empty-window case — verify: zero-row extract completes
+- [x] 4.2 Cover the empty-window case — verify: zero-row extract completes
       with schema equal to `spec.schema` for each stream.
-- [ ] 4.3 Cover idempotent rerun — verify: two extracts of the same window
+- [x] 4.3 Cover idempotent rerun — verify: two extracts of the same window
       emit identical batches in identical order.
-- [ ] 4.4 Cover schema drift: an undeclared field added to a response row
+- [x] 4.4 Cover schema drift: an undeclared field added to a response row
       leaves the stream unchanged, and a declared field missing from a row
       raises with zero batches emitted — verify both drift tests pass.
 
 ## 5. Contract gate
 
-- [ ] 5.1 Register a `WebflowConnector` contract case
+- [x] 5.1 Register a `WebflowConnector` contract case
       in `tests/contract_cases/webflow.py`,
       monkeypatching the transport seam with populated fakes for all three
       streams — verify the gate collects `WebflowConnector` and its
@@ -109,6 +109,6 @@
 
 ## 6. Verification gates
 
-- [ ] 6.1 `ruff check src tests` passes.
-- [ ] 6.2 `pyrefly check src tests` passes.
-- [ ] 6.3 `pytest -m "not integration"` passes.
+- [x] 6.1 `ruff check src tests` passes.
+- [x] 6.2 `pyrefly check src tests` passes.
+- [x] 6.3 `pytest -m "not integration"` passes.

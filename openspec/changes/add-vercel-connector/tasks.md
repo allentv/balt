@@ -2,12 +2,12 @@
 
 ## 1. Package scaffolding
 
-- [ ] 1.1 Create `src/balt/connectors/vercel/` with `__init__.py`
+- [x] 1.1 Create `src/balt/connectors/vercel/` with `__init__.py`
       re-exporting `VercelConnector`, plus `README.md`/`CHANGELOG.md`
       matching the buildkite connector layout — verify the package
       imports (`python -c "from balt.connectors.vercel import
       VercelConnector"`).
-- [ ] 1.2 Declare `DEPLOYMENTS_SPEC` and `PROJECTS_SPEC` in
+- [x] 1.2 Declare `DEPLOYMENTS_SPEC` and `PROJECTS_SPEC` in
       `schemas.py` (module-level frozen `StreamSpec` constants; fixed
       `pa.Schema` with `tz="UTC"` on `created_at`/`ready_at`, nullable
       `url`/`state`/`target`/`ready_at` on deployments and
@@ -19,7 +19,7 @@
 
 ## 2. Connector implementation
 
-- [ ] 2.1 Implement config resolution, the stdlib transport seam, and
+- [x] 2.1 Implement config resolution, the stdlib transport seam, and
       error translation per design.md: `VercelSettings`
       (`BALT_VERCEL_TOKEN` required, `BALT_VERCEL_TEAM_ID` optional,
       `env_prefix="BALT_VERCEL_"`), constructor-first precedence,
@@ -34,7 +34,7 @@
       names `BALT_VERCEL_TOKEN`, 429 error includes the headers without
       a retry, unreachable host preserves the original failure, body
       without the documented array raises.
-- [ ] 2.2 Implement the windowed cursor pipelines per design.md:
+- [x] 2.2 Implement the windowed cursor pipelines per design.md:
       deployments — `since`/`until` pre-filter in JavaScript epoch
       milliseconds with `limit` page size, `pagination.next` fed back as
       `until` while `since` stays at the window start, stop conditions
@@ -52,7 +52,7 @@
       records kept/dropped, each cursor stop condition plus the
       no-progress guard, page-overlap dedupe, and batching at
       `_BATCH_ROWS=2`.
-- [ ] 2.3 Write `tests/test_vercel_connector.py` with a canned
+- [x] 2.3 Write `tests/test_vercel_connector.py` with a canned
       transport covering the five required cases (populated window for
       both streams via `assert_connector_contract`, empty window
       yielding zero batches with `spec.schema`, idempotent rerun
@@ -66,12 +66,12 @@
 
 ## 3. Contract gate and docs
 
-- [ ] 3.1 Register a `VercelConnector` contract case
+- [x] 3.1 Register a `VercelConnector` contract case
       in `tests/contract_cases/vercel.py`, setting
       `BALT_VERCEL_TOKEN` and monkeypatching the transport seam with a
       populated fake for both streams — verify the gate collects
       `VercelConnector` and its canonical-window contract passes.
-- [ ] 3.2 Expand `src/balt/connectors/vercel/README.md` (install note —
+- [x] 3.2 Expand `src/balt/connectors/vercel/README.md` (install note —
       no extra required, plain `pip install balt-etl`; the
       `BALT_VERCEL_TOKEN`/`BALT_VERCEL_TEAM_ID` variables; the
       `deployments`/`projects` streams with their window fields and
@@ -83,9 +83,9 @@
 
 ## 4. Verification gates
 
-- [ ] 4.1 `ruff check src tests` passes.
-- [ ] 4.2 `pyrefly check src tests` passes.
-- [ ] 4.3 `pytest -m "not integration"` passes.
+- [x] 4.1 `ruff check src tests` passes.
+- [x] 4.2 `pyrefly check src tests` passes.
+- [x] 4.3 `pytest -m "not integration"` passes.
 
 ## Workflow follow-up
 

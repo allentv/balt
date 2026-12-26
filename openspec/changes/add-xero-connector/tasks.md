@@ -2,12 +2,12 @@
 
 ## 1. Package scaffolding
 
-- [ ] 1.1 Create `src/balt/connectors/xero/` with `__init__.py`
+- [x] 1.1 Create `src/balt/connectors/xero/` with `__init__.py`
       re-exporting `XeroConnector`, plus `README.md`/`CHANGELOG.md`
       matching the buildkite connector layout — verify the package
       imports (`python -c "from balt.connectors.xero import
       XeroConnector"`).
-- [ ] 1.2 Declare `INVOICES_SPEC`, `CONTACTS_SPEC`, and `PAYMENTS_SPEC`
+- [x] 1.2 Declare `INVOICES_SPEC`, `CONTACTS_SPEC`, and `PAYMENTS_SPEC`
       in `schemas.py` (module-level frozen `StreamSpec` constants, fixed
       `pa.Schema` with `tz="UTC"` on `updated_date_utc`, `date32`
       document-date columns, derived `event_date` in `partition_by`, and
@@ -18,7 +18,7 @@
 
 ## 2. Connector implementation
 
-- [ ] 2.1 Implement config resolution and the token refresh:
+- [x] 2.1 Implement config resolution and the token refresh:
       `XeroSettings` (`BALT_XERO_CLIENT_ID`, `BALT_XERO_CLIENT_SECRET`,
       `BALT_XERO_TENANT_ID`, `BALT_XERO_REFRESH_TOKEN_FILE`),
       constructor-first precedence with env-var-named validation errors
@@ -44,7 +44,7 @@
       rotated refresh token written to the file, token response without
       `access_token` raises, unreachable host preserves the original
       failure.
-- [ ] 2.2 Implement the windowed paging pipeline per design.md:
+- [x] 2.2 Implement the windowed paging pipeline per design.md:
       `where=UpdatedDateUTC>=DateTime(…) and UpdatedDateUTC<DateTime(…)`
       pre-filter with one-day widening on each side (single
       percent-encoding pass), explicit `page`/`pageSize=100` requests
@@ -64,7 +64,7 @@
       day widening), boundary records kept/dropped, termination on both
       a short page and the reported last page, malformed envelope
       raises with zero batches, and batching at `_BATCH_ROWS = 2`.
-- [ ] 2.3 Write `tests/test_xero_connector.py` with a canned transport
+- [x] 2.3 Write `tests/test_xero_connector.py` with a canned transport
       and a `tmp_path` token file covering the five required cases
       (populated window for all three streams via
       `assert_connector_contract`, empty window yielding zero batches
@@ -78,12 +78,12 @@
 
 ## 3. Contract gate and docs
 
-- [ ] 3.1 Register an `XeroConnector` factory in `tests/contract_cases/xero.py`, setting the four
+- [x] 3.1 Register an `XeroConnector` factory in `tests/contract_cases/xero.py`, setting the four
       `BALT_XERO_*` variables, writing a refresh-token file, and
       monkeypatching the transport seam with a populated fake for all
       three streams — verify the gate collects `XeroConnector` and its
       canonical-window contract passes.
-- [ ] 3.2 Expand `src/balt/connectors/xero/README.md` (install note —
+- [x] 3.2 Expand `src/balt/connectors/xero/README.md` (install note —
       no extra required, plain `pip install balt-etl`; the four
       `BALT_XERO_*` variables; required scopes
       `accounting.transactions.read`, `accounting.contacts.read`,
@@ -99,6 +99,6 @@
 
 ## 4. Verification gates
 
-- [ ] 4.1 `ruff check src tests` passes.
-- [ ] 4.2 `pyrefly check src tests` passes.
-- [ ] 4.3 `pytest -m "not integration"` passes.
+- [x] 4.1 `ruff check src tests` passes.
+- [x] 4.2 `pyrefly check src tests` passes.
+- [x] 4.3 `pytest -m "not integration"` passes.
