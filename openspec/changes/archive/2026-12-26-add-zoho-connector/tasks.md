@@ -2,7 +2,7 @@
 
 ## 1. Package scaffolding
 
-- [ ] 1.1 Create `src/balt/connectors/zoho/` with `__init__.py`
+- [x] 1.1 Create `src/balt/connectors/zoho/` with `__init__.py`
       re-exporting `ZohoConnector` and the `StreamSpec` factory, plus
       `README.md`/`CHANGELOG.md` matching the salesforce connector layout
       (per design.md Decision 8) — `schemas.py` holds the module-level
@@ -15,7 +15,7 @@
       exist, `python -c "from balt.connectors.zoho import ZohoConnector"`
       succeeds, and `StreamSpec` construction raises on non-UTC timestamps
       or an empty primary key.
-- [ ] 1.2 Implement config resolution and stream binding per design.md
+- [x] 1.2 Implement config resolution and stream binding per design.md
       Decisions 2 and 7: `ZohoSettings` (`pydantic-settings`;
       `BALT_ZOHO_API_DOMAIN` default `https://www.zohoapis.com`,
       `BALT_ZOHO_ACCESS_TOKEN`, field descriptions naming each variable),
@@ -32,7 +32,7 @@
 
 ## 2. Windowed extraction
 
-- [ ] 2.1 Implement the injectable transport seam (stdlib `urllib`
+- [x] 2.1 Implement the injectable transport seam (stdlib `urllib`
       default, `transport=` constructor arg) and request construction per
       design.md Decision 3: `GET {api-domain}/crm/v8/{module}/search`
       with the percent-encoded criteria
@@ -43,7 +43,7 @@
       asserting the fake transport receives the expected URL, encoded
       window literals (floored start, ceiled end, encoded `:`/`+`),
       pagination/sort/state parameters, and auth header.
-- [ ] 2.2 Implement page pagination, the 204 empty response, and the
+- [x] 2.2 Implement page pagination, the 204 empty response, and the
       2,000-record cap bisection per design.md Decision 4: follow
       `page=1,2,...` until a short page or a 204 no-content response ends
       the search; on `400 LIMIT_REACHED` bisect the sub-window at its
@@ -54,7 +54,7 @@
       a forced over-cap window splits until complete with every record
       exactly once, an unsplittable capped window raises with zero
       batches, and duplicate ids across sub-windows collapse to one row.
-- [ ] 2.3 Implement boundary filtering, ordering, and spec-driven
+- [x] 2.3 Implement boundary filtering, ordering, and spec-driven
       projection per design.md Decisions 5–6: convert offset timestamps to
       UTC, re-check exact `[start, end)` (keep `== start`, drop `== end`),
       derive `event_date` from the configured date field, raise naming
@@ -67,7 +67,7 @@
       raises with zero batches, drift (extra response field leaves the
       stream unchanged), tied timestamps ordered by `id`, and batching at
       `_BATCH_ROWS = 2`.
-- [ ] 2.4 Write `tests/test_zoho_connector.py` with sanitized inline JSON
+- [x] 2.4 Write `tests/test_zoho_connector.py` with sanitized inline JSON
       fixtures and a fake transport covering the five mandated cases
       (populated window via
       `assert_connector_contract(ZohoConnector(...), window)`, empty
@@ -78,13 +78,13 @@
 
 ## 3. Contract gate
 
-- [ ] 3.1 Register a `ZohoConnector` factory in `tests/contract_cases/zoho.py`, injecting the fake
+- [x] 3.1 Register a `ZohoConnector` factory in `tests/contract_cases/zoho.py`, injecting the fake
       transport with a populated fixture — verify the gate collects
       `ZohoConnector` and its canonical-window contract passes.
 
 ## 4. Docs
 
-- [ ] 4.1 Expand `src/balt/connectors/zoho/README.md` (install note — no
+- [x] 4.1 Expand `src/balt/connectors/zoho/README.md` (install note — no
       extra required, `BALT_ZOHO_API_DOMAIN` /
       `BALT_ZOHO_ACCESS_TOKEN` environment variables with constructor
       overrides, the multi-DC table and the token exchange's `api_domain`
@@ -99,9 +99,9 @@
 
 ## 5. Verification gates
 
-- [ ] 5.1 `ruff check src tests` passes.
-- [ ] 5.2 `pyrefly check src tests` passes.
-- [ ] 5.3 `pytest -m "not integration"` passes.
+- [x] 5.1 `ruff check src tests` passes.
+- [x] 5.2 `pyrefly check src tests` passes.
+- [x] 5.3 `pytest -m "not integration"` passes.
 
 ## Workflow follow-up
 

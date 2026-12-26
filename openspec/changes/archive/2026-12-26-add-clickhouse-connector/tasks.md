@@ -2,21 +2,21 @@
 
 ## 1. Package scaffolding
 
-- [ ] 1.1 Create `src/balt/connectors/clickhouse/` with `__init__.py`
+- [x] 1.1 Create `src/balt/connectors/clickhouse/` with `__init__.py`
       re-exporting `ClickHouseConnector`, `ClickHouseStream`, plus
       `README.md`/`CHANGELOG.md` matching the mysql connector layout (no
       `schemas.py` — streams are caller-declared bindings per design.md
       Decision 1) — verify the package imports (`python -c "from
       balt.connectors.clickhouse import ClickHouseConnector,
       ClickHouseStream"`).
-- [ ] 1.2 Declare `ClickHouseStream(spec, relation, time_column)` and the
+- [x] 1.2 Declare `ClickHouseStream(spec, relation, time_column)` and the
       constructor `ClickHouseConnector(*, streams: tuple[ClickHouseStream,
       ...])` with a name→stream index — verify with tests: unknown extract
       stream names raise listing the declared streams.
 
 ## 2. Connector implementation
 
-- [ ] 2.1 Implement config resolution, lazy driver, and client lifecycle
+- [x] 2.1 Implement config resolution, lazy driver, and client lifecycle
       per design.md Decisions 2/4/7: `ClickHouseSettings`
       (`pydantic-settings`, env prefix `BALT_CLICKHOUSE_`, field
       description naming `BALT_CLICKHOUSE_DSN`), constructor `dsn`
@@ -31,7 +31,7 @@
       `BALT_CLICKHOUSE_DSN`, malformed DSN raises naming
       `BALT_CLICKHOUSE_DSN`, missing extra names `balt-etl[clickhouse]`,
       unreachable host preserves the original failure.
-- [ ] 2.2 Implement the extraction pipeline per design.md Decisions 5/6:
+- [x] 2.2 Implement the extraction pipeline per design.md Decisions 5/6:
       backtick-quoted spec-driven projection (never `SELECT *`),
       dot-split relation validation against `[A-Za-z_][A-Za-z0-9_]*`,
       server-side bound parameters
@@ -50,7 +50,7 @@
       naming stream/column with zero batches, batching at
       `_BATCH_ROWS = 2` flushes multiple batches, empty window yields zero
       batches.
-- [ ] 2.3 Write `tests/test_clickhouse_connector.py` with a fake
+- [x] 2.3 Write `tests/test_clickhouse_connector.py` with a fake
       `get_client` returning a `StreamContext`-shaped iterator covering
       the five required cases (populated window via
       `assert_connector_contract`, empty window, idempotent rerun,
@@ -62,11 +62,11 @@
 
 ## 3. Contract gate and dependencies
 
-- [ ] 3.1 Register a `ClickHouseConnector` factory in `tests/contract_cases/clickhouse.py`, monkeypatching
+- [x] 3.1 Register a `ClickHouseConnector` factory in `tests/contract_cases/clickhouse.py`, monkeypatching
       `clickhouse_connect.get_client` with a populated fake (template:
       `tests/contract_cases/mysql.py`) — verify the gate collects
       `ClickHouseConnector` and its canonical-window contract passes.
-- [ ] 3.2 Add `clickhouse = ["clickhouse-connect>=1.14.0"]` to
+- [x] 3.2 Add `clickhouse = ["clickhouse-connect>=1.14.0"]` to
       `[project.optional-dependencies]`, add the extra to `all`, and add
       `"clickhouse-connect>=1.14.0"` to `dev` in `pyproject.toml` —
       verify the file parses and the extra name matches the missing-extra
@@ -74,7 +74,7 @@
 
 ## 4. Docs
 
-- [ ] 4.1 Expand `src/balt/connectors/clickhouse/README.md` (install
+- [x] 4.1 Expand `src/balt/connectors/clickhouse/README.md` (install
       `pip install "balt-etl[clickhouse]"`, `BALT_CLICKHOUSE_DSN`, DSN
       format `clickhouse://user:password@host[:port][/database]` with
       TLS via ports 8443/443, stream binding with `relation`/
@@ -85,6 +85,6 @@
 
 ## 5. Verification gates
 
-- [ ] 5.1 `ruff check src tests` passes.
-- [ ] 5.2 `pyrefly check src tests` passes.
-- [ ] 5.3 `pytest -m "not integration"` passes.
+- [x] 5.1 `ruff check src tests` passes.
+- [x] 5.2 `pyrefly check src tests` passes.
+- [x] 5.3 `pytest -m "not integration"` passes.
