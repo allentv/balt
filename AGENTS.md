@@ -32,9 +32,11 @@ project config in `openspec/config.yaml`, current behavior in
 
 ## Implementing a New Connector
 
-Connectors live in `src/balt/connectors/` (one module per source); the
-contract gate test (`tests/test_connector_contract_gate.py`) discovers every
-connector class there automatically.
+Connectors live in `src/balt/connectors/<name>/` — one folder per source,
+with the package `__init__.py` exporting the connector's public names (never
+a loose `.py` beside the folders); the contract gate test
+(`tests/test_connector_contract_gate.py`) discovers every connector class
+there automatically.
 
 1. Satisfy the Connector Protocol structurally (name: str, streams() -> tuple[StreamSpec, ...], and extract(stream: str, window: ExtractWindow) -> ExtractResult). Do not add base-class inheritance or global plugin registries.
 2. Declare explicit, fixed pa.Schema definitions in every StreamSpec:
