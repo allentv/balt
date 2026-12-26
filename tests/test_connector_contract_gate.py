@@ -331,15 +331,611 @@ def _slack_contract_case(monkeypatch: pytest.MonkeyPatch) -> Connector:
     return SlackConnector(channels={"events": "C0EXAMPLE"}, transport=transport)
 
 
+def _hubspot_contract_case(monkeypatch: pytest.MonkeyPatch) -> Connector:
+    """A configured HubSpotConnector: env token and a fake transport (one contact)."""
+    import json
+    from collections.abc import Mapping
+
+    from balt.connectors.hubspot import HubSpotConnector
+
+    monkeypatch.setenv("BALT_HUBSPOT_PRIVATE_APP_TOKEN", "gate-token")
+
+    payload = json.dumps(
+        {
+            "total": 1,
+            "results": [
+                {
+                    "id": "contact-gate",
+                    "properties": {
+                        "email": "gate@example.test",
+                        "firstname": "Gate",
+                        "lastname": "Contact",
+                        "lifecyclestage": "lead",
+                        "createdate": str(
+                            round(
+                                datetime(2026, 1, 1, 0, 10, tzinfo=timezone.utc).timestamp()
+                                * 1000
+                            )
+                        ),
+                        "lastmodifieddate": str(
+                            round(
+                                datetime(2026, 1, 1, 0, 30, tzinfo=timezone.utc).timestamp()
+                                * 1000
+                            )
+                        ),
+                    },
+                }
+            ],
+        }
+    ).encode()
+
+    def transport(
+        method: str, url: str, headers: Mapping[str, str], body: bytes | None
+    ) -> bytes:
+        return payload
+
+    return HubSpotConnector(transport=transport)
+
+
+def _facebook_ads_contract_case(monkeypatch: pytest.MonkeyPatch) -> Connector:
+    """A configured FacebookAdsConnector: env credentials and a fake transport."""
+    import json
+    from collections.abc import Mapping
+    from urllib.parse import parse_qs, urlsplit
+
+    from balt.connectors.facebook_ads import FacebookAdsConnector
+
+    monkeypatch.setenv("BALT_FACEBOOK_ACCESS_TOKEN", "gate-token")
+    monkeypatch.setenv("BALT_FACEBOOK_AD_ACCOUNT_ID", "gate-account")
+
+    rows = {
+        "campaign": [
+            {
+                "campaign_id": "gate-campaign",
+                "campaign_name": "Gate Campaign",
+                "date_start": "2026-01-01",
+                "impressions": "10",
+                "clicks": "1",
+                "spend": "1.5",
+            }
+        ],
+        "ad": [
+            {
+                "ad_id": "gate-ad",
+                "ad_name": "Gate Ad",
+                "campaign_id": "gate-campaign",
+                "date_start": "2026-01-01",
+                "impressions": "5",
+                "clicks": "1",
+                "spend": "0.5",
+            }
+        ],
+    }
+
+    def transport(url: str, headers: Mapping[str, str]) -> tuple[int, bytes]:
+        level = parse_qs(urlsplit(url).query)["level"][0]
+        return 200, json.dumps({"data": rows[level]}).encode()
+
+    return FacebookAdsConnector(transport=transport)
+
+
+def _gong_contract_case(monkeypatch: pytest.MonkeyPatch) -> Connector:
+    """A configured GongConnector: env credentials and a fake transport (one call)."""
+    import json
+    from collections.abc import Mapping
+
+    from balt.connectors.gong import GongConnector, TransportResponse
+
+    monkeypatch.setenv("BALT_GONG_BASE_URL", "https://gate.api.gong.io")
+    monkeypatch.setenv("BALT_GONG_ACCESS_KEY", "gate-access-key")
+    monkeypatch.setenv("BALT_GONG_ACCESS_KEY_SECRET", "gate-access-key-secret")
+
+    call = {
+        "id": "7782342274025937895",
+        "title": "Gate call",
+        "started": "2026-01-01T00:30:00+00:00",
+        "scheduled": "2026-01-01T00:00:00+00:00",
+        "duration": 460,
+        "primaryUserId": "234599484848423",
+        "direction": "Inbound",
+        "system": "Zoom",
+        "scope": "External",
+        "media": "Video",
+        "language": "eng",
+        "workspaceId": "623457276584334",
+    }
+    payload = json.dumps(
+        {"requestId": "req-gate", "records": {"totalRecords": 1}, "calls": [call]}
+    )
+
+    def transport(url: str, headers: Mapping[str, str]) -> TransportResponse:
+        return TransportResponse(status=200, body=payload)
+
+    return GongConnector(transport=transport)
+
+
+def _github_contract_case(monkeypatch: pytest.MonkeyPatch) -> Connector:
+    """A configured GitHubConnector: env credentials and a fake transport (one issue)."""
+    import json
+    from collections.abc import Mapping
+
+    from balt.connectors.github import GitHubConnector
+    from balt.connectors.github.connector import TransportResponse
+
+    monkeypatch.setenv("BALT_GITHUB_TOKEN", "gate-token")
+    monkeypatch.setenv("BALT_GITHUB_REPOSITORY", "gate-org/gate-repo")
+
+    issue = {
+        "id": 1,
+        "number": 1,
+        "title": "Gate issue",
+        "state": "open",
+        "state_reason": None,
+        "body": "Sanitized gate issue body",
+        "user": {"login": "gate-user", "id": 1},
+        "labels": [{"id": 1, "name": "bug", "color": "d73a4a"}],
+        "assignees": [{"login": "gate-user", "id": 1}],
+        "comments": 0,
+        "created_at": "2026-01-01T00:10:00Z",
+        "updated_at": "2026-01-01T00:30:00Z",
+        "closed_at": None,
+        "html_url": "https://github.com/gate-org/gate-repo/issues/1",
+    }
+
+    def transport(url: str, headers: Mapping[str, str]) -> TransportResponse:
+        return TransportResponse(body=json.dumps([issue]).encode())
+
+    return GitHubConnector(transport=transport)
+
+
+def _ashby_contract_case(monkeypatch: pytest.MonkeyPatch) -> Connector:
+    """A configured AshbyConnector: env credentials and a fake transport (one row each)."""
+    import json
+    from typing import Any
+
+    from balt.connectors.ashby import AshbyConnector
+
+    monkeypatch.setenv("BALT_ASHBY_API_KEY", "gate-api-key")
+
+    application: dict[str, Any] = {
+        "id": "00000000-0000-4000-8000-0000000000a1",
+        "createdAt": "2026-01-01T00:10:00.000Z",
+        "updatedAt": "2026-01-01T00:30:00.000Z",
+        "status": "Active",
+        "candidate": {
+            "id": "00000000-0000-4000-8000-0000000000c1",
+            "name": "Gate Candidate",
+            "primaryEmailAddress": {"value": "gate@example.com", "type": "Personal"},
+        },
+        "currentInterviewStage": {
+            "id": "00000000-0000-4000-8000-0000000000s1",
+            "title": "Application Review",
+        },
+        "job": {"id": "00000000-0000-4000-8000-0000000000j1", "title": "Gate Role"},
+        "archivedAt": None,
+        "archiveReason": None,
+        "source": None,
+        "customFields": [],
+    }
+    schedule: dict[str, Any] = {
+        "id": "00000000-0000-4000-8000-0000000000e1",
+        "status": "Scheduled",
+        "applicationId": "00000000-0000-4000-8000-0000000000a1",
+        "interviewStageId": "00000000-0000-4000-8000-0000000000s1",
+        "createdAt": "2026-01-01T00:20:00.000Z",
+        "updatedAt": "2026-01-01T00:40:00.000Z",
+        "interviewEvents": [
+            {
+                "id": "00000000-0000-4000-8000-0000000000e9",
+                "startTime": "2026-01-01T00:45:00.000Z",
+                "endTime": "2026-01-01T00:55:00.000Z",
+            }
+        ],
+    }
+    payloads = {
+        "application.list": json.dumps(
+            {"success": True, "results": [application], "moreDataAvailable": False}
+        ),
+        "interviewSchedule.list": json.dumps(
+            {"success": True, "results": [schedule], "moreDataAvailable": False}
+        ),
+    }
+
+    def transport(url: str, headers: dict[str, str], body: bytes) -> tuple[int, str]:
+        return 200, payloads[url.rsplit("/", 1)[-1]]
+
+    return AshbyConnector(transport=transport)
+
+
+def _typeform_contract_case(monkeypatch: pytest.MonkeyPatch) -> Connector:
+    """A configured TypeformConnector: env credentials and a fake transport (one response)."""
+    import json
+    from collections.abc import Mapping
+
+    from balt.connectors.typeform import TypeformConnector
+
+    monkeypatch.setenv("BALT_TYPEFORM_TOKEN", "gate-token")
+
+    payload = json.dumps(
+        {
+            "total_items": 1,
+            "page_count": 1,
+            "items": [
+                {
+                    "token": "gate-response-token",
+                    "response_id": "gate-response",
+                    "submitted_at": "2026-01-01T00:30:00Z",
+                    "landed_at": "2026-01-01T00:29:30Z",
+                    "answers": [
+                        {
+                            "field": {"id": "q1", "type": "short_text"},
+                            "type": "text",
+                            "text": "gate",
+                        }
+                    ],
+                }
+            ],
+        }
+    )
+
+    def transport(url: str, headers: Mapping[str, str]) -> tuple[int, str]:
+        return 200, payload
+
+    return TypeformConnector(forms={"responses": "form-gate"}, transport=transport)
+
+
+def _salesforce_contract_case(monkeypatch: pytest.MonkeyPatch) -> Connector:
+    """A configured SalesforceConnector: env credentials and a fake transport (one record)."""
+    import json
+    from collections.abc import Mapping
+
+    from balt.connectors.salesforce import SalesforceConnector
+
+    monkeypatch.setenv("BALT_SALESFORCE_INSTANCE_URL", "https://gate.salesforce.test")
+    monkeypatch.setenv("BALT_SALESFORCE_ACCESS_TOKEN", "gate-token")
+
+    payload = json.dumps(
+        {
+            "done": True,
+            "records": [
+                {
+                    "attributes": {
+                        "type": "Account",
+                        "url": "/services/data/v68.0/sobjects/Account/001000000000001",
+                    },
+                    "Id": "001000000000001",
+                    "CreatedDate": "2026-01-01T00:30:00.000Z",
+                    "LastModifiedDate": "2026-01-01T00:30:00.000Z",
+                }
+            ],
+        }
+    ).encode()
+
+    def transport(url: str, headers: Mapping[str, str]) -> tuple[int, bytes]:
+        return 200, payload
+
+    return SalesforceConnector(objects={"accounts": "Account"}, transport=transport)
+
+
+def _google_ads_contract_case(monkeypatch: pytest.MonkeyPatch) -> Connector:
+    """A configured GoogleAdsConnector: env credentials and a fake transport (one row)."""
+    import json
+    from collections.abc import Mapping
+
+    from balt.connectors.google_ads import GoogleAdsConnector
+
+    monkeypatch.setenv("BALT_GOOGLE_ADS_ACCESS_TOKEN", "gate-access-token")
+    monkeypatch.setenv("BALT_GOOGLE_ADS_CUSTOMER_ID", "[PHONE]")
+
+    payload = json.dumps(
+        [
+            {
+                "results": [
+                    {
+                        "campaign": {
+                            "id": "1001",
+                            "name": "Gate campaign",
+                            "status": "ENABLED",
+                        },
+                        "segments": {"date": "2026-01-01"},
+                        "metrics": {
+                            "impressions": "10",
+                            "clicks": "2",
+                            "cost_micros": "1500000",
+                        },
+                    }
+                ]
+            }
+        ]
+    ).encode()
+
+    def transport(
+        method: str, url: str, headers: Mapping[str, str], body: bytes | None
+    ) -> bytes:
+        return payload
+
+    return GoogleAdsConnector(transport=transport)
+
+
+def _safetyculture_contract_case(monkeypatch: pytest.MonkeyPatch) -> Connector:
+    """A configured SafetyCultureConnector: env token and a fake transport (one inspection)."""
+    import json
+    from collections.abc import Mapping
+
+    from balt.connectors.safetyculture import SafetyCultureConnector
+    from balt.connectors.safetyculture.connector import TransportResponse
+
+    monkeypatch.setenv("BALT_SAFETYCULTURE_API_TOKEN", "gate-token")
+
+    body = json.dumps(
+        {
+            "metadata": {"next_page": None, "remaining_records": 0},
+            "data": [
+                {
+                    "id": "audit-gate",
+                    "name": "Gate inspection",
+                    "archived": False,
+                    "owner_id": "user-owner",
+                    "owner_name": "Pat Owner",
+                    "author_id": "user-author",
+                    "author_name": "Sam Author",
+                    "template_id": "template-gate",
+                    "template_name": "Gate template",
+                    "score": 9.0,
+                    "max_score": 10.0,
+                    "score_percentage": 90.0,
+                    "duration": 600,
+                    "created_at": "2026-01-01T00:10:00.000Z",
+                    "modified_at": "2026-01-01T00:30:00.000Z",
+                    "date_completed": "2026-01-01T00:40:00.000Z",
+                    "conducted_on": "2026-01-01T00:15:00.000Z",
+                    "location": "Gate site",
+                }
+            ],
+        }
+    )
+
+    def transport(url: str, headers: Mapping[str, str]) -> TransportResponse:
+        return TransportResponse(status=200, body=body)
+
+    return SafetyCultureConnector(transport=transport)
+
+
+def _google_search_console_contract_case(monkeypatch: pytest.MonkeyPatch) -> Connector:
+    """A configured GoogleSearchConsoleConnector: env credentials and a fake transport."""
+    import json
+    from collections.abc import Mapping
+
+    from balt.connectors.google_search_console import GoogleSearchConsoleConnector
+
+    monkeypatch.setenv("BALT_GOOGLE_SEARCH_CONSOLE_SITE_URL", "sc-domain:example.test")
+    monkeypatch.setenv("BALT_GOOGLE_SEARCH_CONSOLE_ACCESS_TOKEN", "gate-token")
+
+    payload = json.dumps(
+        {
+            "rows": [
+                {
+                    "keys": [
+                        "2026-01-01",
+                        "gate query",
+                        "https://example.test/",
+                        "USA",
+                        "DESKTOP",
+                    ],
+                    "clicks": 3.0,
+                    "impressions": 40.0,
+                    "ctr": 0.075,
+                    "position": 5.5,
+                }
+            ]
+        }
+    ).encode()
+
+    def transport(url: str, headers: Mapping[str, str], body: bytes) -> bytes:
+        return payload
+
+    return GoogleSearchConsoleConnector(transport=transport)
+
+
+def _intercom_contract_case(monkeypatch: pytest.MonkeyPatch) -> Connector:
+    """A configured IntercomConnector: env credentials and a fake transport (one conversation)."""
+    import json
+
+    from balt.connectors.intercom import IntercomConnector
+
+    monkeypatch.setenv("BALT_INTERCOM_ACCESS_TOKEN", "gate-token")
+
+    now = int(datetime(2026, 1, 1, 0, 30, tzinfo=timezone.utc).timestamp())
+    conversation = {
+        "type": "conversation",
+        "id": "gate-1",
+        "created_at": now - 60,
+        "updated_at": now,
+        "waiting_since": None,
+        "snoozed_until": None,
+        "open": False,
+        "state": "closed",
+        "read": True,
+        "priority": "none",
+        "title": "Gate conversation",
+        "admin_assignee_id": 0,
+        "team_assignee_id": 0,
+        "source": {"type": "email"},
+        "contacts": {
+            "type": "contact.list",
+            "contacts": [{"type": "contact", "id": "gate-contact"}],
+        },
+    }
+    payload = json.dumps(
+        {
+            "type": "conversation.list",
+            "pages": {"type": "pages", "page": 1, "per_page": 150},
+            "total_count": 1,
+            "conversations": [conversation],
+        }
+    )
+
+    def transport(url: str, headers: dict[str, str], body: str) -> tuple[int, str]:
+        return 200, payload
+
+    return IntercomConnector(transport=transport)
+
+
+def _hibob_contract_case(monkeypatch: pytest.MonkeyPatch) -> Connector:
+    """A configured HiBobConnector: env credentials and a fake transport (one change)."""
+    import json
+    from collections.abc import Mapping
+
+    from balt.connectors.hibob import HiBobConnector
+
+    monkeypatch.setenv("BALT_HIBOB_SERVICE_USER_ID", "gate-user")
+    monkeypatch.setenv("BALT_HIBOB_SERVICE_TOKEN", "gate-token")
+
+    change: dict[str, object] = {
+        "changeType": "Created",
+        "requestId": 42017707,
+        "originalRequestId": None,
+        "previousRequestId": None,
+        "changeReason": "",
+        "employeeId": "2834366722494955760",
+        "employeeDisplayName": "Gate User",
+        "employeeEmail": "gate@example.com",
+        "policyTypeDisplayName": "Holiday",
+        "type": "specificHoursDayDurations",
+        "durationUnit": "hours",
+        "totalDuration": 1.0,
+        "totalCost": 1.0,
+        "startDate": "2026-01-01",
+        "endDate": "2026-01-01",
+        "timeZone": "Europe/London",
+        "visibility": "Public",
+        "createdOn": "2026-01-01T00:30:00",
+        "durations": [],
+    }
+    payload = json.dumps({"changes": [change]}).encode()
+
+    def transport(
+        method: str, url: str, headers: Mapping[str, str], body: bytes | None
+    ) -> bytes:
+        return payload
+
+    return HiBobConnector(transport=transport)
+
+
+def _x_ads_contract_case(monkeypatch: pytest.MonkeyPatch) -> Connector:
+    """A configured XAdsConnector: env credentials and a fake transport (one bucket)."""
+    import json
+    from collections.abc import Mapping
+    from urllib.parse import parse_qs, urlparse
+
+    from balt.connectors.x_ads import TransportResponse, XAdsConnector
+
+    monkeypatch.setenv("BALT_X_ADS_ACCESS_TOKEN", "gate-token")
+    monkeypatch.setenv("BALT_X_ADS_ACCOUNT_ID", "gate-account")
+
+    discovery_ids = {"CAMPAIGN": ["gate-campaign"], "PROMOTED_TWEET": ["gate-promoted-tweet"]}
+    metrics = {
+        "impressions": [100],
+        "clicks": [5],
+        "engagements": [12],
+        "billed_charge_local_micro": [250000],
+    }
+
+    def transport(url: str, headers: Mapping[str, str]) -> TransportResponse:
+        parsed = urlparse(url)
+        query = parse_qs(parsed.query)
+        if parsed.path.endswith("/active_entities"):
+            ids = discovery_ids.get(query["entity"][0], [])
+            body: object = {"data": [{"entity_id": entity_id} for entity_id in ids]}
+        else:
+            entity_ids = query["entity_ids"][0].split(",")
+            body = {
+                "data": [
+                    {"id": entity_id, "id_data": [{"segment": None, "metrics": metrics}]}
+                    for entity_id in entity_ids
+                ]
+            }
+        return TransportResponse(status=200, body=json.dumps(body).encode())
+
+    return XAdsConnector(transport=transport)
+
+
+def _google_play_console_contract_case(monkeypatch: pytest.MonkeyPatch) -> Connector:
+    """A configured GooglePlayConsoleConnector: env credentials and a fake transport."""
+    import json
+    from collections.abc import Mapping
+
+    from balt.connectors.google_play_console import GooglePlayConsoleConnector
+
+    monkeypatch.setenv("BALT_GOOGLE_PLAY_PACKAGE_NAME", "com.gate.app")
+    monkeypatch.setenv("BALT_GOOGLE_PLAY_ACCESS_TOKEN", "gate-token")
+
+    dimensions = [
+        {"dimension": "apiLevel", "stringValue": "35"},
+        {"dimension": "versionCode", "int64Value": "100"},
+        {"dimension": "deviceModel", "stringValue": "google/coral"},
+        {"dimension": "deviceBrand", "stringValue": "google"},
+        {"dimension": "deviceType", "stringValue": "PHONE"},
+        {"dimension": "countryCode", "stringValue": "US"},
+    ]
+    metrics = {
+        "crashRateMetricSet": [
+            {"metric": "crashRate", "decimalValue": {"value": "0.0042"}},
+            {"metric": "crashRate7dUserWeighted", "decimalValue": {"value": "0.0039"}},
+            {"metric": "userPerceivedCrashRate", "decimalValue": {"value": "0.0031"}},
+            {"metric": "distinctUsers", "decimalValue": {"value": "57000"}},
+        ],
+        "anrRateMetricSet": [
+            {"metric": "anrRate", "decimalValue": {"value": "0.0021"}},
+            {"metric": "userPerceivedAnrRate", "decimalValue": {"value": "0.0018"}},
+            {"metric": "distinctUsers", "decimalValue": {"value": "57000"}},
+        ],
+    }
+
+    def transport(url: str, headers: Mapping[str, str], body: bytes) -> tuple[int, str]:
+        del headers, body
+        metric_set = url.rsplit("/", 1)[-1].split(":", 1)[0]
+        row = {
+            "startTime": {
+                "year": 2026,
+                "month": 1,
+                "day": 1,
+                "hours": 0,
+                "minutes": 0,
+                "seconds": 0,
+                "timeZone": "UTC",
+            },
+            "dimensions": dimensions,
+            "metrics": metrics[metric_set],
+        }
+        return 200, json.dumps({"rows": [row]})
+
+    return GooglePlayConsoleConnector(transport=transport)
+
+
 # Connectors that cannot be built with no arguments get a factory here; a
 # discovered connector with neither fails with an author-facing message.
 _FACTORIES: dict[str, Callable[[pytest.MonkeyPatch], Connector]] = {
+    "AshbyConnector": _ashby_contract_case,
+    "HiBobConnector": _hibob_contract_case,
     "BuildkiteConnector": _buildkite_contract_case,
     "PostgresConnector": _postgres_contract_case,
     "ZuoraConnector": _zuora_contract_case,
     "JiraConnector": _jira_contract_case,
     "FireworksConnector": _fireworks_contract_case,
     "SlackConnector": _slack_contract_case,
+    "GooglePlayConsoleConnector": _google_play_console_contract_case,
+    "SalesforceConnector": _salesforce_contract_case,
+    "TypeformConnector": _typeform_contract_case,
+    "HubSpotConnector": _hubspot_contract_case,
+    "FacebookAdsConnector": _facebook_ads_contract_case,
+    "GongConnector": _gong_contract_case,
+    "GitHubConnector": _github_contract_case,
+    "GoogleAdsConnector": _google_ads_contract_case,
+    "GoogleSearchConsoleConnector": _google_search_console_contract_case,
+    "SafetyCultureConnector": _safetyculture_contract_case,
+    "IntercomConnector": _intercom_contract_case,
+    "XAdsConnector": _x_ads_contract_case,
 }
 
 
