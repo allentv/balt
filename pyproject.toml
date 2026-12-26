@@ -1,0 +1,51 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "balt"
+version = "0.1.0"
+description = "Bounded Arrow Loading Transport — a thin Apache 2.0 connector contract for loading external sources into Iceberg and Delta from Airflow, with no Fivetran or Airbyte server required"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+keywords = ["apache-arrow", "iceberg", "delta-lake", "airflow", "etl", "connector"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Libraries",
+]
+dependencies = ["pyarrow>=17.0.0"]
+
+[project.optional-dependencies]
+iceberg = ["pyiceberg>=0.8.0"]
+delta = ["deltalake>=0.20.0"]
+all = ["balt[iceberg,delta]"]
+dev = ["pytest", "ruff", "pyrefly", "duckdb"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/balt"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+
+[tool.pyrefly]
+python-version = "3.10"
+preset = "strict"
+project-includes = ["src/**/*.py", "tests/**/*.py"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "integration: requires the compose stack (docker compose -f compose.integration.yaml up -d)",
+]

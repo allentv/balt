@@ -1,0 +1,44 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Install (core + optional writers + dev tools)
+        run: uv sync --all-extras
+      - name: ruff
+        run: uv run ruff check src tests
+      - name: pyrefly
+        run: uv run pyrefly check src tests
+      - name: Unit tests
+        run: uv run pytest -m "not integration"
+
+  integration:
+    runs-on: ubuntu-latest
+    needs: unit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Install (core + optional writers + dev tools)
+        run: uv sync --all-extras
+      - name: Start compose stack (Postgres 17 + S3 store + Lakekeeper)
+        # --wait is unusable here: the one-shot init services exit 0, which
+        # compose reports as failure. Poll the real deliverable instead: the
+        # "balt" warehouse only exists once migrate + bootstrap + init finished.
+        run: |
+          docker compose -f compose.integration.yaml up -d
+          timeout 300 bash -c 'until curl -fsS http://localhost:8181/management/v1/warehouse 2>/dev/null | grep -q "\"name\":\"balt\""; do sleep 2; done'
+      - name: Integration tests
+        run: uv run pytest -m integration
+      - name: Dump compose logs
+        if: failure()
+        run: docker compose -f compose.integration.yaml logs
+      - name: Tear down compose stack
+        if: always()
+        run: docker compose -f compose.integration.yaml down -v

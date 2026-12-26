@@ -1,0 +1,171 @@
+# Local/CI integration stack for balt:
+#
+#   docker compose -f compose.integration.yaml up -d
+#   until curl -fsS http://localhost:8181/management/v1/warehouse | grep -q '"name":"balt"'; do sleep 2; done
+#   pytest -m integration
+#   docker compose -f compose.integration.yaml down -v
+#
+# Postgres 17 serves both as Lakekeeper's metadata store and as a source
+# database for connector tests. Silo (a maintained MinIO fork; the minio/minio
+# images are no longer publicly pullable) is the S3-compatible object store with
+# bucket init; Lakekeeper runs migrate + server + bootstrap + warehouse init.
+#
+# Silo gets a static IP on the compose network so ONE endpoint
+# (http://172.30.50.10:9000) works from every vantage point: the Lakekeeper
+# container (metadata file IO, URL signing/STS), and pytest running on the Linux
+# host (Docker routes bridge subnets locally; CI runs on ubuntu-latest).
+
+name: balt-integration
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 2s
+      timeout: 10s
+      retries: 30
+      start_period: 10s
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  silo:
+    image: pgsty/silo:RELEASE.2026-09-03T13-18-01Z
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: balt-admin
+      MINIO_ROOT_PASSWORD: balt-secret-password
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 2s
+      timeout: 10s
+      retries: 30
+      start_period: 10s
+    volumes:
+      - silodata:/data
+    networks:
+      default:
+        ipv4_address: 172.30.50.10
+
+  # Bucket init: S3 stores start empty; the warehouse and test loads land here.
+  create-bucket:
+    image: pgsty/silo:RELEASE.2026-09-03T13-18-01Z
+    depends_on:
+      silo:
+        condition: service_healthy
+    restart: "no"
+    entrypoint: /bin/sh
+    command:
+      - -c
+      - |
+        mc alias set local http://172.30.50.10:9000 balt-admin balt-secret-password &&
+        mc mb --ignore-existing local/balt
+    networks:
+      - default
+
+  lakekeeper-migrate:
+    image: quay.io/lakekeeper/catalog:v0.15.0
+    environment: &lakekeeper-env
+      LAKEKEEPER__PG_ENCRYPTION_KEY: balt-dev-encryption-key-0123456789
+      LAKEKEEPER__PG_DATABASE_URL_READ: postgresql://postgres:postgres@postgres:5432/postgres
+      LAKEKEEPER__PG_DATABASE_URL_WRITE: postgresql://postgres:postgres@postgres:5432/postgres
+      RUST_LOG: info
+    restart: "no"
+    command: ["migrate"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  lakekeeper:
+    image: quay.io/lakekeeper/catalog:v0.15.0
+    environment:
+      <<: *lakekeeper-env
+      RUST_LOG: info,lakekeeper=info
+    restart: "no"
+    command: ["serve"]
+    ports:
+      - "8181:8181"
+    healthcheck:
+      test: ["CMD", "/home/nonroot/lakekeeper", "healthcheck"]
+      interval: 2s
+      timeout: 10s
+      retries: 30
+      start_period: 5s
+    depends_on:
+      lakekeeper-migrate:
+        condition: service_completed_successfully
+      create-bucket:
+        condition: service_completed_successfully
+
+  # Bootstrap: one-time POST that creates the initial superuser + project.
+  lakekeeper-bootstrap:
+    image: curlimages/curl:latest
+    restart: "no"
+    depends_on:
+      lakekeeper:
+        condition: service_healthy
+    command:
+      - -fS
+      - -X
+      - POST
+      - http://lakekeeper:8181/management/v1/bootstrap
+      - -H
+      - "Content-Type: application/json"
+      - --data
+      - '{"accept-terms-of-use": true}'
+
+  # Warehouse init: creates the "balt" warehouse on the S3 bucket.
+  lakekeeper-init-warehouse:
+    image: curlimages/curl:latest
+    restart: "no"
+    depends_on:
+      lakekeeper-bootstrap:
+        condition: service_completed_successfully
+    command:
+      - -fS
+      - -X
+      - POST
+      - http://lakekeeper:8181/management/v1/warehouse
+      - -H
+      - "Content-Type: application/json"
+      - --data
+      - |
+        {
+          "warehouse-name": "balt",
+          "project-id": "00000000-0000-0000-0000-000000000000",
+          "storage-profile": {
+            "type": "s3",
+            "bucket": "balt",
+            "key-prefix": "warehouse",
+            "assume-role-arn": null,
+            "endpoint": "http://172.30.50.10:9000",
+            "sts-endpoint": "http://172.30.50.10:9000",
+            "region": "us-east-1",
+            "path-style-access": true,
+            "flavor": "s3-compat",
+            "sts-enabled": true
+          },
+          "storage-credential": {
+            "type": "s3",
+            "credential-type": "access-key",
+            "access-key-id": "balt-admin",
+            "secret-access-key": "balt-secret-password"
+          }
+        }
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.30.50.0/24
+
+volumes:
+  pgdata:
+  silodata:

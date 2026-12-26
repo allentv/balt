@@ -1,0 +1,32 @@
+# Toolchain and task runner for balt.
+# - mise pins interpreters and CLI tools
+# - uv owns the Python environment and packages (pyproject.toml + uv.lock)
+
+[tools]
+python = "3.12"
+uv = "latest"
+
+[env]
+_.path = ["./.venv/bin"]
+
+[tasks.install]
+description = "Sync .venv from pyproject (all extras incl. dev tools) with uv"
+run = "uv sync --all-extras"
+
+[tasks.check]
+description = "ruff + pyrefly + unit tests (the CI gate)"
+run = """
+set -e
+ruff check src tests
+pyrefly check src tests
+pytest -m "not integration"
+"""
+
+[tasks.integration]
+description = "compose stack up, wait for the warehouse, run integration tests"
+run = """
+set -e
+docker compose -f compose.integration.yaml up -d
+until curl -fsS localhost:8181/management/v1/warehouse | grep -q balt; do sleep 2; done
+pytest -m integration
+"""
