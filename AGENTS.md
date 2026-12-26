@@ -2,6 +2,28 @@
 
 Instructions for coding agents working in balt (Bounded Arrow Loading Transport, Apache 2.0). Follow these rules whenever scaffolding, editing, or testing connectors, writers, or core contract code.
 
+## Working on Changes with OpenSpec
+
+This repository is governed by OpenSpec v2 (`openspec/` at the repo root,
+project config in `openspec/config.yaml`, current behavior in
+`openspec/specs/`):
+
+- Before starting any work, check what is in flight:
+  `openspec list --json` (read the JSON even when the command exits non-zero).
+- Every behavior change — to `src/balt/contracts.py`, `src/balt/testing.py`,
+  `src/balt/_cli.py`, the writers, or the obligations in SPEC.md — starts as an
+  OpenSpec change: propose it (proposal + spec deltas + tasks), implement it
+  from its tasks, then archive it so `openspec/specs/` reflects the code.
+- The workflow skills ship in this repo under `.agents/skills/`
+  (`openspec`, `openspec-explore`, `openspec-propose`,
+  `openspec-apply-change`, `openspec-update-change`, `openspec-sync-specs`,
+  `openspec-archive-change`). Use them instead of hand-editing files under
+  `openspec/`.
+- SPEC.md is the published BALT 0.1 protocol document. If a change alters the
+  contract it describes, its tasks MUST include the matching SPEC.md edit.
+- Docs-only or test-only changes that do not alter behavior do not need a
+  change.
+
 ## Project Boundaries & Licensing
 
 - Keep everything under Apache 2.0. Never add dependencies on source-available ingestion packages (such as dlt[hub] or dlthub-ai-harness) or introduce a separate ingestion control-plane server.
@@ -52,3 +74,5 @@ Instructions for coding agents working in balt (Bounded Arrow Loading Transport,
   pyrefly check src tests
   pytest -m "not integration"
   ```
+
+  `mise run check` runs all three.

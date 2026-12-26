@@ -270,6 +270,10 @@ uv run pyrefly check src tests
 uv run pytest -m "not integration"
 ```
 
+Spec-driven development: this repo uses
+[OpenSpec](https://github.com/Fission-AI/OpenSpec) (`openspec/`); AI agents
+should follow the change workflow in [AGENTS.md](AGENTS.md).
+
 ## License
 
 Apache License 2.0 — see [LICENSE](LICENSE).

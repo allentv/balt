@@ -1,0 +1,28 @@
+schema: spec-driven
+skillsScope: project
+
+# Project context — shared by every artifact, apply, and archive.
+context: |
+  Every behavior change in this repository goes through an OpenSpec change:
+  propose first, implement from tasks, then archive so openspec/specs/ matches
+  the code.
+  SPEC.md is the published BALT 0.1 protocol specification. Whenever a change
+  touches the contract it describes (data plane, control contract, window
+  semantics, idempotency, writer obligations), the change MUST include the
+  matching SPEC.md update as a task.
+  Docs-only and test-only changes that do not alter behavior do not need a
+  change.
+
+rules:
+  proposal:
+    - State whether SPEC.md and the package version in pyproject.toml are affected, and why
+  tasks:
+    - End the task list with the verification gates: ruff check src tests, pyrefly check src tests, pytest -m "not integration"
+
+operations:
+  apply:
+    guidance:
+      - Run `mise run check` (ruff + pyrefly + unit tests) before finishing; use `mise run integration` when the change touches writers or the compose stack
+  archive:
+    guidance:
+      - Confirm the archived delta's updates landed in openspec/specs/ and, when the protocol changed, in SPEC.md
