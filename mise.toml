@@ -3,7 +3,7 @@
 # - uv owns the Python environment and packages (pyproject.toml + uv.lock)
 
 [tools]
-python = "3.12"
+python = "3.15"
 uv = "latest"
 
 [env]

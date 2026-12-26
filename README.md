@@ -255,7 +255,7 @@ The toolchain is pinned by [mise.toml](mise.toml) (mise) and the Python
 environment is owned by uv (`pyproject.toml` + `uv.lock`):
 
 ```bash
-mise install         # python 3.12 + uv, per mise.toml
+mise install         # python 3.15 + uv, per mise.toml
 mise run install     # uv sync --all-extras  -> .venv + uv.lock
 mise run check       # ruff + pyrefly + unit tests
 mise run integration # compose stack + integration tests
