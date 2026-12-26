@@ -25,8 +25,9 @@ endpoint that returns a channel's message history.
   Slack `ts` value); top-level channel messages only (thread replies are out of
   scope for this change).
 - Configuration via constructor arguments falling back to
-  `BALT_SLACK_BOT_TOKEN`; HTTP via the standard library so the core dependency
-  set stays pyarrow-only.
+  `BALT_SLACK_BOT_TOKEN`, loaded through a `pydantic-settings` `BaseSettings`
+  class (`SlackSettings`) that loads directly from the environment; HTTP via
+  the standard library.
 - Unit tests in `tests/test_slack_connector.py` using
   `assert_connector_contract` with HTTP mocked against sanitized fixtures,
   covering the five required cases plus exact boundary filtering.
@@ -56,4 +57,5 @@ endpoint that returns a channel's message history.
   and `tests/test_slack_connector.py`. `contracts.py`, `testing.py`, and
   writers are untouched; the contract gate discovers the connector
   automatically.
-- **Dependencies**: none added (stdlib HTTP + pyarrow only).
+- **Dependencies**: `pydantic-settings>=2.6` added (env-var settings classes;
+  core dependency rule amended 2026-12-26); HTTP remains standard library.

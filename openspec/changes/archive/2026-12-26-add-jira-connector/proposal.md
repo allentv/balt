@@ -20,8 +20,9 @@ pattern can be validated before widening coverage.
 - Fixed, explicit `pa.Schema` per stream (tz="UTC" timestamps); responses are
   projected to exactly the declared fields.
 - Configuration via constructor arguments falling back to `BALT_JIRA_BASE_URL`,
-  `BALT_JIRA_EMAIL`, `BALT_JIRA_API_TOKEN` environment variables; HTTP via the
-  standard library (`urllib`) so the core dependency set stays pyarrow-only.
+  `BALT_JIRA_EMAIL`, `BALT_JIRA_API_TOKEN` environment variables, loaded
+  through a `pydantic-settings` `BaseSettings` class (`JiraSettings`); HTTP
+  via the standard library (`urllib`).
 - Unit tests in `tests/test_jira_connector.py` using
   `assert_connector_contract` with HTTP mocked against sanitized fixtures,
   covering the five required cases (populated, empty, idempotent rerun, error
@@ -53,4 +54,5 @@ pattern can be validated before widening coverage.
   and `tests/test_jira_connector.py`. The contract gate test discovers
   connector classes automatically; `contracts.py`, `testing.py`, writers, and
   the optional extras are untouched.
-- **Dependencies**: none added (stdlib HTTP + pyarrow only).
+- **Dependencies**: `pydantic-settings>=2.6` added (env-var settings classes;
+  core dependency rule amended 2026-12-26); HTTP remains standard library.

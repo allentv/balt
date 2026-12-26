@@ -26,8 +26,9 @@ endpoint that carries the billing usage records.
 - Fixed, explicit `pa.Schema` per stream (tz="UTC" timestamps); proto int64
   token counts arrive as strings and are parsed to `int64` at extraction.
 - Configuration via constructor arguments falling back to
-  `BALT_FIREWORKS_API_KEY` and `BALT_FIREWORKS_ACCOUNT_ID`; HTTP via the
-  standard library so the core dependency set stays pyarrow-only.
+  `BALT_FIREWORKS_API_KEY` and `BALT_FIREWORKS_ACCOUNT_ID`, loaded through a
+  `pydantic-settings` `BaseSettings` class (`FireworksSettings`); HTTP via
+  the standard library.
 - Unit tests in `tests/test_fireworks_connector.py` using
   `assert_connector_contract` with HTTP mocked against sanitized fixtures,
   covering the five required cases (populated, empty, idempotent rerun, error
@@ -59,4 +60,5 @@ endpoint that carries the billing usage records.
   and `tests/test_fireworks_connector.py`. `contracts.py`, `testing.py`, and
   writers are untouched; the contract gate discovers the connector
   automatically.
-- **Dependencies**: none added (stdlib HTTP + pyarrow only).
+- **Dependencies**: `pydantic-settings>=2.6` added (env-var settings classes;
+  core dependency rule amended 2026-12-26); HTTP remains standard library.

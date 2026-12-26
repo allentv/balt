@@ -24,8 +24,9 @@ that lists an organization's builds.
 - Fixed, explicit `pa.Schema` (tz="UTC" timestamps); responses are projected
   to exactly the declared fields (nested `pipeline`/`creator` flattened).
 - Configuration via constructor arguments falling back to
-  `BALT_BUILDKITE_API_TOKEN` and `BALT_BUILDKITE_ORG_SLUG`; HTTP via the
-  standard library so the core dependency set stays pyarrow-only.
+  `BALT_BUILDKITE_API_TOKEN` and `BALT_BUILDKITE_ORG_SLUG`, loaded through a
+  `pydantic-settings` `BaseSettings` class (`BuildkiteSettings`); HTTP via
+  the standard library.
 - Unit tests in `tests/test_buildkite_connector.py` using
   `assert_connector_contract` with HTTP mocked against sanitized fixtures,
   covering the five required cases plus the deep-page window split.
@@ -56,4 +57,5 @@ that lists an organization's builds.
   and `tests/test_buildkite_connector.py`. `contracts.py`, `testing.py`, and
   writers are untouched; the contract gate discovers the connector
   automatically.
-- **Dependencies**: none added (stdlib HTTP + pyarrow only).
+- **Dependencies**: `pydantic-settings>=2.6` added (env-var settings classes;
+  core dependency rule amended 2026-12-26); HTTP remains standard library.

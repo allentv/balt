@@ -8,7 +8,8 @@ connector establishes the house pattern: explicit `StreamSpec`-plus-binding
 dataclasses, spec-driven projection per `stream-schema-projection`,
 constructor-over-environment config, deterministic ordering, and contract
 tests via `balt.testing.assert_connector_contract`. Core dependencies are
-limited to pyarrow, so HTTP must come from the standard library.
+pyarrow and pydantic-settings (dependency rule amended 2026-12-26), so HTTP
+still comes from the standard library.
 
 Endpoint facts verified against Fireworks' OpenAPI docs:
 `GET /v1/accounts/{account_id}/billingUsage` takes required `startTime`
@@ -39,8 +40,9 @@ JSON strings.
 
 1. **stdlib `urllib.request` + `json` with an injectable `transport=`
    constructor seam** (default: stdlib implementation; tests inject canned
-   responses). Alternatives: `requests`/`httpx` — rejected (pyarrow-only core
-   deps); monkeypatching urllib — rejected (brittle).
+   responses). Alternatives: `requests`/`httpx` — rejected (the core
+   dependency rule allows no HTTP libraries); monkeypatching urllib —
+   rejected (brittle).
 2. **One stream per `usageType`, one request per extract.** `extract(stream)`
    issues a single call with the stream's `usageType` and an explicit
    `groupBy` (serverless: `model_name`, `api_key_id`; dedicated:
@@ -67,8 +69,11 @@ JSON strings.
    tiling and reruns are reproducible.
 7. **Auth and config.** Constructor `api_key`/`account_id` override
    `BALT_FIREWORKS_API_KEY`/`BALT_FIREWORKS_ACCOUNT_ID`; missing values raise
-   naming the variable. Errors preserve HTTP status, endpoint, and body
-   snippet; malformed JSON raises `ValueError`.
+   naming the variable. Environment loading goes through a
+   `pydantic-settings` `BaseSettings` subclass (`FireworksSettings`, added
+   2026-12-26) whose field descriptions name each variable, so settings load
+   directly from the environment. Errors preserve HTTP status, endpoint, and
+   body snippet; malformed JSON raises `ValueError`.
 8. **Schema and load shape.** Fixed module-level `pa.Schema` per stream,
    timestamps `timestamp[us, tz="UTC"]`, derived `event_date` (UTC date of
    `bucket_start`) as `partition_by=("event_date",)` with the default

@@ -24,8 +24,9 @@ endpoint.
   extraction; configuration via constructor arguments falling back to
   `BALT_ZUORA_CLIENT_ID`, `BALT_ZUORA_CLIENT_SECRET`, and `BALT_ZUORA_HOST`.
 - Fixed, explicit `pa.Schema` (tz="UTC" timestamps); responses are projected
-  to exactly the declared fields. HTTP via the standard library so the core
-  dependency set stays pyarrow-only.
+  to exactly the declared fields. HTTP via the standard library; environment
+  configuration loads through a `pydantic-settings` `BaseSettings` class
+  (`ZuoraSettings`; core dependency rule amended 2026-12-26).
 - Unit tests in `tests/test_zuora_connector.py` using
   `assert_connector_contract` with HTTP mocked against sanitized fixtures,
   covering the five required cases (populated, empty, idempotent rerun, error
@@ -56,4 +57,5 @@ endpoint.
   and `tests/test_zuora_connector.py`. `contracts.py`, `testing.py`, and
   writers are untouched; the contract gate discovers the connector
   automatically.
-- **Dependencies**: none added (stdlib HTTP + pyarrow only).
+- **Dependencies**: `pydantic-settings>=2.6` added (env-var settings classes;
+  core dependency rule amended 2026-12-26); HTTP remains standard library.

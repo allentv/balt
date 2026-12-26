@@ -8,7 +8,8 @@ connector establishes the house pattern: explicit `StreamSpec`-plus-binding
 dataclasses, spec-driven projection per `stream-schema-projection`,
 constructor-over-environment config, deterministic ordering, and contract
 tests via `balt.testing.assert_connector_contract`. Core dependencies are
-limited to pyarrow, so HTTP must come from the standard library.
+pyarrow and pydantic-settings (dependency rule amended 2026-12-26), so HTTP
+still comes from the standard library.
 
 Endpoint facts verified against Zuora's docs: the Object Query API is
 Zuora's recommended query path (Action Query is legacy). For invoices:
@@ -39,7 +40,8 @@ token from `POST /oauth/token`.
 1. **stdlib `urllib.request` + `json` with an injectable `transport=`
    constructor seam** (default: stdlib implementation; tests inject canned
    token and query responses). Alternatives: `requests`/`httpx` — rejected
-   (pyarrow-only core deps); monkeypatching urllib — rejected (brittle).
+   (the core dependency rule allows no HTTP libraries); monkeypatching
+   urllib — rejected (brittle).
 2. **Window → filter params, exact match by construction.**
    `filter[]=updateddate.GE:<start-iso>&filter[]=updateddate.LT:<end-iso>`
    derives solely from `ExtractWindow` and is half-open at the API level
@@ -65,7 +67,10 @@ token from `POST /oauth/token`.
 6. **Config resolution.** Constructor `client_id`/`client_secret`/`host`
    override `BALT_ZUORA_CLIENT_ID`/`BALT_ZUORA_CLIENT_SECRET`/`BALT_ZUORA_HOST`
    (host default `https://rest.zuora.com`); missing values raise naming the
-   variable.
+   variable. Environment loading goes through a `pydantic-settings`
+   `BaseSettings` subclass (`ZuoraSettings`, added 2026-12-26) whose field
+   descriptions name each variable, so settings load directly from the
+   environment.
 7. **Errors preserve context.** `HTTPError` → error with status, endpoint,
    and Zuora response reasons from the body; `URLError` → `ConnectionError`;
    bad JSON → `ValueError`; failed token fetch names the auth endpoint. No

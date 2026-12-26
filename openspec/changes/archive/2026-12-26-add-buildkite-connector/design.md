@@ -8,7 +8,8 @@ connector establishes the house pattern: explicit `StreamSpec`-plus-binding
 dataclasses, spec-driven projection per `stream-schema-projection`,
 constructor-over-environment config, deterministic ordering, and contract
 tests via `balt.testing.assert_connector_contract`. Core dependencies are
-limited to pyarrow, so HTTP must come from the standard library.
+pyarrow and pydantic-settings (dependency rule amended 2026-12-26), so HTTP
+still comes from the standard library.
 
 Endpoint facts verified against Buildkite's docs: `GET
 /api/v2/organizations/{org_slug}/builds` accepts `created_from` and
@@ -39,8 +40,8 @@ response headers, and rejects deep pagination with
 1. **stdlib `urllib.request` + `json` with an injectable `transport=`
    constructor seam** (default: stdlib implementation; tests inject canned
    responses, including canned `Link` headers). Alternatives: `requests`/
-   `httpx` — rejected (pyarrow-only core deps); monkeypatching urllib —
-   rejected (brittle).
+   `httpx` — rejected (the core dependency rule allows no HTTP libraries);
+   monkeypatching urllib — rejected (brittle).
 2. **Window → query params, exact enforcement client-side.**
    `extract()` passes `created_from=<start-iso>&created_to=<end-iso>` derived
    solely from `ExtractWindow`, and re-checks every parsed `created_at`
@@ -67,8 +68,11 @@ response headers, and rejects deep pagination with
    dropped.
 6. **Auth and config.** Constructor `api_token`/`org_slug` override
    `BALT_BUILDKITE_API_TOKEN`/`BALT_BUILDKITE_ORG_SLUG`; missing values raise
-   naming the variable. `HTTPError` → error with status, endpoint, and body
-   snippet; `URLError` → `ConnectionError`; bad JSON → `ValueError`.
+   naming the variable. Environment loading goes through a
+   `pydantic-settings` `BaseSettings` subclass (`BuildkiteSettings`, added
+   2026-12-26) whose field descriptions name each variable, so settings load
+   directly from the environment. `HTTPError` → error with status, endpoint,
+   and body snippet; `URLError` → `ConnectionError`; bad JSON → `ValueError`.
 7. **Schema and load shape.** Fixed module-level `pa.Schema`, timestamps
    `timestamp[us, tz="UTC"]`, derived `event_date` (UTC date of
    `created_at`) as `partition_by=("event_date",)` with the default

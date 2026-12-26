@@ -8,8 +8,9 @@ balt connectors are structural implementations of the `Connector` protocol in
 `StreamSpec`-plus-binding dataclass per stream, spec-driven projection per the
 `stream-schema-projection` capability, config from constructor with
 environment fallback, deterministic ordering, and contract tests via
-`balt.testing.assert_connector_contract`. Core dependencies are limited to
-pyarrow, so HTTP must come from the standard library.
+`balt.testing.assert_connector_contract`. Core dependencies are pyarrow and
+pydantic-settings (dependency rule amended 2026-12-26), so HTTP still comes
+from the standard library.
 
 Endpoint facts verified against Atlassian's docs: the enhanced JQL search is
 `GET /rest/api/3/search/jql` (successor to the deprecated `/rest/api/3/search`),
@@ -34,9 +35,10 @@ paged with `nextPageToken` and bounded `maxResults`, authenticated with Basic
 
 ## Decisions
 
-1. **stdlib `urllib.request` + `json`, no new dependency.** Alternatives:
-   `requests`/`httpx` — rejected: would break the pyarrow-only core dependency
-   rule or require an optional extra for a plain JSON GET.
+1. **stdlib `urllib.request` + `json`, no new HTTP dependency.** Alternatives:
+   `requests`/`httpx` — rejected: would break the core dependency rule
+   (pyarrow + pydantic-settings only) or require an optional extra for a
+   plain JSON GET.
 2. **Injectable transport seam.** The connector calls an HTTP function passed
    to the constructor (`transport=...`), defaulting to the stdlib
    implementation. Tests inject a fake returning canned status/body pairs.
@@ -62,7 +64,10 @@ paged with `nextPageToken` and bounded `maxResults`, authenticated with Basic
    connector) and flush at exhaustion.
 6. **Auth and config resolution.** Constructor `base_url`/`email`/`api_token`
    override `BALT_JIRA_BASE_URL`/`BALT_JIRA_EMAIL`/`BALT_JIRA_API_TOKEN`;
-   missing values raise naming the variable. Basic header =
+   missing values raise naming the variable. Environment loading goes through
+   a `pydantic-settings` `BaseSettings` subclass (`JiraSettings`, added
+   2026-12-26) whose field descriptions name each variable, so settings load
+   directly from the environment. Basic header =
    `base64(email:api_token)`.
 7. **Errors preserve context.** `HTTPError` → error with status, endpoint, and
    response body snippet; `URLError` → `ConnectionError`; bad JSON →

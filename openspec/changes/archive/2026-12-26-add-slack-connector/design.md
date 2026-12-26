@@ -8,7 +8,8 @@ connector establishes the house pattern: explicit `StreamSpec`-plus-binding
 dataclasses, spec-driven projection per `stream-schema-projection`,
 constructor-over-environment config, deterministic ordering, and contract
 tests via `balt.testing.assert_connector_contract`. Core dependencies are
-limited to pyarrow, so HTTP must come from the standard library.
+pyarrow and pydantic-settings (dependency rule amended 2026-12-26), so HTTP
+still comes from the standard library.
 
 Endpoint facts verified against Slack's docs: `GET
 https://slack.com/api/conversations.history` takes `channel`, `oldest`,
@@ -38,8 +39,8 @@ microsecond precision (`[PHONE].123456`).
 1. **stdlib `urllib.request` + `json` with an injectable `transport=`
    constructor seam** (default: stdlib implementation; tests inject canned
    `{"ok": true, "messages": [...]}` payloads). Alternatives: `requests`/
-   `httpx` — rejected (pyarrow-only core deps); monkeypatching urllib —
-   rejected (brittle).
+   `httpx` — rejected (the core dependency rule allows no HTTP libraries);
+   monkeypatching urllib — rejected (brittle).
 2. **Stream ↔ channel binding.** The constructor takes
    `channels={"<stream-name>": "<channel-id>"}`; `streams()` declares one
    `StreamSpec` per entry, and `extract()` resolves the channel from that
@@ -64,6 +65,9 @@ microsecond precision (`[PHONE].123456`).
    raises naming the stream and field before any batch; undeclared fields
    (attachments, blocks, metadata) are dropped, never read.
 6. **Auth and config.** Constructor `token` overrides `BALT_SLACK_BOT_TOKEN`;
+   environment loading goes through a `pydantic-settings` `BaseSettings`
+   subclass (`SlackSettings`, added 2026-12-26) whose field descriptions name
+   each variable, so settings load directly from the environment;
    missing value raises naming the variable. `ok: false` responses raise
    with the Slack `error` code (e.g. `invalid_auth`, `channel_not_found`);
    HTTP-level failures and malformed JSON raise with status/parse context.
