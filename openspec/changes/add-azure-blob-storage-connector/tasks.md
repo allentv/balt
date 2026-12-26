@@ -72,8 +72,7 @@
 
 ## 3. Contract gate and dependencies
 
-- [ ] 3.1 Register an `AzureBlobConnector` factory in `_FACTORIES` of
-      `tests/test_connector_contract_gate.py`, monkeypatching the client
+- [ ] 3.1 Register an `AzureBlobConnector` factory in `tests/contract_cases/azure_blob_storage.py`, monkeypatching the client
       seam with a populated fake — verify the gate collects
       `AzureBlobConnector` and its canonical-window contract passes.
 - [ ] 3.2 Add `azure-blob-storage = ["azure-storage-blob>=12.31.1"]` to

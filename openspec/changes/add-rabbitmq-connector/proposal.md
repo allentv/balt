@@ -47,9 +47,7 @@ acking, publishing, or declaring anything.
   missing-extra errors naming `balt-etl[rabbitmq]`.
 - `tests/test_rabbitmq_connector.py` covering the five mandated cases plus
   the frontier/termination rule, a never-ack assertion, and
-  envelope/payload projection against a faked channel, plus a
-  `_rabbitmq_contract_case` factory registered in `_FACTORIES` of
-  `tests/test_connector_contract_gate.py`.
+  envelope/payload projection against a faked channel, plus a contract-case module registered in `tests/contract_cases/rabbitmq.py`.
 
 ## Capabilities
 
@@ -80,8 +78,7 @@ acking, publishing, or declaring anything.
 - **Files:** new `src/balt/connectors/rabbitmq/`
   (`__init__.py`, `connector.py`, `README.md`, `CHANGELOG.md`; no
   `schemas.py` — bindings are caller-declared),
-  `tests/test_rabbitmq_connector.py`, a `_rabbitmq_contract_case` factory in
-  `tests/test_connector_contract_gate.py`, and the `rabbitmq` extra in
+  `tests/test_rabbitmq_connector.py`, a contract-case module as a contract case at `tests/contract_cases/rabbitmq.py`, and the `rabbitmq` extra in
   `pyproject.toml`.
 - **Dependencies:** core dependencies stay `pyarrow` + `pydantic-settings`;
   `pika` enters only as the optional `rabbitmq` extra.

@@ -153,9 +153,7 @@ endpoints** — rejected: different data model, no raw events.
     `assert_connector_contract`, plus extras for sub-hour boundary
     trimming, 404-as-empty, multi-file archives, corrupt payloads,
     documented-optional NULLs, `-1` session mapping, config precedence and
-    env-var naming, and ordering. The contract gate registers an
-    `_amplitude_contract_case` factory in `_FACTORIES` of
-    `tests/test_connector_contract_gate.py`.
+    env-var naming, and ordering. The contract gate registers a contract-case module in `tests/contract_cases/amplitude.py`.
 
 ## Risks / Trade-offs
 

@@ -186,7 +186,7 @@ for this change — no raw-HTTP fallback.
     matching, (collection, id) sort determinism, all three encodings
     selecting the same window, config precedence, read-only method
     auditing, and batching at `_BATCH_ROWS=2` run without a server. The
-    contract gate registers a `_chromadb_contract_case` factory the same
+    contract gate registers a contract-case module the same
     way.
 
 ## Risks / Trade-offs

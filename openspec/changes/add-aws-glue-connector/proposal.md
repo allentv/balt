@@ -36,9 +36,7 @@ lives in S3 and is covered by other connectors.
   SigV4 signer was considered and rejected (recorded in design.md).
 - `tests/test_aws_glue_connector.py` covering the five mandated cases plus
   pagination, the partition fan-out, per-stream window columns, and
-  read-only API usage against a faked Glue client, plus an
-  `_aws_glue_contract_case` factory registered in `_FACTORIES` of
-  `tests/test_connector_contract_gate.py`.
+  read-only API usage against a faked Glue client, plus a contract-case module registered in `tests/contract_cases/aws_glue.py`.
 
 ## Capabilities
 
@@ -67,8 +65,7 @@ lives in S3 and is covered by other connectors.
   `pyproject.toml` and the connector package itself.
 - **Files:** new `src/balt/connectors/aws_glue/` (`__init__.py`,
   `schemas.py`, `connector.py`, `README.md`, `CHANGELOG.md`),
-  `tests/test_aws_glue_connector.py`, an `_aws_glue_contract_case` factory
-  in `tests/test_connector_contract_gate.py`, and the `aws-glue` extra in
+  `tests/test_aws_glue_connector.py`, a contract-case module in `tests/test_connector_contract_gate.py`, and the `aws-glue` extra in
   `pyproject.toml`.
 - **Dependencies:** core dependencies stay `pyarrow` + `pydantic-settings`;
   `boto3` enters only as the optional `aws-glue` extra.

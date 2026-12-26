@@ -162,8 +162,7 @@ Driver facts verified against official sources:
    CSV bytes in-memory with pyarrow/stdlib and covers the five mandated
    cases plus mtime boundary selection, listing-order independence, format
    dispatch, config precedence, missing-extra wording, host-key refusal,
-   and batching at `_BATCH_ROWS=2`. The contract gate registers an
-   `_sftp_contract_case` factory using the same fake — no live server, no
+   and batching at `_BATCH_ROWS=2`. The contract gate registers a contract-case module using the same fake — no live server, no
    network.
 
 ## Risks / Trade-offs

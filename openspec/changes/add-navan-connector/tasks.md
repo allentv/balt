@@ -64,8 +64,7 @@
 
 ## 3. Contract gate and docs
 
-- [ ] 3.1 Register a `NavanConnector` factory in `_FACTORIES` of
-      `tests/test_connector_contract_gate.py`, setting the three
+- [ ] 3.1 Register a `NavanConnector` factory in `tests/contract_cases/navan.py`, setting the three
       `BALT_NAVAN_*` variables and monkeypatching the transport seam
       with a populated fake for both streams (a `transaction_date` of
       `2026-01-01` and an `event_timestamp` inside the canonical hour)

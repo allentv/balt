@@ -83,7 +83,7 @@ contact, and payment data into Iceberg, Delta, or flat files.
   `xero` extra to declare.
 - **Files:** new `src/balt/connectors/xero/`
   (`__init__.py`, `connector.py`, `schemas.py`, `README.md`,
-  `CHANGELOG.md`), `tests/test_xero_connector.py`, and the `_FACTORIES`
+  `CHANGELOG.md`), `tests/test_xero_connector.py`, and the `tests/contract_cases/xero.py`
   entry in `tests/test_connector_contract_gate.py`.
 - **Dependencies:** core stays `pyarrow` + `pydantic-settings`; no
   optional extra is proposed (ADR 0003 is not triggered because no

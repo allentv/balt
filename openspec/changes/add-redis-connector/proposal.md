@@ -69,8 +69,7 @@ pipelines can load Redis data into Iceberg, Delta, or flat files.
   and `dev` (dev ships every driver today) and the connector package.
 - **Files:** new `src/balt/connectors/redis/`
   (`__init__.py`, `connector.py`, `README.md`, `CHANGELOG.md`),
-  `tests/test_redis_connector.py`, the `_FACTORIES` entry in
-  `tests/test_connector_contract_gate.py`, and the `redis` extra lines in
+  `tests/test_redis_connector.py`, the contract case at `tests/contract_cases/redis.py`, and the `redis` extra lines in
   `pyproject.toml`.
 - **Dependencies:** core stays `pyarrow` + `pydantic-settings`; the
   `redis` client is a lazy optional extra.

@@ -283,9 +283,9 @@ Driver facts verified against official sources:
     record exactly once), token request shape (Basic auth,
     `grant_type`, default and overridden scope), constructor-over-env
     precedence, and batch flush at `_BATCH_ROWS=2`. The contract gate
-    registers a `_commercetools_contract_case` factory that sets the
+    registers a contract-case module that sets the
     four required `BALT_COMMERCETOOLS_*` variables and monkeypatches
-    the transport seam, mirroring `_zuora_contract_case`.
+    the transport seam, mirroring `tests/contract_cases/zuora.py`.
 
 ## Risks / Trade-offs
 

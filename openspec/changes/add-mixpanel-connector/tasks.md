@@ -93,8 +93,7 @@
 - [ ] 4.4 Cover schema drift — verify: an undeclared property added to an
       exported event leaves the stream unchanged, and a declared field
       missing from an event raises with zero batches emitted.
-- [ ] 4.5 Register a `_mixpanel_contract_case` factory in `_FACTORIES` of
-      `tests/test_connector_contract_gate.py`, monkeypatching env
+- [ ] 4.5 Register a contract-case module in `tests/contract_cases/mixpanel.py`, monkeypatching env
       credentials and the transport seam with a populated fake — verify
       the gate collects `MixpanelConnector` and its canonical-window
       contract passes.

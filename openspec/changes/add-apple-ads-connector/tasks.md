@@ -91,8 +91,7 @@
 
 ## 5. Contract gate and docs
 
-- [ ] 5.1 Register an `AppleAdsConnector` factory in `_FACTORIES` of
-      `tests/test_connector_contract_gate.py`, monkeypatching the transport
+- [ ] 5.1 Register an `AppleAdsConnector` factory in `tests/contract_cases/apple_ads.py`, monkeypatching the transport
       seam with a populated fake for the canonical window — verify the gate
       collects `AppleAdsConnector` and its canonical-window contract passes
 - [ ] 5.2 Write `src/balt/connectors/apple_ads/README.md` documenting the

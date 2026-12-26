@@ -63,8 +63,7 @@
 
 ## 3. Contract gate and docs
 
-- [ ] 3.1 Register an `OktaConnector` factory in `_FACTORIES` of
-      `tests/test_connector_contract_gate.py`, setting the two
+- [ ] 3.1 Register an `OktaConnector` factory in `tests/contract_cases/okta.py`, setting the two
       `BALT_OKTA_*` variables and monkeypatching the transport seam
       with a populated fake for both streams — verify the gate collects
       `OktaConnector` and its canonical-window contract passes.

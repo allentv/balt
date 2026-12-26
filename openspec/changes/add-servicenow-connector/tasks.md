@@ -68,8 +68,7 @@
 
 ## 3. Contract gate and docs
 
-- [ ] 3.1 Register a `ServiceNowConnector` factory in `_FACTORIES` of
-      `tests/test_connector_contract_gate.py`, setting the three
+- [ ] 3.1 Register a `ServiceNowConnector` factory in `tests/contract_cases/servicenow.py`, setting the three
       `BALT_SERVICENOW_*` variables and monkeypatching the transport
       seam with a populated fake for all three streams — verify the gate
       collects `ServiceNowConnector` and its canonical-window contract

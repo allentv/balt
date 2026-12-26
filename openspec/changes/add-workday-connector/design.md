@@ -127,7 +127,7 @@ the vendor docs that corroborate):
   precedence; stdlib-only HTTP behind an injectable transport seam so
   tests need no network.
 - The mandated five test cases plus URL/format, auth-header, and
-  boundary coverage, all with a mocked transport; a `_FACTORIES` entry,
+  boundary coverage, all with a mocked transport; a `tests/contract_cases/workday.py` entry,
   README, and CHANGELOG per house layout.
 
 **Non-Goals:**
@@ -260,9 +260,9 @@ the vendor docs that corroborate):
     naming each `BALT_WORKDAY_*` variable, non-https URL rejection, 401
     and 403 wording, malformed/non-array body, unparsable time, nested
     value in a scalar column, and extra source fields dropped. The
-    contract gate registers a `_workday_contract_case` factory that sets
+    contract gate registers a contract-case module that sets
     the three `BALT_WORKDAY_*` variables and monkeypatches the transport
-    seam, mirroring `_zuora_contract_case`/`_auth0_contract_case`.
+    seam, mirroring `tests/contract_cases/zuora.py`/`tests/contract_cases/auth0.py`.
 
 ## Risks / Trade-offs
 

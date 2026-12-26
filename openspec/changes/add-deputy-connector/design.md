@@ -245,9 +245,9 @@ retrieved 2026-12-26):
     presence, 401/403 and 429 handling, malformed body, constructor
     precedence over `BALT_DEPUTY_*` env vars, missing-config error text,
     and batching at `_BATCH_ROWS = 2`. The contract gate registers a
-    `DeputyConnector` factory in `_FACTORIES` that sets the two
+    `DeputyConnector` factory in `tests/contract_cases/deputy.py` that sets the two
     `BALT_DEPUTY_*` variables and monkeypatches the transport, mirroring
-    `_zuora_contract_case`.
+    `tests/contract_cases/zuora.py`.
 
 ## Risks / Trade-offs
 

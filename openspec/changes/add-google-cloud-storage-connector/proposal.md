@@ -71,8 +71,7 @@ files.
   and `dev`, plus the connector package and tests.
 - **Files:** new `src/balt/connectors/google_cloud_storage/`
   (`__init__.py`, `connector.py`, `README.md`, `CHANGELOG.md`),
-  `tests/test_google_cloud_storage_connector.py`, the `_FACTORIES` entry in
-  `tests/test_connector_contract_gate.py`, and the `google-cloud-storage`
+  `tests/test_google_cloud_storage_connector.py`, the contract case at `tests/contract_cases/google_cloud_storage.py`, and the `google-cloud-storage`
   extra lines in `pyproject.toml`.
 - **Dependencies:** core stays `pyarrow` + `pydantic-settings`; the
   `google-cloud-storage` client is a lazy optional extra.

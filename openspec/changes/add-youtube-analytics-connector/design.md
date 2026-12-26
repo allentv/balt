@@ -172,8 +172,8 @@ core dependency rule).
     the stream unchanged; missing declared header raises with zero batches;
     short row raises), omitted-`rows` zero-row response, config precedence
     and env-var naming, and batching at `_BATCH_ROWS = 2`. The contract
-    gate registers a `_youtube_analytics_contract_case` factory in
-    `_FACTORIES` of `tests/test_connector_contract_gate.py`.
+    gate registers a contract-case module in
+    `tests/contract_cases/youtube_analytics.py`.
 
 ## Risks / Trade-offs
 
@@ -200,5 +200,5 @@ core dependency rule).
 ## Migration / Follow-ups
 
 None. Existing pipelines are unaffected; the integrator registers the
-`_youtube_analytics_contract_case` factory, and the change archives with no
+contract-case module, and the change archives with no
 SPEC.md or pyproject.toml version edit.

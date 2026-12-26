@@ -160,7 +160,7 @@ this change — no fallback client.
    `scan_iter/type/hmget/get` so the five mandated cases plus SCAN/sort
    determinism, key-type dispatch, encoding conversion, config precedence,
    and batching at `_BATCH_ROWS=2` run without a server. The contract gate
-   registers a `_redis_contract_case` factory the same way.
+   registers a contract-case module the same way.
 
 ## Risks / Trade-offs
 

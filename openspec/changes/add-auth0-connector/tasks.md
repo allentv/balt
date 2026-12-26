@@ -59,8 +59,7 @@
 
 ## 3. Contract gate and docs
 
-- [ ] 3.1 Register an `Auth0Connector` factory in `_FACTORIES` of
-      `tests/test_connector_contract_gate.py`, setting the three
+- [ ] 3.1 Register an `Auth0Connector` factory in `tests/contract_cases/auth0.py`, setting the three
       `BALT_AUTH0_*` variables and monkeypatching the transport seam
       with a populated fake for both streams — verify the gate collects
       `Auth0Connector` and its canonical-window contract passes.

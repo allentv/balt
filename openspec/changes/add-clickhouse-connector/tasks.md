@@ -62,10 +62,9 @@
 
 ## 3. Contract gate and dependencies
 
-- [ ] 3.1 Register a `ClickHouseConnector` factory in `_FACTORIES` of
-      `tests/test_connector_contract_gate.py`, monkeypatching
+- [ ] 3.1 Register a `ClickHouseConnector` factory in `tests/contract_cases/clickhouse.py`, monkeypatching
       `clickhouse_connect.get_client` with a populated fake (template:
-      `_mysql_contract_case`) — verify the gate collects
+      `tests/contract_cases/mysql.py`) — verify the gate collects
       `ClickHouseConnector` and its canonical-window contract passes.
 - [ ] 3.2 Add `clickhouse = ["clickhouse-connect>=1.14.0"]` to
       `[project.optional-dependencies]`, add the extra to `all`, and add

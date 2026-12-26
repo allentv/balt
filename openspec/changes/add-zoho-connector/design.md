@@ -178,9 +178,7 @@ Endpoint facts verified against Zoho's docs (2026-12-26):
    config precedence, default vs. regional domain selection, drift (extra
    response field unchanged; declared field missing raises with zero
    batches), `(date field, id)` ordering under tied timestamps, and
-   batching at `_BATCH_ROWS = 2`. The contract gate registers a
-   `_zoho_contract_case` factory in `_FACTORIES` of
-   `tests/test_connector_contract_gate.py`, injecting the same fake.
+   batching at `_BATCH_ROWS = 2`. The contract gate registers a contract-case module in `tests/contract_cases/zoho.py`, injecting the same fake.
 
 ## Risks / Trade-offs
 

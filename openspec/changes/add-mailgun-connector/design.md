@@ -145,8 +145,8 @@ reason` events with `severity`). **An official SDK** (`mailgun-python`)
     second-padded bounds, deterministic ordering under shuffled pages,
     nested-header projection, declared-missing-field zero-batch drift,
     extra-field drop, config precedence and variable naming, and batching
-    at `_BATCH_ROWS = 2`. A `_mailgun_contract_case` factory joins
-    `_FACTORIES` in `tests/test_connector_contract_gate.py`.
+    at `_BATCH_ROWS = 2`. A contract-case module joins
+    `tests/contract_cases/mailgun.py` in `tests/test_connector_contract_gate.py`.
 
 ## Assumptions
 

@@ -214,9 +214,7 @@ API/driver facts verified against official sources:
     fields never widen; declared field absent from every row raises with
     zero batches; per-row optional keys → `NULL`), sort determinism,
     config precedence and env-var naming, missing-extra wording, and
-    batching at `_BATCH_ROWS = 2`. The contract gate registers an
-    `_aws_glue_contract_case` factory in `_FACTORIES` of
-    `tests/test_connector_contract_gate.py`, monkeypatching the same seam.
+    batching at `_BATCH_ROWS = 2`. The contract gate registers a contract-case module in `tests/contract_cases/aws_glue.py`, monkeypatching the same seam.
 
 ## Risks / Trade-offs
 

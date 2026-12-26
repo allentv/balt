@@ -161,8 +161,7 @@ Endpoint facts verified against Salesforce's Account Engagement API docs
    and env-var naming, drift (extra response field unchanged; declared
    field missing raises with zero batches), `(date field, id)` ordering
    under tied timestamps, and batching at `_BATCH_ROWS = 2`. The contract
-   gate registers a `_pardot_contract_case` factory in `_FACTORIES` of
-   `tests/test_connector_contract_gate.py`, injecting the same fake.
+   gate registers a contract-case module in `tests/contract_cases/pardot.py`, injecting the same fake.
 
 ## Risks / Trade-offs
 

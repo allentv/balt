@@ -147,8 +147,8 @@ genuinely required, so stdlib HTTP stands).
     URL quoting, boundary keep/drop, deterministic ordering under shuffled
     pages, declared-missing-field zero-batch drift, extra-field drop,
     config precedence and variable naming, and batching at
-    `_BATCH_ROWS = 2`. An `_iterable_contract_case` factory joins
-    `_FACTORIES` in `tests/test_connector_contract_gate.py`.
+    `_BATCH_ROWS = 2`. An contract-case module joins
+    `tests/contract_cases/iterable.py` in `tests/test_connector_contract_gate.py`.
 
 ## Assumptions
 

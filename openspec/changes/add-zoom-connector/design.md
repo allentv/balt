@@ -196,8 +196,7 @@ API facts verified against official sources:
     every record raises with zero batches; per-record sparsity → `NULL`),
     deterministic sort orders, config precedence and env-var naming, 401
     and malformed-payload errors, bearer header presence, and batching at
-    `_BATCH_ROWS = 2`. The contract gate registers a `_zoom_contract_case`
-    factory in `_FACTORIES` of `tests/test_connector_contract_gate.py`,
+    `_BATCH_ROWS = 2`. The contract gate registers a contract-case module in `tests/contract_cases/zoom.py`,
     monkeypatching the same seam.
 
 ## Risks / Trade-offs

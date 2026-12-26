@@ -101,8 +101,8 @@
 
 ## 5. Contract gate
 
-- [ ] 5.1 Register a `WebflowConnector` factory (`_webflow_contract_case`)
-      in `_FACTORIES` of `tests/test_connector_contract_gate.py`,
+- [ ] 5.1 Register a `WebflowConnector` contract case
+      in `tests/contract_cases/webflow.py`,
       monkeypatching the transport seam with populated fakes for all three
       streams — verify the gate collects `WebflowConnector` and its
       canonical-window contract passes.

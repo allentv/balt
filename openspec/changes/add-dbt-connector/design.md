@@ -178,8 +178,7 @@ no HTTP, no optional extra, no transport seam.
     window boundaries, non-model node exclusion, multi-artifact path
     ordering, epoch `created_at` conversion, constructor-vs-env precedence,
     missing artifact / malformed JSON errors, and batching at
-    `_BATCH_ROWS=2`. The contract gate registers a `_dbt_contract_case`
-    factory that writes one spec-exact row inside the canonical window
+    `_BATCH_ROWS=2`. The contract gate registers a contract-case module that writes one spec-exact row inside the canonical window
     `[2026-01-01T00:00Z, 2026-01-01T01:00Z)` into both artifacts under a
     temp directory and points the connector at it.
 

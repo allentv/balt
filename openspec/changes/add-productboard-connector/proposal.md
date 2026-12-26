@@ -45,8 +45,7 @@ Iceberg, Delta, or flat files.
   transport, covering the five required cases plus inclusive-bound server
   filtering with exact client-side half-open correction, cursor-pagination
   termination, type-scoped entity requests, config precedence, and batch
-  flush; plus a `ProductboardConnector` factory registered in `_FACTORIES`
-  of `tests/test_connector_contract_gate.py`.
+  flush; plus a `ProductboardConnector` factory registered in `tests/contract_cases/productboard.py`.
 
 ## Capabilities
 
@@ -77,7 +76,6 @@ Iceberg, Delta, or flat files.
   `productboard` extra to declare (ADR 0003 is not triggered).
 - **Files:** new `src/balt/connectors/productboard/` (`__init__.py`,
   `connector.py`, `schemas.py`, `README.md`, `CHANGELOG.md`),
-  `tests/test_productboard_connector.py`, and the `_FACTORIES` entry in
-  `tests/test_connector_contract_gate.py`.
+  `tests/test_productboard_connector.py`, and the contract case at `tests/contract_cases/productboard.py`.
 - **Dependencies:** core stays `pyarrow` + `pydantic-settings`; no optional
   extra is proposed.

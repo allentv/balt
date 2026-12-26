@@ -30,3 +30,7 @@ docker compose -f compose.integration.yaml up -d
 until curl -fsS localhost:8181/management/v1/warehouse | grep -q balt; do sleep 2; done
 pytest -m integration
 """
+
+[tasks.scaffold]
+description = "Scaffold a connector package: mise run scaffold -- <name> [--kind http|sdk] [--target DIR]"
+run = "python .agents/skills/scaffold-connector/scripts/scaffold_connector.py"

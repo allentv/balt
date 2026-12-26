@@ -83,7 +83,7 @@ commerce data into Iceberg, Delta, or flat files.
 - **Files:** new `src/balt/connectors/commercetools/`
   (`__init__.py`, `connector.py`, `schemas.py`, `README.md`,
   `CHANGELOG.md`), `tests/test_commercetools_connector.py`, and the
-  `_FACTORIES` entry in `tests/test_connector_contract_gate.py`.
+  contract case at `tests/contract_cases/commercetools.py`.
 - **Dependencies:** core stays `pyarrow` + `pydantic-settings`; no
   optional extra is proposed (ADR 0003 is not triggered because no
   third-party client SDK is used).

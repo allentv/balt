@@ -208,7 +208,7 @@ its full OpenAPI document per endpoint):
     newest-first pages re-sorted ascending, canonical `fields`
     serialization, constructor-over-env precedence, missing-config
     wording, and batch flush at `_BATCH_ROWS = 2`. The contract gate
-    registers a `_productboard_contract_case` factory that sets
+    registers a contract-case module that sets
     `BALT_PRODUCTBOARD_API_TOKEN` and monkeypatches the transport with
     populated fakes for all three streams.
 

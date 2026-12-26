@@ -70,9 +70,7 @@
 
 ## 3. Contract gate and dependencies
 
-- [ ] 3.1 Register a `GooglePubSubConnector` factory
-      (`_google_pubsub_contract_case`) in `_FACTORIES` of
-      `tests/test_connector_contract_gate.py`, monkeypatching the subscriber
+- [ ] 3.1 Register a `GooglePubSubConnector` contract case in `tests/contract_cases/google_pubsub.py`, monkeypatching the subscriber
       factory seam with a populated fake — verify the gate collects
       `GooglePubSubConnector` and its canonical-window contract passes.
 - [ ] 3.2 Add `google-pubsub = ["google-cloud-pubsub>=2.44"]` to

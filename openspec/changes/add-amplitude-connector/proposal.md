@@ -37,9 +37,7 @@ and re-derive windowing and dedupe rules with every pipeline.
   `BaseSettings` class; HTTP Basic auth and the ZIP/JSONL decoding use only
   the standard library.
 - Unit tests in `tests/test_amplitude_connector.py` covering the five
-  mandated cases with a faked transport serving sanitized fixtures, plus an
-  `_amplitude_contract_case` factory registered in `_FACTORIES` of
-  `tests/test_connector_contract_gate.py`.
+  mandated cases with a faked transport serving sanitized fixtures, plus a contract-case module registered in `tests/contract_cases/amplitude.py`.
 
 ## Capabilities
 
@@ -69,9 +67,7 @@ and re-derive windowing and dedupe rules with every pipeline.
   untouched.
 - **Files:** new `src/balt/connectors/amplitude/`
   (`__init__.py`, `schemas.py`, `connector.py`, `README.md`,
-  `CHANGELOG.md`), new `tests/test_amplitude_connector.py`, and an
-  `_amplitude_contract_case` factory in
-  `tests/test_connector_contract_gate.py`. `contracts.py`, `testing.py`,
+  `CHANGELOG.md`), new `tests/test_amplitude_connector.py`, and a contract-case module as a contract case at `tests/contract_cases/amplitude.py`. `contracts.py`, `testing.py`,
   writers, and `pyproject.toml` are untouched.
 - **Dependencies:** core dependencies stay `pyarrow` + `pydantic-settings`;
   no SDK or HTTP library is added.

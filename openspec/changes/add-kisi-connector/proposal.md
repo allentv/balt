@@ -82,7 +82,7 @@ access-control and audit data into Iceberg, Delta, or flat files.
   is no `kisi` extra to declare.
 - **Files:** new `src/balt/connectors/kisi/`
   (`__init__.py`, `connector.py`, `schemas.py`, `README.md`,
-  `CHANGELOG.md`), `tests/test_kisi_connector.py`, and the `_FACTORIES`
+  `CHANGELOG.md`), `tests/test_kisi_connector.py`, and the `tests/contract_cases/kisi.py`
   entry in `tests/test_connector_contract_gate.py`.
 - **Dependencies:** core stays `pyarrow` + `pydantic-settings`; no
   optional extra is proposed (ADR 0003 is not triggered because no

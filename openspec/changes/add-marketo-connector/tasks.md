@@ -79,8 +79,7 @@
 
 ## 3. Contract gate
 
-- [ ] 3.1 Register a `MarketoConnector` factory in `_FACTORIES` of
-      `tests/test_connector_contract_gate.py`, injecting the fake
+- [ ] 3.1 Register a `MarketoConnector` factory in `tests/contract_cases/marketo.py`, injecting the fake
       transport and no-op sleep with a populated export file — verify the
       gate collects `MarketoConnector` and its canonical-window contract
       passes.

@@ -207,9 +207,7 @@ JSON integers for the chosen metrics.
     window independent of wall clock), config precedence and env-var
     naming, error translation (code 190, HTTP failure, malformed payload),
     deterministic ordering under shuffled values/pages, and batching at
-    `_BATCH_ROWS = 2`. The contract gate registers an
-    `_instagram_contract_case` factory in `_FACTORIES` of
-    `tests/test_connector_contract_gate.py`, monkeypatching the transport
+    `_BATCH_ROWS = 2`. The contract gate registers a contract-case module in `tests/contract_cases/instagram.py`, monkeypatching the transport
     seam so the canonical 2026-01-01T00:00Z–01:00Z window returns one
     spec-exact row per stream.
 13. **Independent duplicate, by house precedent.** No shared base class, no

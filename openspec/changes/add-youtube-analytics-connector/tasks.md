@@ -110,9 +110,7 @@
 
 ## 5. Contract gate
 
-- [ ] 5.1 Register a `YouTubeAnalyticsConnector` factory
-      (`_youtube_analytics_contract_case`) in `_FACTORIES` of
-      `tests/test_connector_contract_gate.py`, monkeypatching the transport
+- [ ] 5.1 Register a `YouTubeAnalyticsConnector` contract case in `tests/contract_cases/youtube_analytics.py`, monkeypatching the transport
       seam with populated fakes for both streams — verify the gate collects
       `YouTubeAnalyticsConnector` and its canonical-window contract passes.
 

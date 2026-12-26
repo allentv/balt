@@ -90,8 +90,7 @@
 - [ ] 4.4 Cover schema drift: an undeclared field added to the payload
   leaves the stream unchanged, and a declared field missing from the
   payload raises with zero batches emitted — verify: both drift tests pass
-- [ ] 4.5 Register a `JenkinsConnector` factory in `_FACTORIES` of
-  `tests/test_connector_contract_gate.py` (env vars via `monkeypatch`, fake
+- [ ] 4.5 Register a `JenkinsConnector` factory in `tests/contract_cases/jenkins.py` (env vars via `monkeypatch`, fake
   transport serving one in-window build) — verify: the gate discovers the
   connector and `pytest tests/test_connector_contract_gate.py` passes
 

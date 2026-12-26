@@ -257,7 +257,7 @@ Driver facts verified against official sources:
     boundary records at both window edges, constructor-over-env
     precedence for both variables, missing-config wording, canonical
     JSON stability, and batch flush at `_BATCH_ROWS=2`. The contract
-    gate registers a `_launchdarkly_contract_case` factory that sets the
+    gate registers a contract-case module that sets the
     two `BALT_LAUNCHDARKLY_*` variables and monkeypatches the transport
     with populated fakes for all three streams.
 

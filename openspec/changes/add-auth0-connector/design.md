@@ -231,10 +231,9 @@ Driver facts verified against official sources:
     boundary records, short-page termination, the 1,000-cap split
     (split at depth emits every record once), token request shape
     (`audience`, `grant_type`), constructor-over-env precedence, and
-    batch flush at `_BATCH_ROWS=2`. The contract gate registers an
-    `_auth0_contract_case` factory that sets the three `BALT_AUTH0_*`
+    batch flush at `_BATCH_ROWS=2`. The contract gate registers a contract-case module that sets the three `BALT_AUTH0_*`
     variables and monkeypatches the transport, mirroring
-    `_zuora_contract_case`.
+    `tests/contract_cases/zuora.py`.
 
 ## Risks / Trade-offs
 

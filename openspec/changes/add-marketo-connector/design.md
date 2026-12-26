@@ -189,8 +189,7 @@ Endpoint facts verified against Adobe's docs (2026-12-26):
     missing raises with zero batches), config precedence and env-var
     naming, failed/timeout jobs raising with zero batches, unknown-stream
     listing, and batching at `_BATCH_ROWS = 2`. The contract gate registers
-    a `_marketo_contract_case` factory in `_FACTORIES` of
-    `tests/test_connector_contract_gate.py`, injecting the same fake.
+    a contract-case module in `tests/contract_cases/marketo.py`, injecting the same fake.
 
 ## Risks / Trade-offs
 

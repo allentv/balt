@@ -271,9 +271,7 @@ Driver facts verified against official sources:
     projection, drift (added key unchanged; missing declared column raises
     with zero batches), config precedence and env-var naming, missing-extra
     wording, close/release-on-every-path with no `acknowledge` call ever,
-    and batching at `_BATCH_ROWS = 2`. The contract gate registers a
-    `_google_pubsub_contract_case` factory in `_FACTORIES` of
-    `tests/test_connector_contract_gate.py`, monkeypatching the same seam.
+    and batching at `_BATCH_ROWS = 2`. The contract gate registers a contract-case module in `tests/contract_cases/google_pubsub.py`, monkeypatching the same seam.
 
 ## Risks / Trade-offs
 

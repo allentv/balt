@@ -204,9 +204,7 @@ for this change — no hand-rolled Azure REST client.
    both directions) plus lexicographic ordering under shuffled listings,
    format dispatch, prefix scoping, reserved-column fill, config
    precedence, and batching at `_BATCH_ROWS=2` live in
-   `tests/test_azure_blob_storage_connector.py`; the contract gate gets an
-   `_azure_blob_storage_contract_case` factory in `_FACTORIES` of
-   `tests/test_connector_contract_gate.py`.
+   `tests/test_azure_blob_storage_connector.py`; the contract gate gets a contract-case module in `tests/contract_cases/azure_blob_storage.py`.
 10. **Independent duplication, by house precedent.** No shared base class,
     no shared helpers, no cross-imports with any other connector package
     (`postgres`/`redshift`, `valkey`/`redis` precedent); a future or

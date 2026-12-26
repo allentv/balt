@@ -64,8 +64,7 @@
 
 ## 3. Contract gate and dependencies
 
-- [ ] 3.1 Register an `AlgoliaConnector` factory in `_FACTORIES` of
-      `tests/test_connector_contract_gate.py`, monkeypatching the client
+- [ ] 3.1 Register an `AlgoliaConnector` factory in `tests/contract_cases/algolia.py`, monkeypatching the client
       seam with a populated fake — verify the gate collects
       `AlgoliaConnector` and its canonical-window contract passes.
 - [ ] 3.2 Add `algolia = ["algoliasearch>=4.56.0"]` to

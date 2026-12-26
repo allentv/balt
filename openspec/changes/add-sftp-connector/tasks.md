@@ -81,8 +81,7 @@
 
 ## 4. Contract gate and dependencies
 
-- [ ] 4.1 Register an `SftpConnector` factory in `_FACTORIES` of
-      `tests/test_connector_contract_gate.py`, monkeypatching the
+- [ ] 4.1 Register an `SftpConnector` factory in `tests/contract_cases/sftp.py`, monkeypatching the
       connection seam with a fake serving one file inside the canonical
       window — verify the gate collects `SftpConnector` and its
       canonical-window contract passes.

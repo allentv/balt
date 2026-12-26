@@ -37,7 +37,9 @@ sqlserver = ["python-tds>=1.15"]
 neo4j = ["neo4j>=5.20"]
 valkey = ["valkey>=6.2.0"]
 duckdb = ["duckdb>=1.1"]
-all = ["balt-etl[iceberg,delta,postgres,redshift,bigquery,mysql,sqlserver,neo4j,valkey,duckdb]"]
+snowflake = ["snowflake-connector-python>=3.0"]
+app-store-connect = ["pyjwt[crypto]>=2.8"]
+all = ["balt-etl[iceberg,delta,postgres,redshift,bigquery,mysql,sqlserver,neo4j,valkey,duckdb,snowflake,app-store-connect]"]
 dev = [
     "pytest",
     "ruff",
@@ -49,6 +51,7 @@ dev = [
     "python-tds>=1.15",
     "neo4j>=5.20",
     "valkey>=6.2.0",
+    "pyjwt[crypto]>=2.8",
 ]
 
 [tool.hatch.build.targets.wheel]

@@ -75,8 +75,7 @@ or flat files.
   package.
 - **Files:** new `src/balt/connectors/azure_blob_storage/`
   (`__init__.py`, `connector.py`, `README.md`, `CHANGELOG.md`),
-  `tests/test_azure_blob_storage_connector.py`, the `_FACTORIES` entry in
-  `tests/test_connector_contract_gate.py`, and the `azure-blob-storage`
+  `tests/test_azure_blob_storage_connector.py`, the contract case at `tests/contract_cases/azure_blob_storage.py`, and the `azure-blob-storage`
   extra lines in `pyproject.toml`.
 - **Dependencies:** core stays `pyarrow` + `pydantic-settings`;
   `azure-storage-blob>=12.31.1` is a lazy optional extra (ADR 0003) and

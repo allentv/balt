@@ -74,8 +74,7 @@
 
 ## 3. Contract gate and dependencies
 
-- [ ] 3.1 Register an `AWSSqsConnector` factory in `_FACTORIES` of
-      `tests/test_connector_contract_gate.py`, monkeypatching the client
+- [ ] 3.1 Register an `AWSSqsConnector` factory in `tests/contract_cases/aws_sqs.py`, monkeypatching the client
       factory seam with a populated fake — verify the gate collects
       `AWSSqsConnector` and its canonical-window contract passes.
 - [ ] 3.2 Add `aws-sqs = ["boto3>=1.44"]` to

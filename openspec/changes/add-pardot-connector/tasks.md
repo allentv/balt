@@ -75,8 +75,7 @@
 
 ## 3. Contract gate
 
-- [ ] 3.1 Register a `PardotConnector` factory in `_FACTORIES` of
-      `tests/test_connector_contract_gate.py`, injecting the fake
+- [ ] 3.1 Register a `PardotConnector` factory in `tests/contract_cases/pardot.py`, injecting the fake
       transport with a populated fixture — verify the gate collects
       `PardotConnector` and its canonical-window contract passes.
 

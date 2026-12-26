@@ -68,8 +68,7 @@ Elasticsearch documents into Iceberg, Delta, or flat files.
   package.
 - **Files:** new `src/balt/connectors/elasticsearch/`
   (`__init__.py`, `connector.py`, `README.md`, `CHANGELOG.md`),
-  `tests/test_elasticsearch_connector.py`, the `_FACTORIES` entry in
-  `tests/test_connector_contract_gate.py`, and the `elasticsearch` extra
+  `tests/test_elasticsearch_connector.py`, the contract case at `tests/contract_cases/elasticsearch.py`, and the `elasticsearch` extra
   lines in `pyproject.toml`.
 - **Dependencies:** core stays `pyarrow` + `pydantic-settings`; the
   `elasticsearch` client is a lazy optional extra.

@@ -36,6 +36,8 @@ pip install "balt-etl[mysql]"     # + PyMySQL (MySQL source + writer)
 pip install "balt-etl[sqlserver]" # + python-tds (SQL Server source + writer)
 pip install "balt-etl[neo4j]"     # + neo4j (Neo4j source)
 pip install "balt-etl[duckdb]"    # + duckdb (DuckDB writer; SQLite needs nothing)
+pip install "balt-etl[snowflake]" # + snowflake-connector-python (Snowflake source)
+pip install "balt-etl[app-store-connect]" # + pyjwt[crypto] (App Store Connect source)
 pip install "balt-etl[all]"       # every extra
 ```
 

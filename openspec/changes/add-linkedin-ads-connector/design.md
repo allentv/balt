@@ -172,9 +172,7 @@ no activity on a day simply produce no element for that day.
     propagation, cap-at-15,000 raising with zero batches, absent-day
     non-synthesis, config precedence and env-var naming, error translation,
     deterministic ordering under shuffled elements, and batching at
-    `_BATCH_ROWS = 2`. The contract gate registers a
-    `_linkedin_ads_contract_case` factory in `_FACTORIES` of
-    `tests/test_connector_contract_gate.py`, monkeypatching the transport
+    `_BATCH_ROWS = 2`. The contract gate registers a contract-case module in `tests/contract_cases/linkedin_ads.py`, monkeypatching the transport
     seam so the canonical 2026-01-01T00:00Z–01:00Z window returns one
     spec-exact row per stream.
 13. **Independent duplicate, by house precedent.** No shared base class, no

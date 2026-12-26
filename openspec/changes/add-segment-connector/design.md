@@ -224,7 +224,7 @@ Driver facts verified against official sources:
     edges on `updatedAt`, constructor-over-env precedence,
     missing-config wording, `errors[]` message surfacing, canonical
     `json_schema` stability, and batch flush at `_BATCH_ROWS = 2`. The
-    contract gate registers a `_segment_contract_case` factory that sets
+    contract gate registers a contract-case module that sets
     `BALT_SEGMENT_ACCESS_TOKEN`, binds a fake plan id, and
     monkeypatches the transport with populated fakes for both streams.
 

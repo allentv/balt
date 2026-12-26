@@ -315,10 +315,9 @@ Driver facts verified against official sources:
     backoff), boundary records, per-location iteration and >10-location
     chunking, short-page/absent-cursor termination, constructor-over-env
     precedence, 401/429 error translation, and batch flush at
-    `_BATCH_ROWS=2`. The contract gate registers a
-    `_square_contract_case` factory that sets `BALT_SQUARE_ACCESS_TOKEN`
+    `_BATCH_ROWS=2`. The contract gate registers a contract-case module that sets `BALT_SQUARE_ACCESS_TOKEN`
     and monkeypatches the transport seam, mirroring
-    `_zuora_contract_case`/`_buildkite_contract_case`.
+    `tests/contract_cases/zuora.py`/`tests/contract_cases/buildkite.py`.
 
 ## Risks / Trade-offs
 

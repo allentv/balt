@@ -149,8 +149,7 @@ pull extract, and cannot honor per-window reruns.
     same-boundary-timestamp dedupe, config precedence and env-var naming,
     drift (extra columns absent; declared column missing raises with zero
     batches), `session_id` absent → NULL, and ordering. The contract gate
-    registers a `_posthog_contract_case` factory in `_FACTORIES` of
-    `tests/test_connector_contract_gate.py`.
+    registers a contract-case module in `tests/contract_cases/posthog.py`.
 
 ## Risks / Trade-offs
 

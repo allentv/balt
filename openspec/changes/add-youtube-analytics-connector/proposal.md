@@ -42,8 +42,7 @@ targets the Google Ads API and a different capability).
 - Unit tests in `tests/test_youtube_analytics_connector.py` using
   `assert_connector_contract` with HTTP mocked against sanitized fixtures,
   covering the five required cases (populated, empty, idempotent rerun, error
-  handling, schema drift), plus a `_youtube_analytics_contract_case` factory
-  registered in `_FACTORIES` of `tests/test_connector_contract_gate.py`.
+  handling, schema drift), plus a contract-case module registered in `tests/contract_cases/youtube_analytics.py`.
 
 ## Capabilities
 
@@ -74,9 +73,7 @@ different API and capability path and is not modified.)
   (stdlib HTTP; `pydantic-settings` is already a core dependency).
 - **Code:** new files only — `src/balt/connectors/youtube_analytics/`
   (`__init__.py`, `schemas.py`, `connector.py`, `README.md`, `CHANGELOG.md`),
-  `tests/test_youtube_analytics_connector.py`, and a
-  `_youtube_analytics_contract_case` factory in
-  `tests/test_connector_contract_gate.py`. `contracts.py`, `testing.py`,
+  `tests/test_youtube_analytics_connector.py`, and a contract-case module as a contract case at `tests/contract_cases/youtube_analytics.py`. `contracts.py`, `testing.py`,
   writers, SPEC.md, and `pyproject.toml` are untouched.
 - **Dependencies:** core dependencies stay `pyarrow` + `pydantic-settings`;
   HTTP remains the standard library — no new dependency and no extra.

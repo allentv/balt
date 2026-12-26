@@ -229,9 +229,9 @@ Driver facts verified against official sources:
     45-day window split into exactly two ordered segment requests,
     the Basic auth header, constructor-over-env precedence, canonical
     `event_data` serialization, and batch flush at `_BATCH_ROWS=2`. The
-    contract gate registers a `_cursor_contract_case` factory that sets
+    contract gate registers a contract-case module that sets
     `BALT_CURSOR_API_KEY` and monkeypatches the transport, mirroring
-    `_auth0_contract_case`.
+    `tests/contract_cases/auth0.py`.
 
 ## Risks / Trade-offs
 

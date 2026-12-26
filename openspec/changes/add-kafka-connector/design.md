@@ -195,9 +195,7 @@ Driver facts verified against official sources:
     JSON payload projection, drift (added key unchanged; missing declared
     column raises with zero batches), config precedence and env-var naming,
     missing-extra wording, close-on-every-path, the no-commit assertion, and
-    batching at `_BATCH_ROWS = 2`. The contract gate registers a
-    `_kafka_contract_case` factory in `_FACTORIES` of
-    `tests/test_connector_contract_gate.py`, monkeypatching the same seam.
+    batching at `_BATCH_ROWS = 2`. The contract gate registers a contract-case module in `tests/contract_cases/kafka.py`, monkeypatching the same seam.
 
 ## Risks / Trade-offs
 

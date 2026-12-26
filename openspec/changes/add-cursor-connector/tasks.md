@@ -61,8 +61,7 @@
 
 ## 3. Contract gate and docs
 
-- [ ] 3.1 Register a `CursorConnector` factory in `_FACTORIES` of
-      `tests/test_connector_contract_gate.py`, setting
+- [ ] 3.1 Register a `CursorConnector` factory in `tests/contract_cases/cursor.py`, setting
       `BALT_CURSOR_API_KEY` and monkeypatching the transport seam with a
       populated fake for both streams — verify the gate collects
       `CursorConnector` and its canonical-window contract passes.

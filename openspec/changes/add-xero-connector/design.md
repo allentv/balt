@@ -144,7 +144,7 @@ Driver facts verified against official sources:
   so tests need no network.
 - The five mandated test cases plus pagination, query-string,
   token-refresh, and 429 coverage, all with a mocked transport; a
-  `_FACTORIES` entry in the contract gate; package README + CHANGELOG.
+  `tests/contract_cases/xero.py` entry in the contract gate; package README + CHANGELOG.
 
 **Non-Goals:**
 
@@ -342,10 +342,9 @@ Driver facts verified against official sources:
     refresh request shape (Basic auth, `grant_type=refresh_token`),
     rotation persistence into a `tmp_path` token file,
     constructor-over-env precedence, 429 header surfacing, and batch
-    flush at `_BATCH_ROWS = 2`. The contract gate registers an
-    `_xero_contract_case` factory that sets the four `BALT_XERO_*`
+    flush at `_BATCH_ROWS = 2`. The contract gate registers a contract-case module that sets the four `BALT_XERO_*`
     variables, writes a token file, and monkeypatches the transport
-    seam, mirroring `_zuora_contract_case`.
+    seam, mirroring `tests/contract_cases/zuora.py`.
 
 ## Risks / Trade-offs
 

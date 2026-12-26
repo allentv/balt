@@ -47,9 +47,7 @@ load them.
 - `tests/test_google_pubsub_connector.py` covering the five mandated cases
   plus frontier/empty termination, half-open boundary messages, deterministic
   ordering, dedupe, envelope/payload projection, and the never-ack /
-  release-everything assertions against a faked subscriber, plus a
-  `_google_pubsub_contract_case` factory registered in `_FACTORIES` of
-  `tests/test_connector_contract_gate.py`.
+  release-everything assertions against a faked subscriber, plus a contract-case module registered in `tests/contract_cases/google_pubsub.py`.
 
 ## Capabilities
 
@@ -80,8 +78,7 @@ load them.
 - **Files:** new `src/balt/connectors/google_pubsub/`
   (`__init__.py`, `connector.py`, `README.md`, `CHANGELOG.md`; no
   `schemas.py` — bindings are caller-declared),
-  `tests/test_google_pubsub_connector.py`, a `_google_pubsub_contract_case`
-  factory in `tests/test_connector_contract_gate.py`, and the
+  `tests/test_google_pubsub_connector.py`, a contract-case module as a contract case at `tests/contract_cases/google_pubsub.py`, and the
   `google-pubsub` extra in `pyproject.toml`.
 - **Dependencies:** core dependencies stay `pyarrow` + `pydantic-settings`;
   `google-cloud-pubsub` enters only as the optional `google-pubsub` extra

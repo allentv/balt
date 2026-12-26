@@ -165,7 +165,7 @@ Jenkins API facts verified against official sources:
 ## Migration Plan
 
 None: new files only (`src/balt/connectors/jenkins/`, one test module, one
-`_FACTORIES` entry); no existing behavior changes to deploy or roll back.
+`tests/contract_cases/jenkins.py` entry); no existing behavior changes to deploy or roll back.
 
 ## Open Questions
 

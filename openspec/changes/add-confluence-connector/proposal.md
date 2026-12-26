@@ -34,8 +34,7 @@ API (cursor pagination, site-timezone CQL date semantics).
 - Unit tests in `tests/test_confluence_connector.py` using
   `assert_connector_contract` with HTTP mocked against sanitized fixtures,
   covering the five required cases (populated, empty, idempotent rerun,
-  error handling, schema drift), plus a `_FACTORIES` entry in
-  `tests/test_connector_contract_gate.py`.
+  error handling, schema drift), plus a contract case at `tests/contract_cases/confluence.py`.
 
 ## Capabilities
 

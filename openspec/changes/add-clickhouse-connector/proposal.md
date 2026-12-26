@@ -66,8 +66,7 @@ Delta, or flat files.
   package.
 - **Files:** new `src/balt/connectors/clickhouse/`
   (`__init__.py`, `connector.py`, `README.md`, `CHANGELOG.md`),
-  `tests/test_clickhouse_connector.py`, the `_FACTORIES` entry in
-  `tests/test_connector_contract_gate.py`, and the `clickhouse` extra
+  `tests/test_clickhouse_connector.py`, the contract case at `tests/contract_cases/clickhouse.py`, and the `clickhouse` extra
   lines in `pyproject.toml`.
 - **Dependencies:** core stays `pyarrow` + `pydantic-settings`; the
   `clickhouse-connect` client is a lazy optional extra.

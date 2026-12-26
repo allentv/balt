@@ -150,9 +150,7 @@ Endpoint facts verified against Zendesk's docs (2026-12-26):
    pages, config precedence and env-var naming, drift (extra response
    field unchanged; declared field missing raises with zero batches),
    `(updated_at, id)` ordering under tied timestamps, and batching at
-   `_BATCH_ROWS = 2`. The contract gate registers a
-   `_zendesk_contract_case` factory in `_FACTORIES` of
-   `tests/test_connector_contract_gate.py`, injecting the same fake.
+   `_BATCH_ROWS = 2`. The contract gate registers a contract-case module in `tests/contract_cases/zendesk.py`, injecting the same fake.
 
 ## Risks / Trade-offs
 

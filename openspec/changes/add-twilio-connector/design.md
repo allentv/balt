@@ -180,9 +180,7 @@ discrepancy above); `requests`/httpx (rejected — core dependency rule).
     excluded, Basic-auth header contents, config precedence and env-var
     naming, drift (extra response fields leave the stream unchanged;
     missing `sid` raises with zero batches), string-price conversion, and
-    batching at `_BATCH_ROWS = 2`. The contract gate registers a
-    `_twilio_contract_case` factory in `_FACTORIES` of
-    `tests/test_connector_contract_gate.py`.
+    batching at `_BATCH_ROWS = 2`. The contract gate registers a contract-case module in `tests/contract_cases/twilio.py`.
 
 ## Risks / Trade-offs
 
@@ -211,5 +209,5 @@ discrepancy above); `requests`/httpx (rejected — core dependency rule).
 ## Migration / Follow-ups
 
 None. Existing pipelines are unaffected; the integrator registers the
-`_twilio_contract_case` factory, and the change archives with no SPEC.md or
+contract-case module, and the change archives with no SPEC.md or
 pyproject.toml version edit.

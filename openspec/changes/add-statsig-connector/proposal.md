@@ -45,8 +45,7 @@ Iceberg, Delta, or flat files.
   covering the five required cases plus effective-change-time windowing,
   date-granular server bounds with exact client-side filtering, page
   termination, config precedence, and batch flush; plus a
-  `StatsigConnector` factory registered in `_FACTORIES` of
-  `tests/test_connector_contract_gate.py`.
+  `StatsigConnector` factory registered in `tests/contract_cases/statsig.py`.
 
 ## Capabilities
 
@@ -77,7 +76,6 @@ Iceberg, Delta, or flat files.
   `statsig` extra to declare (ADR 0003 is not triggered).
 - **Files:** new `src/balt/connectors/statsig/` (`__init__.py`,
   `connector.py`, `schemas.py`, `README.md`, `CHANGELOG.md`),
-  `tests/test_statsig_connector.py`, and the `_FACTORIES` entry in
-  `tests/test_connector_contract_gate.py`.
+  `tests/test_statsig_connector.py`, and the contract case at `tests/contract_cases/statsig.py`.
 - **Dependencies:** core stays `pyarrow` + `pydantic-settings`; no optional
   extra is proposed.

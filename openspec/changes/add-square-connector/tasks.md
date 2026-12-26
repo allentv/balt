@@ -66,8 +66,7 @@
 
 ## 3. Contract gate and docs
 
-- [ ] 3.1 Register a `SquareConnector` factory in `_FACTORIES` of
-      `tests/test_connector_contract_gate.py`, setting
+- [ ] 3.1 Register a `SquareConnector` factory in `tests/contract_cases/square.py`, setting
       `BALT_SQUARE_ACCESS_TOKEN` and monkeypatching the transport seam
       with a populated fake for all four streams — verify the gate
       collects `SquareConnector` and its canonical-window contract

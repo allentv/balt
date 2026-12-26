@@ -246,9 +246,7 @@ Driver/API facts verified against official sources:
     batches), config precedence and env-var naming, missing-extra wording,
     release-on-every-path with zero `delete_message` calls, the
     release-failure translation (and its non-masking rule), and batching at
-    `_BATCH_ROWS = 2`. The contract gate registers an
-    `_aws_sqs_contract_case` factory in `_FACTORIES` of
-    `tests/test_connector_contract_gate.py`, monkeypatching the same seam.
+    `_BATCH_ROWS = 2`. The contract gate registers a contract-case module in `tests/contract_cases/aws_sqs.py`, monkeypatching the same seam.
 
 ## Risks / Trade-offs
 

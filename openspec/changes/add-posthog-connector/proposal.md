@@ -40,9 +40,7 @@ pagination, window semantics, and idempotent reruns by hand.
   self-hosted supported), loaded through a `pydantic-settings` `BaseSettings`
   class; HTTP via the standard library.
 - Unit tests in `tests/test_posthog_connector.py` covering the five
-  mandated cases with HTTP mocked against sanitized fixtures, plus a
-  `_posthog_contract_case` factory registered in `_FACTORIES` of
-  `tests/test_connector_contract_gate.py`.
+  mandated cases with HTTP mocked against sanitized fixtures, plus a contract-case module registered in `tests/contract_cases/posthog.py`.
 
 ## Capabilities
 
@@ -72,9 +70,7 @@ pagination, window semantics, and idempotent reruns by hand.
   the standard library — so `pyproject.toml` is untouched.
 - **Files:** new `src/balt/connectors/posthog/`
   (`__init__.py`, `schemas.py`, `connector.py`, `README.md`,
-  `CHANGELOG.md`), new `tests/test_posthog_connector.py`, and a
-  `_posthog_contract_case` factory in
-  `tests/test_connector_contract_gate.py`. `contracts.py`, `testing.py`,
+  `CHANGELOG.md`), new `tests/test_posthog_connector.py`, and a contract-case module as a contract case at `tests/contract_cases/posthog.py`. `contracts.py`, `testing.py`,
   writers, and `pyproject.toml` are untouched.
 - **Dependencies:** core dependencies stay `pyarrow` + `pydantic-settings`;
   no SDK or HTTP library is added.

@@ -115,8 +115,8 @@
 
 ## 5. Contract gate
 
-- [ ] 5.1 Register a `TwilioConnector` factory (`_twilio_contract_case`) in
-      `_FACTORIES` of `tests/test_connector_contract_gate.py`,
+- [ ] 5.1 Register a `TwilioConnector` contract case in
+      `tests/contract_cases/twilio.py`,
       monkeypatching the transport seam with populated fakes for both
       streams — verify the gate collects `TwilioConnector` and its
       canonical-window contract passes.

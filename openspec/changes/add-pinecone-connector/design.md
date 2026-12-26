@@ -209,7 +209,7 @@ Driver facts verified against official sources (2026-12-26):
     mandated cases plus pagination dedupe/sort determinism, prefix scoping,
     server-filter construction per encoding, configuration precedence, and
     batching at `_BATCH_ROWS=2` run without a live Pinecone project. The
-    contract gate registers a `_pinecone_contract_case` factory the same
+    contract gate registers a contract-case module the same
     way.
 
 ## Risks / Trade-offs

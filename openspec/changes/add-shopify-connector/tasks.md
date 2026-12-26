@@ -63,8 +63,7 @@
 
 ## 3. Contract gate and docs
 
-- [ ] 3.1 Register a `ShopifyConnector` factory in `_FACTORIES` of
-      `tests/test_connector_contract_gate.py`, setting the two
+- [ ] 3.1 Register a `ShopifyConnector` factory in `tests/contract_cases/shopify.py`, setting the two
       `BALT_SHOPIFY_*` variables and monkeypatching the transport seam
       with a populated fake for all three streams — verify the gate
       collects `ShopifyConnector` and its canonical-window contract

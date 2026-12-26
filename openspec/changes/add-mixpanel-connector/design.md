@@ -149,8 +149,8 @@ vendor SDKs; the transport seam tests need would be hidden); requesting
     (undeclared properties absent from output; missing `distinct_id`
     raises with zero batches), `$session_id` absent → NULL, compact-JSON
     `properties`, config precedence and env-var naming, and ordering. The
-    contract gate registers a `_mixpanel_contract_case` factory in
-    `_FACTORIES` of `tests/test_connector_contract_gate.py`.
+    contract gate registers a contract-case module in
+    `tests/contract_cases/mixpanel.py`.
 
 ## Risks / Trade-offs
 

@@ -2,7 +2,7 @@
 
 ## 1. Scaffold, configuration, and docs
 
-- [ ] 1.1 Create the folder `src/balt/connectors/onesignal/` with the
+- [x] 1.1 Create the folder `src/balt/connectors/onesignal/` with the
       required layout — `__init__.py` (public re-exports of
       `OnesignalConnector` and the declared `StreamSpec`s),
       `schemas.py`, `connector.py`, `README.md`, `CHANGELOG.md`:
@@ -16,7 +16,7 @@
       `python -c "from balt.connectors.onesignal import OnesignalConnector"`
       succeeds, and `StreamSpec` construction raises on non-UTC
       timestamps
-- [ ] 1.2 Map environment configuration to a `pydantic-settings`
+- [x] 1.2 Map environment configuration to a `pydantic-settings`
       `BaseSettings` class (`OnesignalSettings`: `app_id` ↔
       `BALT_ONESIGNAL_APP_ID`, `rest_api_key` ↔
       `BALT_ONESIGNAL_REST_API_KEY`, every field carrying a description
@@ -26,7 +26,7 @@
       lookup — verify with tests: settings construct directly from env,
       env used when constructor omits, constructor overrides env, missing
       config names the variable, unknown stream lists configured names
-- [ ] 1.3 Write `README.md` documenting both endpoints and their window
+- [x] 1.3 Write `README.md` documenting both endpoints and their window
       mappings (devices: async CSV export → poll → download, client-side
       `[start, end)` on `created_at`; notifications: `time_offset` cursor
       seeded one millisecond before `window.start`, ascending
@@ -48,7 +48,7 @@
 
 ## 2. Transport and the devices export lifecycle
 
-- [ ] 2.1 Implement the injectable transport seam (stdlib `urllib`
+- [x] 2.1 Implement the injectable transport seam (stdlib `urllib`
       default, `transport=` constructor arg) and the devices export
       lifecycle per design.md Decision 2: `POST /players/csv_export?app_id=...`
       with an empty JSON body and `Authorization: Key <key>`, poll the
@@ -59,7 +59,7 @@
       path, concurrent-export 400 naming the condition, disabled-export
       403, download failure raising with status, and all failures emit
       zero batches
-- [ ] 2.2 Implement devices windowing per design.md Decision 3:
+- [x] 2.2 Implement devices windowing per design.md Decision 3:
       gzip magic sniffing, projection onto the declared CSV columns,
       epoch-seconds `created_at`/`last_active` → tz-aware UTC,
       `t`/`f` → bool, exact client-side half-open filter on `created_at`
@@ -74,7 +74,7 @@
 
 ## 3. Notifications cursor extraction
 
-- [ ] 3.1 Implement notification pagination per design.md Decision 4:
+- [x] 3.1 Implement notification pagination per design.md Decision 4:
       seed `time_offset` with `window.start` minus one millisecond as ISO
       8601, follow opaque `next_time_offset` cursors verbatim, stop at
       the first empty page or the first message with
@@ -86,7 +86,7 @@
       cursor pages are requested in sequence with `limit=50` and no
       `offset` parameter, and missing `send_after` raises with zero
       batches
-- [ ] 3.2 Implement notification projection per design.md Decisions 4–5:
+- [x] 3.2 Implement notification projection per design.md Decisions 4–5:
       declared fields only (`id`, `name`, `title` ← `headings.en`,
       `body` ← `contents.en`, `send_after`, `queued_at`, `successful`,
       `failed`, `errored`, `clicked`, derived `event_date`), undeclared
@@ -97,7 +97,7 @@
       matches `spec.schema`, drift (added field unchanged; declared field
       missing raises with zero batches), failure on a later page emits
       zero batches, batching at `_BATCH_ROWS = 2`
-- [ ] 3.3 Write `tests/test_onesignal_connector.py` covering the five
+- [x] 3.3 Write `tests/test_onesignal_connector.py` covering the five
       mandated cases — populated window via
       `assert_connector_contract(OnesignalConnector(...), window)` on
       both streams, empty window (zero-row extract with `spec.schema`),
@@ -109,7 +109,7 @@
 
 ## 4. Contract gate
 
-- [ ] 4.1 Implement HTTP error translation per design.md Decision 7
+- [x] 4.1 Implement HTTP error translation per design.md Decision 7
       (status, endpoint, body snippet; the REST key never echoed) and
       register an `OnesignalConnector` factory in `_FACTORIES` of
       `tests/test_connector_contract_gate.py`, injecting a fake transport
@@ -119,9 +119,9 @@
 
 ## 5. Verification gates
 
-- [ ] 5.1 `ruff check src tests` passes.
-- [ ] 5.2 `pyrefly check src tests` passes.
-- [ ] 5.3 `pytest -m "not integration"` passes.
+- [x] 5.1 `ruff check src tests` passes.
+- [x] 5.2 `pyrefly check src tests` passes.
+- [x] 5.3 `pytest -m "not integration"` passes.
 
 ## Workflow follow-up
 

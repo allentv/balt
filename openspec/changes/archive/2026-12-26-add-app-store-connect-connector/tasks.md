@@ -2,7 +2,7 @@
 
 ## 1. Scaffold, configuration, and docs
 
-- [ ] 1.1 Create the folder `src/balt/connectors/app_store_connect/` with
+- [x] 1.1 Create the folder `src/balt/connectors/app_store_connect/` with
       the required layout — `__init__.py` (public re-exports of
       `AppStoreConnectConnector` and the declared `StreamSpec`s),
       `schemas.py`, `connector.py`, `README.md`, `CHANGELOG.md`:
@@ -14,7 +14,7 @@
       endpoint, JWT auth, and env vars — verify all five files exist,
       `python -c "from balt.connectors.app_store_connect import AppStoreConnectConnector"`
       succeeds, and `StreamSpec` construction raises on non-UTC timestamps
-- [ ] 1.2 Map environment configuration to a `pydantic-settings`
+- [x] 1.2 Map environment configuration to a `pydantic-settings`
       `BaseSettings` class (`AppStoreConnectSettings`: `issuer_id` ↔
       `BALT_APP_STORE_CONNECT_ISSUER_ID`, `key_id` ↔
       `BALT_APP_STORE_CONNECT_KEY_ID`, `private_key_path` ↔
@@ -26,7 +26,7 @@
       lookup — verify with tests: settings construct directly from env,
       env used when constructor omits, constructor overrides env, missing
       config names the variable, unknown stream lists configured names
-- [ ] 1.3 Write `README.md` documenting the salesReports endpoint and the
+- [x] 1.3 Write `README.md` documenting the salesReports endpoint and the
       report-date window mapping (one request per window day, inclusive
       server-side date, exact client-side `[start, end)` filter on the
       report day, 404 = no report yet, nightly publish after midnight
@@ -48,7 +48,7 @@
 
 ## 2. JWT authentication and transport
 
-- [ ] 2.1 Implement the injectable transport seam (stdlib `urllib`
+- [x] 2.1 Implement the injectable transport seam (stdlib `urllib`
       default, `transport=` constructor arg) and per-extract ES256 JWT
       minting per design.md Decision 3: read the `.p8` from the
       configured path, lazy-import `jwt` raising `ImportError` naming
@@ -60,7 +60,7 @@
       `aud`, and `exp - iat <= 1200`, missing extra names
       `balt-etl[app-store-connect]`, and the key file contents never
       appear in exceptions
-- [ ] 2.2 Implement per-date report requests per design.md Decision 4:
+- [x] 2.2 Implement per-date report requests per design.md Decision 4:
       `GET https://api.appstoreconnect.apple.com/v1/salesReports` with
       URL-encoded `filter[reportDate]`, `filter[frequency]=DAILY`,
       stream-specific `filter[reportType]`/`filter[reportSubType]`/
@@ -73,7 +73,7 @@
 
 ## 3. Windowed extraction, parsing, and projection
 
-- [ ] 3.1 Implement TSV handling per design.md Decision 6: gzip magic
+- [x] 3.1 Implement TSV handling per design.md Decision 6: gzip magic
       sniffing (`1f 8b`), `csv.DictReader(delimiter="\t")` keyed by the
       header labels, projection onto exactly the declared columns,
       `MM/DD/YYYY` → date32 `report_date`, `DECIMAL(18,2)` columns →
@@ -84,7 +84,7 @@
       raises, missing declared header column raises with zero batches,
       and a 404 date alongside populated dates yields only the populated
       rows
-- [ ] 3.2 Implement the window loop and emission per design.md Decisions
+- [x] 3.2 Implement the window loop and emission per design.md Decisions
       4, 5, 9: dates derived only from `ExtractWindow` (never wall clock),
       exact half-open filter on each row's report day (end boundary day
       fetched but excluded), buffer-then-emit across all dates,
@@ -95,12 +95,12 @@
       of current time, failure on a later date emits zero batches,
       multi-day rerun of the same window is byte-identical, batching at
       `_BATCH_ROWS = 2`, and sub-day windows synthesize no rows
-- [ ] 3.3 Keep the two stream bindings (`sales` → SALES/SUMMARY/DAILY/
+- [x] 3.3 Keep the two stream bindings (`sales` → SALES/SUMMARY/DAILY/
       1_0, `subscriptions` → SUBSCRIPTION/SUMMARY/DAILY/1_3) with their
       own declared field lists per stream — verify with a test: each
       stream's requests carry its own filter combination and each emitted
       batch's schema equals that stream's `spec.schema`
-- [ ] 3.4 Write `tests/test_app_store_connect_connector.py` with sanitized
+- [x] 3.4 Write `tests/test_app_store_connect_connector.py` with sanitized
       inline TSV fixtures and a fake transport covering the five mandated
       cases — populated window via
       `assert_connector_contract(AppStoreConnectConnector(...), window)`,
@@ -113,12 +113,12 @@
 
 ## 4. Contract gate and dependencies
 
-- [ ] 4.1 Register an `AppStoreConnectConnector` factory in `_FACTORIES`
+- [x] 4.1 Register an `AppStoreConnectConnector` factory in `_FACTORIES`
       of `tests/test_connector_contract_gate.py`, injecting a fake
       transport with fixture reports for the canonical window — verify
       the gate collects `AppStoreConnectConnector` and its
       canonical-window contract passes
-- [ ] 4.2 Add `app-store-connect = ["pyjwt[crypto]>=2.8"]` to
+- [x] 4.2 Add `app-store-connect = ["pyjwt[crypto]>=2.8"]` to
       `[project.optional-dependencies]`, add the extra to `all`, and add
       `"pyjwt[crypto]>=2.8"` to `dev` in `pyproject.toml` — verify the
       file parses and the extra name matches the missing-extra error from
@@ -126,9 +126,9 @@
 
 ## 5. Verification gates
 
-- [ ] 5.1 `ruff check src tests` passes.
-- [ ] 5.2 `pyrefly check src tests` passes.
-- [ ] 5.3 `pytest -m "not integration"` passes.
+- [x] 5.1 `ruff check src tests` passes.
+- [x] 5.2 `pyrefly check src tests` passes.
+- [x] 5.3 `pytest -m "not integration"` passes.
 
 ## Workflow follow-up
 

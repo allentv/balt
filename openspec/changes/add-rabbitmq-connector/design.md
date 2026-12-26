@@ -229,9 +229,7 @@ Driver facts verified against official sources:
     (including binary body → `NULL` → payload error), drift (added key
     unchanged; missing declared column raises with zero batches), config
     precedence and env-var naming, missing-extra wording, and batching at
-    `_BATCH_ROWS = 2`. The contract gate registers a
-    `_rabbitmq_contract_case` factory in `_FACTORIES` of
-    `tests/test_connector_contract_gate.py`, monkeypatching the same seam.
+    `_BATCH_ROWS = 2`. The contract gate registers a contract-case module in `tests/contract_cases/rabbitmq.py`, monkeypatching the same seam.
 
 ## Risks / Trade-offs
 

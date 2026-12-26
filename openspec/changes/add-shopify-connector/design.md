@@ -306,10 +306,9 @@ Driver facts verified against official sources:
     split at `_MAX_PAGE_NODES = 2` (every record emitted once),
     `THROTTLED`-in-200 handling with no retry, constructor-over-env
     precedence, header shape (`X-Shopify-Access-Token`), and batch
-    flush at `_BATCH_ROWS = 2`. The contract gate registers a
-    `_shopify_contract_case` factory that sets the two `BALT_SHOPIFY_*`
+    flush at `_BATCH_ROWS = 2`. The contract gate registers a contract-case module that sets the two `BALT_SHOPIFY_*`
     variables and monkeypatches the transport, mirroring the auth0
-    factory plan and `_zuora_contract_case`.
+    factory plan and `tests/contract_cases/zuora.py`.
 
 ## Risks / Trade-offs
 

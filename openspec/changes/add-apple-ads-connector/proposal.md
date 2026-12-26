@@ -45,8 +45,8 @@ while the rest of their ad data already loads through balt connectors.
 - Unit tests in `tests/test_apple_ads_connector.py` using
   `assert_connector_contract` with HTTP mocked against sanitized fixtures,
   covering the five required cases (populated, empty, idempotent rerun, error
-  handling, schema drift), plus a `_apple_ads_contract_case` factory in
-  `_FACTORIES` of `tests/test_connector_contract_gate.py`.
+  handling, schema drift), plus a contract-case module in
+  `tests/contract_cases/apple_ads.py`.
 
 ## Capabilities
 
@@ -79,7 +79,7 @@ while the rest of their ad data already loads through balt connectors.
 - **Files:** new `src/balt/connectors/apple_ads/`
   (`__init__.py`, `schemas.py`, `connector.py`, `README.md`, `CHANGELOG.md`),
   `tests/test_apple_ads_connector.py`, and an `AppleAdsConnector` factory in
-  `_FACTORIES` of `tests/test_connector_contract_gate.py`.
+  `tests/contract_cases/apple_ads.py`.
 - **Dependencies:** core dependencies stay `pyarrow` + `pydantic-settings`;
   HTTP is the standard library (`urllib`), so unlike driver-backed connectors
   (kafka, valkey) no optional extra is added — ADR 0003 is satisfied by not

@@ -67,8 +67,7 @@
 
 ## 3. Contract gate and dependencies
 
-- [ ] 3.1 Register a `PineconeConnector` factory in `_FACTORIES` of
-      `tests/test_connector_contract_gate.py`, monkeypatching the
+- [ ] 3.1 Register a `PineconeConnector` factory in `tests/contract_cases/pinecone.py`, monkeypatching the
       `pinecone.Pinecone` seam with a populated fake — verify the gate
       collects `PineconeConnector` and its canonical-window contract
       passes.

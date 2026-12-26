@@ -82,8 +82,7 @@
 
 ## 4. Contract gate
 
-- [ ] 4.1 Register a `_mailgun_contract_case` factory in `_FACTORIES` of
-      `tests/test_connector_contract_gate.py`, monkeypatching the
+- [ ] 4.1 Register a contract-case module in `tests/contract_cases/mailgun.py`, monkeypatching the
       transport seam with populated fixtures — verify the gate collects
       `MailgunConnector` and its canonical-window contract passes.
 

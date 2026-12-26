@@ -183,7 +183,7 @@ this change — no third-party fallback.
    `id`/`payload`/`vector`) so the five mandated cases plus pagination
    determinism, encoding conversion, vector exclusion, config
    precedence, and batching at `_BATCH_ROWS=2` run without a server.
-   The contract gate registers a `_qdrant_contract_case` factory the same
+   The contract gate registers a contract-case module the same
    way. Qdrant's local `:memory:` mode was considered for tests and
    rejected: the error-path cases (connection refused, server-rejected
    command) still require fault injection, and the fake keeps the suite

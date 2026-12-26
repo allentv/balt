@@ -53,8 +53,7 @@ Delta, or flat files.
   transport, covering the five required cases plus audit-bound construction
   (`after = start − 1 ms`), the environment/audit join, pagination
   termination, config precedence, and batch flush; plus a
-  `LaunchDarklyConnector` factory registered in `_FACTORIES` of
-  `tests/test_connector_contract_gate.py`.
+  `LaunchDarklyConnector` factory registered in `tests/contract_cases/launchdarkly.py`.
 
 ## Capabilities
 
@@ -86,7 +85,6 @@ Delta, or flat files.
   `launchdarkly` extra to declare (ADR 0003 is not triggered).
 - **Files:** new `src/balt/connectors/launchdarkly/` (`__init__.py`,
   `connector.py`, `schemas.py`, `README.md`, `CHANGELOG.md`),
-  `tests/test_launchdarkly_connector.py`, and the `_FACTORIES` entry in
-  `tests/test_connector_contract_gate.py`.
+  `tests/test_launchdarkly_connector.py`, and the contract case at `tests/contract_cases/launchdarkly.py`.
 - **Dependencies:** core stays `pyarrow` + `pydantic-settings`; no optional
   extra is proposed.

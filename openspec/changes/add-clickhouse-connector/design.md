@@ -188,10 +188,8 @@ Driver facts verified against official sources:
    mandated cases plus query-composition, config-precedence,
    read-only-`SELECT`, and `_BATCH_ROWS=2` batching tests run without a
    server; server errors are real `exceptions.DatabaseError` instances
-   constructed with `code=`/`name=`. The contract gate registers a
-   `_clickhouse_contract_case` factory the same way
-   (`tests/test_connector_contract_gate.py::_mysql_contract_case` is the
-   template).
+   constructed with `code=`/`name=`. The contract gate registers a contract-case module the same way
+   (`tests/contract_cases/mysql.py` is the template).
 
 ## Risks / Trade-offs
 

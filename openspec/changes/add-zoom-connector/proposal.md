@@ -40,9 +40,7 @@ cleanly onto window-bounded extraction.
 - Unit tests in `tests/test_zoom_connector.py` using
   `assert_connector_contract` with HTTP mocked against sanitized fixtures,
   covering the five required cases plus pagination, date-chunking, boundary
-  filtering, and deterministic ordering, plus a `_zoom_contract_case`
-  factory registered in `_FACTORIES` of
-  `tests/test_connector_contract_gate.py`.
+  filtering, and deterministic ordering, plus a contract-case module registered in `tests/contract_cases/zoom.py`.
 
 ## Capabilities
 
@@ -71,8 +69,7 @@ cleanly onto window-bounded extraction.
   rule, so `pyproject.toml` is untouched.
 - **Files:** new `src/balt/connectors/zoom/`
   (`__init__.py`, `schemas.py`, `connector.py`, `README.md`, `CHANGELOG.md`)
-  and `tests/test_zoom_connector.py`, plus a `_zoom_contract_case` factory
-  in `tests/test_connector_contract_gate.py`. `contracts.py`,
+  and `tests/test_zoom_connector.py`, plus a contract-case module in `tests/test_connector_contract_gate.py`. `contracts.py`,
   `testing.py`, and the writers are untouched; the contract gate discovers
   the connector structurally.
 - **Dependencies:** core stays `pyarrow` + `pydantic-settings`; no optional

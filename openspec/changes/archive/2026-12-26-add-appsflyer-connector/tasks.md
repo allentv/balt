@@ -2,7 +2,7 @@
 
 ## 1. Scaffold, configuration, and docs
 
-- [ ] 1.1 Create the folder `src/balt/connectors/appsflyer/` with the
+- [x] 1.1 Create the folder `src/balt/connectors/appsflyer/` with the
       required layout — `__init__.py` (public re-exports of
       `AppsflyerConnector` and the declared `StreamSpec`s),
       `schemas.py`, `connector.py`, `README.md`, `CHANGELOG.md`:
@@ -16,7 +16,7 @@
       `python -c "from balt.connectors.appsflyer import AppsflyerConnector"`
       succeeds, and `StreamSpec` construction raises on non-UTC
       timestamps
-- [ ] 1.2 Map environment configuration to a `pydantic-settings`
+- [x] 1.2 Map environment configuration to a `pydantic-settings`
       `BaseSettings` class (`AppsflyerSettings`: `app_id` ↔
       `BALT_APPSFYER_APP_ID`, `api_token` ↔ `BALT_APPSFYER_API_TOKEN`,
       every field carrying a description naming its variable) and
@@ -26,7 +26,7 @@
       construct directly from env, env used when constructor omits,
       constructor overrides env, missing config names the variable,
       unknown stream lists configured names
-- [ ] 1.3 Write `README.md` documenting both endpoints and their window
+- [x] 1.3 Write `README.md` documenting both endpoints and their window
       mappings (aggregates: inclusive `from`/`to` attribution dates
       covering the window's days + exact client-side `[start, end)` on
       `Date`; installs: timestamped `from` inclusive/`to` exclusive equal
@@ -50,7 +50,7 @@
 
 ## 2. Transport and window mapping
 
-- [ ] 2.1 Implement the injectable transport seam (stdlib `urllib`
+- [x] 2.1 Implement the injectable transport seam (stdlib `urllib`
       default, `transport=` constructor arg) and per-stream request
       construction per design.md Decisions 2–3: aggregates →
       `GET https://hq.appsflyer.com/export/{app-id}/partners_by_date_report/v5`
@@ -63,7 +63,7 @@
       fake transport receives the expected paths, rendered bounds for both
       window shapes (day-aligned and mid-day), `timezone=UTC`, and the
       Bearer header
-- [ ] 2.2 Implement exact window filtering per design.md Decision 3:
+- [x] 2.2 Implement exact window filtering per design.md Decision 3:
       aggregates keep rows whose `date` UTC midnight is in `[start, end)`
       (boundary day fetched but excluded); installs re-check each row's
       `install_time` against `[start, end)` regardless of API bounds —
@@ -73,7 +73,7 @@
 
 ## 3. Integrity gate, parsing, and projection
 
-- [ ] 3.1 Implement the integrity gate per design.md Decision 4: HTTP
+- [x] 3.1 Implement the integrity gate per design.md Decision 4: HTTP
       status check, non-CSV payload detection (`Limit reached`, HTML,
       plain text) naming the payload kind, CSV header must carry every
       declared column (else raise naming stream/column), every data row
@@ -81,7 +81,7 @@
       index), and an `installs` row count equal to `maximum_rows` raising
       as truncation — verify with tests: each failure mode raises the
       expected message with zero batches emitted
-- [ ] 3.2 Implement CSV projection and emission per design.md Decision 5:
+- [x] 3.2 Implement CSV projection and emission per design.md Decision 5:
       `csv.DictReader` keyed by header labels, projection onto exactly the
       declared columns, date/timestamp/numeric/bool coercions (empty cell
       in a non-nullable column raises naming stream/column), buffer-then-
@@ -92,7 +92,7 @@
       column unchanged; declared column missing from header raises with
       zero batches), multi-slice failure emits zero batches, batching at
       `_BATCH_ROWS = 2`
-- [ ] 3.3 Write `tests/test_appsflyer_connector.py` covering the five
+- [x] 3.3 Write `tests/test_appsflyer_connector.py` covering the five
       mandated cases — populated window via
       `assert_connector_contract(AppsflyerConnector(...), window)` on
       both streams, empty window (header-only CSV yields zero batches
@@ -105,14 +105,14 @@
 
 ## 4. Error handling and contract gate
 
-- [ ] 4.1 Implement error translation per design.md Decision 7: 401/403
+- [x] 4.1 Implement error translation per design.md Decision 7: 401/403
       naming the rejected token, 404 naming the configured app id and
       endpoint, 429/`Limit reached` naming the report-generation quota
       with the body preserved, HTTP failures with status, endpoint, and
       body snippet (token stripped from any echoed URL) — verify with
       tests: each failure mode raises the expected message and zero
       batches are emitted
-- [ ] 4.2 Register an `AppsflyerConnector` factory in `_FACTORIES` of
+- [x] 4.2 Register an `AppsflyerConnector` factory in `_FACTORIES` of
       `tests/test_connector_contract_gate.py`, injecting a fake transport
       with fixture CSVs for the canonical window — verify the gate
       collects `AppsflyerConnector` and its canonical-window contract
@@ -120,9 +120,9 @@
 
 ## 5. Verification gates
 
-- [ ] 5.1 `ruff check src tests` passes.
-- [ ] 5.2 `pyrefly check src tests` passes.
-- [ ] 5.3 `pytest -m "not integration"` passes.
+- [x] 5.1 `ruff check src tests` passes.
+- [x] 5.2 `pyrefly check src tests` passes.
+- [x] 5.3 `pytest -m "not integration"` passes.
 
 ## Workflow follow-up
 

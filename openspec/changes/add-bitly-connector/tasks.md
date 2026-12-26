@@ -83,8 +83,8 @@
 
 ## 5. Contract gate
 
-- [ ] 5.1 Register a `BitlyConnector` factory (`_bitly_contract_case`) in
-      `_FACTORIES` of `tests/test_connector_contract_gate.py`,
+- [ ] 5.1 Register a `BitlyConnector` contract case in
+      `tests/contract_cases/bitly.py`,
       monkeypatching the transport seam with populated fakes for both
       streams — verify the gate collects `BitlyConnector` and its
       canonical-window contract passes.

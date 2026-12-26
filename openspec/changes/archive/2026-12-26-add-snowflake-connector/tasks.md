@@ -2,19 +2,19 @@
 
 ## 1. Package scaffolding
 
-- [ ] 1.1 Create `src/balt/connectors/snowflake/` with `__init__.py`
+- [x] 1.1 Create `src/balt/connectors/snowflake/` with `__init__.py`
       re-exporting `SnowflakeConnector`, `SnowflakeSettings`,
       `SnowflakeStream`, plus `README.md`/`CHANGELOG.md` matching the
       bigquery connector layout — verify the package imports without the
       extra installed (`python -c "from balt.connectors.snowflake import
       SnowflakeConnector, SnowflakeSettings, SnowflakeStream"`).
-- [ ] 1.2 Add the `snowflake = ["snowflake-connector-python>=3.0"]`
+- [x] 1.2 Add the `snowflake = ["snowflake-connector-python>=3.0"]`
       extra and extend `all` in `pyproject.toml` — verify the metadata
       resolves (`python -c "import tomllib; tomllib.load(open('pyproject.toml','rb'))"`).
 
 ## 2. Connector implementation
 
-- [ ] 2.1 Implement `SnowflakeSettings`, `SnowflakeStream`, and
+- [x] 2.1 Implement `SnowflakeSettings`, `SnowflakeStream`, and
       `SnowflakeConnector` in `connector.py` per design.md: lazy SDK
       import naming `balt-etl[snowflake]`, `BALT_SNOWFLAKE_*` settings
       with constructor overrides, validated double-quoted identifiers,
@@ -22,7 +22,7 @@
       `ORDER BY` determinism, 10,000-row batches, error chaining and
       drift translation, injectable `connect=` seam — verify with
       `pytest tests/test_snowflake_connector.py`.
-- [ ] 2.2 Write `tests/test_snowflake_connector.py` covering the five
+- [x] 2.2 Write `tests/test_snowflake_connector.py` covering the five
       required cases (populated window, empty window, idempotent rerun,
       error handling, schema drift) plus settings/env resolution,
       constructor override, window parameterization, identifier
@@ -32,11 +32,11 @@
 
 ## 3. Gate and docs
 
-- [ ] 3.1 Register a `_snowflake_contract_case` factory in
+- [x] 3.1 Register a `_snowflake_contract_case` factory in
       `tests/test_connector_contract_gate.py` using the injected fake
       connect seam — verify `pytest tests/test_connector_contract_gate.py`
       passes with `SnowflakeConnector` in the parametrized ids.
-- [ ] 3.2 Write `src/balt/connectors/snowflake/README.md` (install
+- [x] 3.2 Write `src/balt/connectors/snowflake/README.md` (install
       `balt-etl[snowflake]`, `BALT_SNOWFLAKE_*` settings, timestamp
       column guidance, stream binding, usage snippet) and record
       `CHANGELOG.md` — verify the snippet's names and env vars match the
@@ -44,9 +44,9 @@
 
 ## 4. Verification gates
 
-- [ ] 4.1 `ruff check src tests` passes.
-- [ ] 4.2 `pyrefly check src tests` passes.
-- [ ] 4.3 `pytest -m "not integration"` passes.
+- [x] 4.1 `ruff check src tests` passes.
+- [x] 4.2 `pyrefly check src tests` passes.
+- [x] 4.3 `pytest -m "not integration"` passes.
 
 ## Workflow follow-up
 

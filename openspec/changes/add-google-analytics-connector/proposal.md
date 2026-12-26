@@ -40,9 +40,7 @@ one-off scripts that re-implement windowing and idempotency every time.
   posture as the google-ads connector.
 - Unit tests in `tests/test_google_analytics_connector.py` covering the five
   mandated cases (populated, empty, idempotent rerun, error handling, schema
-  drift) with HTTP mocked against sanitized fixtures, plus a
-  `_google_analytics_contract_case` factory registered in `_FACTORIES` of
-  `tests/test_connector_contract_gate.py`.
+  drift) with HTTP mocked against sanitized fixtures, plus a contract-case module registered in `tests/contract_cases/google_analytics.py`.
 
 ## Capabilities
 
@@ -74,9 +72,7 @@ one-off scripts that re-implement windowing and idempotency every time.
   so `pyproject.toml` is untouched by this change.
 - **Files:** new `src/balt/connectors/google_analytics/`
   (`__init__.py`, `schemas.py`, `connector.py`, `README.md`,
-  `CHANGELOG.md`), new `tests/test_google_analytics_connector.py`, and a
-  `_google_analytics_contract_case` factory in
-  `tests/test_connector_contract_gate.py`. `contracts.py`, `testing.py`,
+  `CHANGELOG.md`), new `tests/test_google_analytics_connector.py`, and a contract-case module as a contract case at `tests/contract_cases/google_analytics.py`. `contracts.py`, `testing.py`,
   writers, and `pyproject.toml` are untouched.
 - **Dependencies:** core dependencies stay `pyarrow` + `pydantic-settings`;
   no SDK or HTTP library is added.

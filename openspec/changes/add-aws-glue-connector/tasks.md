@@ -71,8 +71,7 @@
 
 ## 3. Contract gate and dependencies
 
-- [ ] 3.1 Register an `AWSGlueConnector` factory in `_FACTORIES` of
-      `tests/test_connector_contract_gate.py`, monkeypatching the client
+- [ ] 3.1 Register an `AWSGlueConnector` factory in `tests/contract_cases/aws_glue.py`, monkeypatching the client
       factory seam with populated fakes for all four streams — verify the
       gate collects `AWSGlueConnector` and its canonical-window contract
       passes.

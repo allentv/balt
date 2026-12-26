@@ -89,8 +89,7 @@
 
 ## 5. Contract gate and docs
 
-- [ ] 5.1 Register a `CommercetoolsConnector` factory in `_FACTORIES`
-      of `tests/test_connector_contract_gate.py`, setting the four
+- [ ] 5.1 Register a `CommercetoolsConnector` factory in `tests/contract_cases/commercetools.py`, setting the four
       required `BALT_COMMERCETOOLS_*` variables and monkeypatching the
       transport seam with a populated fake for all three streams —
       verify the gate collects `CommercetoolsConnector` and its

@@ -62,8 +62,7 @@
 
 ## 3. Contract gate and dependencies
 
-- [ ] 3.1 Register a `RabbitMQConnector` factory in `_FACTORIES` of
-      `tests/test_connector_contract_gate.py`, monkeypatching the
+- [ ] 3.1 Register a `RabbitMQConnector` factory in `tests/contract_cases/rabbitmq.py`, monkeypatching the
       connection factory seam with a populated fake — verify the gate
       collects `RabbitMQConnector` and its canonical-window contract
       passes.

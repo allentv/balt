@@ -92,8 +92,8 @@
 - [ ] 4.4 Cover schema drift — verify: an undeclared field added to a
       response row leaves the stream unchanged, and a declared field
       missing from a row raises with zero batches emitted.
-- [ ] 4.5 Register a `_google_analytics_contract_case` factory in
-      `_FACTORIES` of `tests/test_connector_contract_gate.py`,
+- [ ] 4.5 Register a contract-case module in
+      `tests/contract_cases/google_analytics.py`,
       monkeypatching env credentials and the transport seam with a
       populated fake — verify the gate collects `GoogleAnalyticsConnector`
       and its canonical-window contract passes.

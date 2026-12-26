@@ -101,8 +101,7 @@
 - [ ] 4.4 Cover schema drift — verify: an undeclared column added to a
       response row leaves the stream unchanged, and a declared column
       missing from a row raises with zero batches emitted.
-- [ ] 4.5 Register a `_posthog_contract_case` factory in `_FACTORIES` of
-      `tests/test_connector_contract_gate.py`, monkeypatching env
+- [ ] 4.5 Register a contract-case module in `tests/contract_cases/posthog.py`, monkeypatching env
       credentials and the transport seam with a populated fake — verify
       the gate collects `PostHogConnector` and its canonical-window
       contract passes.

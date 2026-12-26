@@ -28,7 +28,7 @@
 - [ ] 5.3 Cover idempotent rerun — verify: two extracts of the same window emit identical batches in identical order for every stream
 - [ ] 5.4 Cover schema drift: an undeclared field added to the payload leaves the stream unchanged, and a declared field missing from the payload raises with zero batches emitted — verify: both drift tests pass
 - [ ] 5.5 Verify the settings class loads directly from the environment (`ConfluenceSettings()` with no connector, every field description naming its `BALT_CONFLUENCE_*` variable) — verify: the test passes and all task 1.2 config-precedence tests still pass unchanged
-- [ ] 5.6 Register `_confluence_contract_case` in `_FACTORIES` in `tests/test_connector_contract_gate.py` (sets `BALT_CONFLUENCE_*` env values and a fake transport serving one spec-exact row per stream) — verify: `ConfluenceConnector` is discovered and passes `test_connector_passes_contract_gate`
+- [ ] 5.6 Register `tests/contract_cases/confluence.py` in `tests/contract_cases/confluence.py` in `tests/test_connector_contract_gate.py` (sets `BALT_CONFLUENCE_*` env values and a fake transport serving one spec-exact row per stream) — verify: `ConfluenceConnector` is discovered and passes `test_connector_passes_contract_gate`
 
 ## 6. Verification gates
 

@@ -194,8 +194,8 @@ parses as `date32` under the requested `timeZone`.
     two-pass campaign enumeration (including an inactive campaign),
     pagination to `totalResults`, envelope projection, config precedence and
     env-var naming, error translation, and batching at `_BATCH_ROWS = 2`.
-    The contract gate registers an `_apple_ads_contract_case` factory in
-    `_FACTORIES` of `tests/test_connector_contract_gate.py`, monkeypatching
+    The contract gate registers a contract-case module in
+    `tests/contract_cases/apple_ads.py`, monkeypatching
     the transport seam so the canonical 2026-01-01T00:00Z–01:00Z window
     returns one spec-exact row per stream.
 12. **Independent duplicate, by house precedent.** No shared base class, no

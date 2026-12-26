@@ -71,8 +71,7 @@ files.
   and `dev` (dev ships every driver today) and the connector package.
 - **Files:** new `src/balt/connectors/sftp/`
   (`__init__.py`, `connector.py`, `README.md`, `CHANGELOG.md`),
-  `tests/test_sftp_connector.py`, the `_FACTORIES` entry in
-  `tests/test_connector_contract_gate.py`, and the `sftp` extra lines in
+  `tests/test_sftp_connector.py`, the contract case at `tests/contract_cases/sftp.py`, and the `sftp` extra lines in
   `pyproject.toml`.
 - **Dependencies:** core stays `pyarrow` + `pydantic-settings`; the
   `paramiko` client is a lazy optional extra.

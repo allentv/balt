@@ -64,8 +64,7 @@
 
 ## 3. Contract gate and dependencies
 
-- [ ] 3.1 Register a `KafkaConnector` factory in `_FACTORIES` of
-      `tests/test_connector_contract_gate.py`, monkeypatching the consumer
+- [ ] 3.1 Register a `KafkaConnector` factory in `tests/contract_cases/kafka.py`, monkeypatching the consumer
       factory seam with a populated fake — verify the gate collects
       `KafkaConnector` and its canonical-window contract passes.
 - [ ] 3.2 Add `kafka = ["confluent-kafka>=2.16"]` to

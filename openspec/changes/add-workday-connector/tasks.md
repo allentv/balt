@@ -61,8 +61,7 @@
 
 ## 3. Contract gate and docs
 
-- [ ] 3.1 Register a `WorkdayConnector` factory in `_FACTORIES` of
-      `tests/test_connector_contract_gate.py`, setting the three
+- [ ] 3.1 Register a `WorkdayConnector` factory in `tests/contract_cases/workday.py`, setting the three
       `BALT_WORKDAY_*` variables and monkeypatching the transport seam
       with a populated fake `Report_Entry` response — verify the gate
       collects `WorkdayConnector` and its canonical-window contract

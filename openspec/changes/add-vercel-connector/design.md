@@ -234,9 +234,8 @@ Driver facts verified against official sources:
     records, cursor stop conditions (absent / at-or-before window start /
     repeated), page-overlap deduplication, constructor-over-env
     precedence, 429 header surfacing, and batch flush at
-    `_BATCH_ROWS=2`. The contract gate registers a
-    `_vercel_contract_case` factory that sets `BALT_VERCEL_TOKEN` and
-    monkeypatches the transport, mirroring `_buildkite_contract_case`.
+    `_BATCH_ROWS=2`. The contract gate registers a contract-case module that sets `BALT_VERCEL_TOKEN` and
+    monkeypatches the transport, mirroring `tests/contract_cases/buildkite.py`.
 
 ## Risks / Trade-offs
 

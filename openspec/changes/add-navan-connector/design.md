@@ -314,12 +314,11 @@ https://app.navan.com/openapi.yml):
     (every record emitted exactly once), token request shape
     (`grant_type`, absence of `scope`, region hosts/headers),
     constructor-over-env precedence, a 400 carrying Navan's `message`,
-    and batch flush at `_BATCH_ROWS=2`. The contract gate registers a
-    `_navan_contract_case` factory that sets the three `BALT_NAVAN_*`
+    and batch flush at `_BATCH_ROWS=2`. The contract gate registers a contract-case module that sets the three `BALT_NAVAN_*`
     variables and monkeypatches the transport so the canonical
     `[2026-01-01T00:00Z, 2026-01-01T01:00Z)` window returns in-window
     records for both streams (a `transaction_date` of `2026-01-01` sits
-    at that window's start instant), mirroring `_zuora_contract_case`.
+    at that window's start instant), mirroring `tests/contract_cases/zuora.py`.
 
 ## Risks / Trade-offs
 

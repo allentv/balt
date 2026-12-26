@@ -66,8 +66,8 @@
 
 ## 3. Contract gate and docs
 
-- [ ] 3.1 Register a `VercelConnector` factory (`_vercel_contract_case`)
-      in `_FACTORIES` of `tests/test_connector_contract_gate.py`, setting
+- [ ] 3.1 Register a `VercelConnector` contract case
+      in `tests/contract_cases/vercel.py`, setting
       `BALT_VERCEL_TOKEN` and monkeypatching the transport seam with a
       populated fake for both streams — verify the gate collects
       `VercelConnector` and its canonical-window contract passes.

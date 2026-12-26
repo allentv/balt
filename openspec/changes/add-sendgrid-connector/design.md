@@ -169,7 +169,7 @@ no `has_more` flag, violating the window contract.
     deterministic ordering under shuffled pages, declared-missing-field
     (including missing metric) zero-batch drift, extra-field drop, config
     precedence and variable naming, and batching at `_BATCH_ROWS = 2`. A
-    `_sendgrid_contract_case` factory joins `_FACTORIES` in
+    contract-case module joins `tests/contract_cases/sendgrid.py` in
     `tests/test_connector_contract_gate.py`.
 
 ## Assumptions

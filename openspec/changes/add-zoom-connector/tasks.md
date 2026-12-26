@@ -81,8 +81,7 @@
 
 ## 3. Contract gate
 
-- [ ] 3.1 Register a `ZoomConnector` factory in `_FACTORIES` of
-      `tests/test_connector_contract_gate.py`, monkeypatching the
+- [ ] 3.1 Register a `ZoomConnector` factory in `tests/contract_cases/zoom.py`, monkeypatching the
       transport seam with populated canned responses for all three
       streams — verify the gate collects `ZoomConnector` and its
       canonical-window contract passes.

@@ -78,8 +78,7 @@
 
 ## 3. Contract gate and docs
 
-- [ ] 3.1 Register an `XeroConnector` factory in `_FACTORIES` of
-      `tests/test_connector_contract_gate.py`, setting the four
+- [ ] 3.1 Register an `XeroConnector` factory in `tests/contract_cases/xero.py`, setting the four
       `BALT_XERO_*` variables, writing a refresh-token file, and
       monkeypatching the transport seam with a populated fake for all
       three streams — verify the gate collects `XeroConnector` and its

@@ -45,8 +45,8 @@ connector closes a visible gap next to the existing Meta ad connectors.
 - Unit tests in `tests/test_instagram_connector.py` using
   `assert_connector_contract` with HTTP mocked against sanitized fixtures,
   covering the five required cases (populated, empty, idempotent rerun, error
-  handling, schema drift), plus an `_instagram_contract_case` factory in
-  `_FACTORIES` of `tests/test_connector_contract_gate.py`.
+  handling, schema drift), plus a contract-case module in
+  `tests/contract_cases/instagram.py`.
 
 ## Capabilities
 
@@ -77,7 +77,7 @@ connector closes a visible gap next to the existing Meta ad connectors.
 - **Files:** new `src/balt/connectors/instagram/`
   (`__init__.py`, `schemas.py`, `connector.py`, `README.md`, `CHANGELOG.md`),
   `tests/test_instagram_connector.py`, and an `InstagramConnector` factory
-  in `_FACTORIES` of `tests/test_connector_contract_gate.py`.
+  in `tests/contract_cases/instagram.py`.
 - **Dependencies:** core dependencies stay `pyarrow` + `pydantic-settings`;
   HTTP is the standard library (`urllib`), so no optional extra is added —
   ADR 0003 is satisfied by not introducing a vendor SDK at all.

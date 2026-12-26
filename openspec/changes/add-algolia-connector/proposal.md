@@ -68,8 +68,7 @@ pipelines can load Algolia data into Iceberg, Delta, or flat files.
   and `dev` (dev ships every driver today) and the connector package.
 - **Files:** new `src/balt/connectors/algolia/`
   (`__init__.py`, `connector.py`, `README.md`, `CHANGELOG.md`),
-  `tests/test_algolia_connector.py`, the `_FACTORIES` entry in
-  `tests/test_connector_contract_gate.py`, and the `algolia` extra lines
+  `tests/test_algolia_connector.py`, the contract case at `tests/contract_cases/algolia.py`, and the `algolia` extra lines
   in `pyproject.toml`.
 - **Dependencies:** core stays `pyarrow` + `pydantic-settings`; the
   `algoliasearch` client is a lazy optional extra.

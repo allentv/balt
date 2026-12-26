@@ -71,8 +71,7 @@
 
 ## 3. Contract gate and docs
 
-- [ ] 3.1 Register a `SegmentConnector` factory in `_FACTORIES` of
-      `tests/test_connector_contract_gate.py`, setting
+- [ ] 3.1 Register a `SegmentConnector` factory in `tests/contract_cases/segment.py`, setting
       `BALT_SEGMENT_ACCESS_TOKEN`, binding a fake plan id, and
       monkeypatching the transport seam with populated fakes for both
       stream kinds — verify the gate collects `SegmentConnector` and its

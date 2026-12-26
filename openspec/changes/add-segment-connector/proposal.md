@@ -50,8 +50,7 @@ Delta, or flat files.
   transport, covering the five required cases plus cursor-pagination
   termination, the rules-stream binding and unknown-stream errors, window
   filtering, config precedence, and batch flush; plus a
-  `SegmentConnector` factory registered in `_FACTORIES` of
-  `tests/test_connector_contract_gate.py`.
+  `SegmentConnector` factory registered in `tests/contract_cases/segment.py`.
 
 ## Capabilities
 
@@ -81,7 +80,6 @@ Delta, or flat files.
   `segment` extra to declare (ADR 0003 is not triggered).
 - **Files:** new `src/balt/connectors/segment/` (`__init__.py`,
   `connector.py`, `schemas.py`, `README.md`, `CHANGELOG.md`),
-  `tests/test_segment_connector.py`, and the `_FACTORIES` entry in
-  `tests/test_connector_contract_gate.py`.
+  `tests/test_segment_connector.py`, and the contract case at `tests/contract_cases/segment.py`.
 - **Dependencies:** core stays `pyarrow` + `pydantic-settings`; no optional
   extra is proposed.

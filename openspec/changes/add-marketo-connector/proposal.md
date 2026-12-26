@@ -58,8 +58,7 @@ data into Iceberg, Delta, or flat files.
   `assert_connector_contract` with HTTP mocked against sanitized fixtures,
   covering the five required cases plus the job lifecycle (create → enqueue →
   poll → file), 31-day window splitting, and boundary filtering.
-- A `_marketo_contract_case` factory registered in `_FACTORIES` of
-  `tests/test_connector_contract_gate.py`.
+- A contract-case module registered in `tests/contract_cases/marketo.py`.
 
 ## Capabilities
 
@@ -89,6 +88,5 @@ data into Iceberg, Delta, or flat files.
   0003's extra mechanism is unused here).
 - **Files:** new `src/balt/connectors/marketo/` (`__init__.py`,
   `schemas.py`, `connector.py`, `README.md`, `CHANGELOG.md`),
-  `tests/test_marketo_connector.py`, and a `_marketo_contract_case` factory
-  in `tests/test_connector_contract_gate.py`.
+  `tests/test_marketo_connector.py`, and a contract-case module in `tests/test_connector_contract_gate.py`.
 - **Dependencies:** unchanged — `pyarrow` + `pydantic-settings` only.

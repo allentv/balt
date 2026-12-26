@@ -41,9 +41,7 @@ topics to files manually before balt can load them.
   `pyproject.toml`), with missing-extra errors naming `balt-etl[kafka]`.
 - `tests/test_kafka_connector.py` covering the five mandated cases plus
   `offsets_for_times`/seek behavior, a no-commit assertion, and
-  envelope/payload projection against a faked consumer, plus a
-  `_kafka_contract_case` factory registered in `_FACTORIES` of
-  `tests/test_connector_contract_gate.py`.
+  envelope/payload projection against a faked consumer, plus a contract-case module registered in `tests/contract_cases/kafka.py`.
 
 ## Capabilities
 
@@ -73,8 +71,7 @@ topics to files manually before balt can load them.
 - **Files:** new `src/balt/connectors/kafka/`
   (`__init__.py`, `connector.py`, `README.md`, `CHANGELOG.md`; no
   `schemas.py` — bindings are caller-declared),
-  `tests/test_kafka_connector.py`, a `_kafka_contract_case` factory in
-  `tests/test_connector_contract_gate.py`, and the `kafka` extra in
+  `tests/test_kafka_connector.py`, a contract-case module as a contract case at `tests/contract_cases/kafka.py`, and the `kafka` extra in
   `pyproject.toml`.
 - **Dependencies:** core dependencies stay `pyarrow` + `pydantic-settings`;
   `confluent-kafka` enters only as the optional `kafka` extra.

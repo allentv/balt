@@ -54,8 +54,7 @@ Iceberg, Delta, or flat files.
   `assert_connector_contract` with HTTP mocked against sanitized fixtures,
   covering the five required cases plus criteria encoding, page
   pagination, the 2,000-record cap bisection, and boundary filtering.
-- A `_zoho_contract_case` factory registered in `_FACTORIES` of
-  `tests/test_connector_contract_gate.py`.
+- A contract-case module registered in `tests/contract_cases/zoho.py`.
 
 ## Capabilities
 
@@ -85,6 +84,5 @@ Iceberg, Delta, or flat files.
   extra is needed (ADR 0003's extra mechanism is unused here).
 - **Files:** new `src/balt/connectors/zoho/` (`__init__.py`, `schemas.py`,
   `connector.py`, `README.md`, `CHANGELOG.md`),
-  `tests/test_zoho_connector.py`, and a `_zoho_contract_case` factory in
-  `tests/test_connector_contract_gate.py`.
+  `tests/test_zoho_connector.py`, and a contract-case module as a contract case at `tests/contract_cases/zoho.py`.
 - **Dependencies:** unchanged — `pyarrow` + `pydantic-settings` only.

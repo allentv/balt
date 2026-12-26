@@ -62,8 +62,7 @@
 
 ## 3. Contract gate and docs
 
-- [ ] 3.1 Register an `EmploymentHeroConnector` factory in `_FACTORIES`
-      of `tests/test_connector_contract_gate.py`, setting the four
+- [ ] 3.1 Register an `EmploymentHeroConnector` factory in `tests/contract_cases/employment_hero.py`, setting the four
       `BALT_EMPLOYMENT_HERO_*` variables and monkeypatching the transport
       seam with a populated fake for both streams — verify the gate
       collects `EmploymentHeroConnector` and its canonical-window

@@ -35,9 +35,7 @@ interpretation, and idempotent rerun rules on every project.
   `BaseSettings` class; HTTP Basic auth (project service account) and JSONL
   parsing use only the standard library.
 - Unit tests in `tests/test_mixpanel_connector.py` covering the five
-  mandated cases with HTTP mocked against sanitized fixtures, plus a
-  `_mixpanel_contract_case` factory registered in `_FACTORIES` of
-  `tests/test_connector_contract_gate.py`.
+  mandated cases with HTTP mocked against sanitized fixtures, plus a contract-case module registered in `tests/contract_cases/mixpanel.py`.
 
 ## Capabilities
 
@@ -66,9 +64,7 @@ interpretation, and idempotent rerun rules on every project.
   JSONL parsing are standard-library — so `pyproject.toml` is untouched.
 - **Files:** new `src/balt/connectors/mixpanel/`
   (`__init__.py`, `schemas.py`, `connector.py`, `README.md`,
-  `CHANGELOG.md`), new `tests/test_mixpanel_connector.py`, and a
-  `_mixpanel_contract_case` factory in
-  `tests/test_connector_contract_gate.py`. `contracts.py`, `testing.py`,
+  `CHANGELOG.md`), new `tests/test_mixpanel_connector.py`, and a contract-case module as a contract case at `tests/contract_cases/mixpanel.py`. `contracts.py`, `testing.py`,
   writers, and `pyproject.toml` are untouched.
 - **Dependencies:** core dependencies stay `pyarrow` + `pydantic-settings`;
   no SDK or HTTP library is added.

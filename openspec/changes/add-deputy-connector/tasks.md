@@ -66,11 +66,10 @@
 
 ## 3. Contract gate and docs
 
-- [ ] 3.1 Register a `DeputyConnector` factory in `_FACTORIES` of
-      `tests/test_connector_contract_gate.py`, setting the two
+- [ ] 3.1 Register a `DeputyConnector` factory in `tests/contract_cases/deputy.py`, setting the two
       `BALT_DEPUTY_*` variables and monkeypatching the transport seam
       with a populated fake for all three streams, mirroring
-      `_zuora_contract_case` — verify the gate collects
+      `tests/contract_cases/zuora.py` — verify the gate collects
       `DeputyConnector` and its canonical-window contract passes.
 - [ ] 3.2 Expand `src/balt/connectors/deputy/README.md` (install note —
       no extra required, plain `pip install balt-etl`; the two

@@ -89,8 +89,7 @@
 
 ## 4. Contract gate
 
-- [ ] 4.1 Register an `_iterable_contract_case` factory in `_FACTORIES` of
-      `tests/test_connector_contract_gate.py`, monkeypatching the
+- [ ] 4.1 Register a contract-case module in `tests/contract_cases/iterable.py`, monkeypatching the
       transport seam with populated fixtures — verify the gate collects
       `IterableConnector` and its canonical-window contract passes.
 

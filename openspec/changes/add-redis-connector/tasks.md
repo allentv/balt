@@ -54,8 +54,7 @@
 
 ## 3. Contract gate and dependencies
 
-- [ ] 3.1 Register a `RedisConnector` factory in `_FACTORIES` of
-      `tests/test_connector_contract_gate.py`, monkeypatching the client
+- [ ] 3.1 Register a `RedisConnector` factory in `tests/contract_cases/redis.py`, monkeypatching the client
       seam with a populated fake — verify the gate collects
       `RedisConnector` and its canonical-window contract passes.
 - [ ] 3.2 Add `redis = ["redis>=8.2.1"]` to

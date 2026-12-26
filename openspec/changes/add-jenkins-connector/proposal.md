@@ -69,6 +69,6 @@ read-only JSON endpoints.
 - **Files:** new `src/balt/connectors/jenkins/`
   (`__init__.py`, `connector.py`, `schemas.py`, `README.md`,
   `CHANGELOG.md`), new `tests/test_jenkins_connector.py`, and one factory
-  entry in `tests/test_connector_contract_gate.py` (`_FACTORIES`). The
+  entry in `tests/test_connector_contract_gate.py` (`tests/contract_cases/jenkins.py`). The
   contract gate discovers the connector automatically; `contracts.py`,
   `testing.py`, and the writers are untouched.

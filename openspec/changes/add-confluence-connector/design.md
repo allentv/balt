@@ -208,8 +208,7 @@ API facts verified against official Atlassian sources:
     on the request URL (spaces listing vs. search CQL), covering the five
     mandated cases plus CQL superset construction, cursor pagination,
     config precedence, settings-class loading, and batching at
-    `_BATCH_ROWS=2`. The contract gate registers a `_confluence_contract_case`
-    factory setting `BALT_CONFLUENCE_*` env and the fake transport.
+    `_BATCH_ROWS=2`. The contract gate registers a contract-case module setting `BALT_CONFLUENCE_*` env and the fake transport.
 
 ## Risks / Trade-offs
 

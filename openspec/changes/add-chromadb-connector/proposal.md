@@ -72,8 +72,7 @@ so pipelines can load Chroma data into Iceberg, Delta, or flat files.
   package.
 - **Files:** new `src/balt/connectors/chromadb/`
   (`__init__.py`, `connector.py`, `README.md`, `CHANGELOG.md`),
-  `tests/test_chromadb_connector.py`, the `_FACTORIES` entry in
-  `tests/test_connector_contract_gate.py`, and the `chromadb` extra lines
+  `tests/test_chromadb_connector.py`, the contract case at `tests/contract_cases/chromadb.py`, and the `chromadb` extra lines
   in `pyproject.toml`.
 - **Dependencies:** core stays `pyarrow` + `pydantic-settings`; the
   `chromadb` client is a lazy optional extra (it pulls heavy transitive

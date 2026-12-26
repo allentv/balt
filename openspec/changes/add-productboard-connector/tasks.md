@@ -72,8 +72,7 @@
 
 ## 3. Contract gate and docs
 
-- [ ] 3.1 Register a `ProductboardConnector` factory in `_FACTORIES` of
-      `tests/test_connector_contract_gate.py`, setting
+- [ ] 3.1 Register a `ProductboardConnector` factory in `tests/contract_cases/productboard.py`, setting
       `BALT_PRODUCTBOARD_API_TOKEN` and monkeypatching the transport
       seam with populated fakes for all three streams — verify the gate
       collects `ProductboardConnector` and its canonical-window contract

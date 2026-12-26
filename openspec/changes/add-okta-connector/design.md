@@ -253,9 +253,9 @@ Driver facts verified against official sources:
     `rel="next"` following across pages and no-link termination,
     constructor-over-env precedence, 401/429/malformed-body
     translation, and batch flush at `_BATCH_ROWS=2`. The contract gate
-    registers an `_okta_contract_case` factory that sets both
+    registers a contract-case module that sets both
     `BALT_OKTA_*` variables and monkeypatches the transport, mirroring
-    `_jira_contract_case`.
+    `tests/contract_cases/jira.py`.
 
 ## Risks / Trade-offs
 

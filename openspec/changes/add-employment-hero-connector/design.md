@@ -269,10 +269,9 @@ Driver facts verified against official sources:
     terminal-page conditions, cross-page de-duplication, the token
     request shape (query `grant_type`/`refresh_token`, form body
     credentials), constructor-over-env precedence, and batch flush at
-    `_BATCH_ROWS=2`. The contract gate registers an
-    `_employment_hero_contract_case` factory that sets the four
+    `_BATCH_ROWS=2`. The contract gate registers a contract-case module that sets the four
     `BALT_EMPLOYMENT_HERO_*` variables and monkeypatches the transport,
-    mirroring `_zuora_contract_case`.
+    mirroring `tests/contract_cases/zuora.py`.
 
 ## Risks / Trade-offs
 

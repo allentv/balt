@@ -87,8 +87,7 @@
 
 ## 3. Contract gate and docs
 
-- [ ] 3.1 Register a `LaunchDarklyConnector` factory in `_FACTORIES` of
-      `tests/test_connector_contract_gate.py`, setting
+- [ ] 3.1 Register a `LaunchDarklyConnector` factory in `tests/contract_cases/launchdarkly.py`, setting
       `BALT_LAUNCHDARKLY_API_TOKEN`/`BALT_LAUNCHDARKLY_PROJECT_KEY` and
       monkeypatching the transport seam with populated fakes for all
       three streams — verify the gate collects `LaunchDarklyConnector`

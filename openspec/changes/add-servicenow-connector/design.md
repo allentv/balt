@@ -294,10 +294,9 @@ Driver facts verified against official sources:
     stopping only on an empty page (including a short page that is
     followed by more rows), reference-object normalization, batch flush
     at `_BATCH_ROWS = 2`, the `Authorization: Basic` header, and
-    constructor-over-env precedence. The contract gate registers a
-    `_servicenow_contract_case` factory that sets the three
+    constructor-over-env precedence. The contract gate registers a contract-case module that sets the three
     `BALT_SERVICENOW_*` variables and monkeypatches the transport seam,
-    mirroring `_zuora_contract_case`.
+    mirroring `tests/contract_cases/zuora.py`.
 
 ## Risks / Trade-offs
 

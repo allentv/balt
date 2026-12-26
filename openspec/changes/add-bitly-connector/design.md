@@ -167,8 +167,7 @@ warranted for two GET endpoints).
     guard bounds, config precedence and env-var naming, drift (extra
     response fields leave the stream unchanged; missing `id` raises with
     zero batches), and batching at `_BATCH_ROWS = 2`. The contract gate
-    registers a `_bitly_contract_case` factory in `_FACTORIES` of
-    `tests/test_connector_contract_gate.py`, monkeypatching the same seam.
+    registers a contract-case module in `tests/contract_cases/bitly.py`, monkeypatching the same seam.
 
 ## Risks / Trade-offs
 
@@ -198,5 +197,5 @@ warranted for two GET endpoints).
 ## Migration / Follow-ups
 
 None. Existing pipelines are unaffected; the integrator registers the
-`_bitly_contract_case` factory, and the change archives with no SPEC.md or
+contract-case module, and the change archives with no SPEC.md or
 pyproject.toml version edit.

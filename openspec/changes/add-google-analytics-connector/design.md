@@ -141,9 +141,7 @@ fixed single-dimension streams.
     for boundary days, pagination across pages, int64 metric conversion,
     drift (extra response fields absent; declared field missing raises
     with zero batches), config precedence and env-var naming, and
-    ordering. The contract gate registers a
-    `_google_analytics_contract_case` factory in `_FACTORIES` of
-    `tests/test_connector_contract_gate.py`, using env credentials and the
+    ordering. The contract gate registers a contract-case module in `tests/contract_cases/google_analytics.py`, using env credentials and the
     same fake-transport shape.
 
 ## Risks / Trade-offs

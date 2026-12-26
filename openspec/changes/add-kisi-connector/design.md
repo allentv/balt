@@ -290,9 +290,8 @@ https://api.getkisi.com/openapi/apps.yaml, plus docs.kisi.io):
     status polling (`finished`, `failed`), the `KISI-LOGIN` and JSON
     headers on every request, constructor-over-env precedence, 401/429
     error wording, malformed bodies, and batch flush at
-    `_BATCH_ROWS = 2`. The contract gate registers a
-    `_kisi_contract_case` factory that sets `BALT_KISI_API_KEY` and
-    monkeypatches the transport, mirroring `_buildkite_contract_case`.
+    `_BATCH_ROWS = 2`. The contract gate registers a contract-case module that sets `BALT_KISI_API_KEY` and
+    monkeypatches the transport, mirroring `tests/contract_cases/buildkite.py`.
 
 ## Risks / Trade-offs
 

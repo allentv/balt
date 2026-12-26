@@ -187,9 +187,7 @@ regardless of any server-side filtering a future API version adds.
     keyed on the owning ad's creation time, config precedence and env-var
     naming (distinct from `BALT_FACEBOOK_*`), error translation (code 190,
     HTTP failure, malformed payload), deterministic ordering under shuffled
-    pages, and batching at `_BATCH_ROWS = 2`. The contract gate registers a
-    `_facebook_marketing_contract_case` factory in `_FACTORIES` of
-    `tests/test_connector_contract_gate.py`, monkeypatching the transport
+    pages, and batching at `_BATCH_ROWS = 2`. The contract gate registers a contract-case module in `tests/contract_cases/facebook_marketing.py`, monkeypatching the transport
     seam so the canonical 2026-01-01T00:00Z–01:00Z window returns one
     spec-exact row per stream.
 13. **Independent duplicate, by house precedent.** No shared base class, no

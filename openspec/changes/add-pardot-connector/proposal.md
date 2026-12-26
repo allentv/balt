@@ -49,8 +49,7 @@ or flat files.
   `assert_connector_contract` with HTTP mocked against sanitized fixtures,
   covering the five required cases plus page-token pagination, the
   sequence-cap failure, and exact boundary filtering.
-- A `_pardot_contract_case` factory registered in `_FACTORIES` of
-  `tests/test_connector_contract_gate.py`.
+- A contract-case module registered in `tests/contract_cases/pardot.py`.
 
 ## Capabilities
 
@@ -79,6 +78,5 @@ or flat files.
   extra is needed (ADR 0003's extra mechanism is unused here).
 - **Files:** new `src/balt/connectors/pardot/` (`__init__.py`,
   `schemas.py`, `connector.py`, `README.md`, `CHANGELOG.md`),
-  `tests/test_pardot_connector.py`, and a `_pardot_contract_case` factory
-  in `tests/test_connector_contract_gate.py`.
+  `tests/test_pardot_connector.py`, and a contract-case module in `tests/test_connector_contract_gate.py`.
 - **Dependencies:** unchanged — `pyarrow` + `pydantic-settings` only.

@@ -174,8 +174,7 @@ AGENTS.md, and it would drift against `batch.schema.equals(spec.schema)`);
     dropped, config precedence and env-var naming, drift (extra response
     fields leave the stream unchanged; missing `last_updated` raises with
     zero batches), and batching at `_BATCH_ROWS = 2`. The contract gate
-    registers a `_webflow_contract_case` factory in `_FACTORIES` of
-    `tests/test_connector_contract_gate.py`.
+    registers a contract-case module in `tests/contract_cases/webflow.py`.
 
 ## Risks / Trade-offs
 
@@ -201,5 +200,5 @@ AGENTS.md, and it would drift against `batch.schema.equals(spec.schema)`);
 ## Migration / Follow-ups
 
 None. Existing pipelines are unaffected; the integrator registers the
-`_webflow_contract_case` factory, and the change archives with no SPEC.md or
+contract-case module, and the change archives with no SPEC.md or
 pyproject.toml version edit.

@@ -72,8 +72,7 @@ metadata into Iceberg, Delta, or flat files.
   package.
 - **Files:** new `src/balt/connectors/pinecone/`
   (`__init__.py`, `connector.py`, `README.md`, `CHANGELOG.md`),
-  `tests/test_pinecone_connector.py`, the `_FACTORIES` entry in
-  `tests/test_connector_contract_gate.py`, and the `pinecone` extra lines
+  `tests/test_pinecone_connector.py`, the contract case at `tests/contract_cases/pinecone.py`, and the `pinecone` extra lines
   in `pyproject.toml`.
 - **Dependencies:** core stays `pyarrow` + `pydantic-settings`; the
   `pinecone` SDK is a lazy optional extra.

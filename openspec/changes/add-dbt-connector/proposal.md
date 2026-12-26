@@ -71,5 +71,4 @@ already exist, with no service credentials and no new dependency.
   untouched (no optional extra is needed for a stdlib file reader).
 - **Files:** new `src/balt/connectors/dbt/`
   (`__init__.py`, `connector.py`, `schemas.py`, `README.md`, `CHANGELOG.md`),
-  `tests/test_dbt_connector.py`, and the `_FACTORIES` entry in
-  `tests/test_connector_contract_gate.py`.
+  `tests/test_dbt_connector.py`, and the contract case at `tests/contract_cases/dbt.py`.

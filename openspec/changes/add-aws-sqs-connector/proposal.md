@@ -52,8 +52,8 @@ deletes, and every received message is returned to visibility.
 - `tests/test_aws_sqs_connector.py` covering the five mandated cases plus
   the no-delete/no-visibility-mutation assertions, release-on-every-path,
   FIFO ordering, standard-queue sorting, and JSON payload projection against
-  a faked client, plus an `_aws_sqs_contract_case` factory registered in
-  `_FACTORIES` of `tests/test_connector_contract_gate.py`.
+  a faked client, plus a contract-case module registered in
+  `tests/contract_cases/aws_sqs.py`.
 
 ## Capabilities
 
@@ -84,8 +84,7 @@ deletes, and every received message is returned to visibility.
 - **Files:** new `src/balt/connectors/aws_sqs/`
   (`__init__.py`, `connector.py`, `README.md`, `CHANGELOG.md`; no
   `schemas.py` — bindings are caller-declared),
-  `tests/test_aws_sqs_connector.py`, an `_aws_sqs_contract_case` factory in
-  `tests/test_connector_contract_gate.py`, and the `aws-sqs` extra in
+  `tests/test_aws_sqs_connector.py`, a contract-case module as a contract case at `tests/contract_cases/aws_sqs.py`, and the `aws-sqs` extra in
   `pyproject.toml`.
 - **Dependencies:** core dependencies stay `pyarrow` + `pydantic-settings`;
   `boto3` enters only as the optional `aws-sqs` extra.

@@ -76,8 +76,7 @@
 
 ## 4. Contract gate and dependencies
 
-- [ ] 4.1 Register a `GoogleCloudStorageConnector` factory in `_FACTORIES`
-      of `tests/test_connector_contract_gate.py`, monkeypatching the client
+- [ ] 4.1 Register a `GoogleCloudStorageConnector` factory in `tests/contract_cases/google_cloud_storage.py`, monkeypatching the client
       factory seam with a populated fake — verify the gate collects
       `GoogleCloudStorageConnector` and its canonical-window contract
       passes.

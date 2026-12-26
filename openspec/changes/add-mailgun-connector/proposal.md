@@ -42,9 +42,7 @@ connector.
   required).
 - `tests/test_mailgun_connector.py` covering the five mandated cases plus
   boundary filtering, `paging.next` traversal, header projection, and
-  deterministic ordering against a faked transport, plus a
-  `_mailgun_contract_case` factory registered in `_FACTORIES` of
-  `tests/test_connector_contract_gate.py`.
+  deterministic ordering against a faked transport, plus a contract-case module registered in `tests/contract_cases/mailgun.py`.
 
 ## Capabilities
 
@@ -76,7 +74,6 @@ connector.
   from the standard library (ADR 0003's extra mechanism is unused).
 - **Files:** new `src/balt/connectors/mailgun/` (`__init__.py`,
   `schemas.py`, `connector.py`, `README.md`, `CHANGELOG.md`),
-  `tests/test_mailgun_connector.py`, and a `_mailgun_contract_case` factory
-  in `tests/test_connector_contract_gate.py`. No changes to
+  `tests/test_mailgun_connector.py`, and a contract-case module in `tests/test_connector_contract_gate.py`. No changes to
   `contracts.py`, `testing.py`, or the writers; the contract gate discovers
   the connector structurally.

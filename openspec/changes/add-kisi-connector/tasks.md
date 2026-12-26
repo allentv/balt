@@ -70,8 +70,7 @@
 
 ## 3. Contract gate
 
-- [ ] 3.1 Register a `_kisi_contract_case` factory in `_FACTORIES` of
-      `tests/test_connector_contract_gate.py`, setting
+- [ ] 3.1 Register a contract-case module in `tests/contract_cases/kisi.py`, setting
       `BALT_KISI_API_KEY` and monkeypatching the transport seam with
       populated fakes for all four streams — verify the gate collects
       `KisiConnector` and its canonical-window contract passes.

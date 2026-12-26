@@ -74,8 +74,7 @@
 
 ## 3. Contract gate and docs
 
-- [ ] 3.1 Register a `StatsigConnector` factory in `_FACTORIES` of
-      `tests/test_connector_contract_gate.py`, setting
+- [ ] 3.1 Register a `StatsigConnector` factory in `tests/contract_cases/statsig.py`, setting
       `BALT_STATSIG_API_KEY` and monkeypatching the transport seam with
       populated fakes for all three streams — verify the gate collects
       `StatsigConnector` and its canonical-window contract passes.

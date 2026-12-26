@@ -70,8 +70,7 @@
 
 ## 3. Contract gate
 
-- [ ] 3.1 Register a `_dbt_contract_case` factory in `_FACTORIES` of
-      `tests/test_connector_contract_gate.py`: write one spec-exact
+- [ ] 3.1 Register a contract-case module in `tests/contract_cases/dbt.py`: write one spec-exact
       `run_results.json` row (completed inside
       `[2026-01-01T00:00Z, 2026-01-01T01:00Z)`) and one spec-exact
       `manifest.json` model row (`generated_at` inside the same window)

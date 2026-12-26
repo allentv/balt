@@ -185,8 +185,7 @@ this change — no raw-HTTP fallback.
     mandated cases plus cursor-loop continuation, numericFilters
     narrowing, encoding conversion, objectID sort determinism, config
     precedence, read-only call surface, and batching at `_BATCH_ROWS=2`
-    run without a live Algolia app. The contract gate registers an
-    `_algolia_contract_case` factory the same way.
+    run without a live Algolia app. The contract gate registers a contract-case module the same way.
 
 ## Risks / Trade-offs
 
