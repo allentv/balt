@@ -18,6 +18,27 @@ pip install "balt-etl[postgres]"
 - Environment: `BALT_POSTGRES_DSN` — used when the constructor omits `dsn`;
   a constructor value overrides the environment.
 
+### Managed PostgreSQL (RDS, Cloud SQL, Azure)
+
+Managed Postgres instances are wire-compatible: point `BALT_POSTGRES_DSN`
+at the cloud endpoint and the same connector works unchanged. Templates
+(sslmode pins the TLS requirement all three clouds impose):
+
+```bash
+# AWS RDS / Aurora
+BALT_POSTGRES_DSN="postgresql://user:password@mydb.abc123.us-east-1.rds.amazonaws.com:5432/main?sslmode=require"
+
+# Google Cloud SQL (public IP; use the IP address of the instance)
+BALT_POSTGRES_DSN="postgresql://user:password@DB_IP:5432/main?sslmode=require"
+
+# Azure Database for PostgreSQL (flexible server)
+BALT_POSTGRES_DSN="postgresql://user:password@myserver.postgres.database.azure.com:5432/main?sslmode=require"
+```
+
+Cloud SQL and Azure also support IAM/database authentication; those tokens
+are ordinary passwords, so they can be injected the same way — pass them in
+the DSN at runtime, never hardcode them.
+
 ## Streams
 
 Streams are declared by the caller, never introspected: each

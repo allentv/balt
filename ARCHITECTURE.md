@@ -195,6 +195,31 @@ Unity Catalog (`/api/2.1/unity-catalog/iceberg-rest`), AWS Glue
 (`{"type": "glue", "region": "us-east-1"}`), or any other pyiceberg catalog;
 `PYICEBERG_CATALOG__<NAME>__<KEY>` environment variables work too.
 
+Amazon S3 Tables works through the same REST path: the endpoint requires
+SigV4-signed catalog requests, which pyiceberg's REST catalog performs when
+the config enables it (`warehouse` is the table bucket's ARN):
+
+```python
+write_iceberg(
+    spec,
+    connector.extract(spec.name, window),
+    table="demo.events",
+    catalog_name="s3tables",
+    catalog_config={
+        "type": "rest",
+        "uri": "https://s3tables.<region>.amazonaws.com/iceberg",
+        "warehouse": "arn:aws:s3tables:<region>:<account>:bucket/<table-bucket>",
+        "rest.sigv4-enabled": "true",
+        "rest.signing-region": "<region>",
+        "rest.signing-name": "s3tables",
+    },
+)
+```
+
+SigV4 signing runs through boto — install it alongside the iceberg extra
+(`pip install "balt-etl[iceberg]" boto3`). Glue-cataloged S3 Tables buckets
+need neither: `{"type": "glue", "region": "<region>"}` targets them directly.
+
 ### Delta — `balt.writers.delta`
 
 Supports `append`, predicated partition overwrite (`predicate` is optional —

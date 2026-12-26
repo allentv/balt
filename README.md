@@ -16,7 +16,9 @@ your existing orchestrator already runs:
   classes, no plugin registry.
 - **A writer layer** (`balt.writers`): append / partition overwrite / merge into
   **Apache Iceberg** (Databricks Unity Catalog, AWS Glue Iceberg REST,
-  Lakekeeper), **Delta Lake**, or plain **Parquet / CSV / JSONL**.
+  Lakekeeper, Amazon S3 Tables), **Delta Lake**, plain
+  **Parquet / CSV / JSONL**, or relational/embedded tables
+  (**PostgreSQL, MySQL, SQL Server, SQLite, DuckDB**).
 - **Zero-copy interop**: the data plane is Arrow IPC streaming end to end;
   Rust (PyO3) extractors plug in through the Arrow PyCapsule interface
   (`__arrow_c_stream__`).
@@ -26,9 +28,14 @@ your existing orchestrator already runs:
 ## Install
 
 ```bash
-pip install "balt-etl[iceberg]"   # + pyiceberg
+pip install "balt-etl[iceberg]"   # + pyiceberg (also: S3 Tables via REST catalog)
 pip install "balt-etl[delta]"     # + deltalake (delta-rs)
-pip install "balt-etl[postgres]"  # + psycopg (Postgres source connector)
+pip install "balt-etl[postgres]"  # + psycopg (Postgres source + writer)
+pip install "balt-etl[bigquery]"   # + google-cloud-bigquery (BigQuery source)
+pip install "balt-etl[mysql]"     # + PyMySQL (MySQL source + writer)
+pip install "balt-etl[sqlserver]" # + python-tds (SQL Server source + writer)
+pip install "balt-etl[neo4j]"     # + neo4j (Neo4j source)
+pip install "balt-etl[duckdb]"    # + duckdb (DuckDB writer; SQLite needs nothing)
 pip install "balt-etl[all]"       # every extra
 ```
 

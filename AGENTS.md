@@ -30,7 +30,7 @@ project config in `openspec/config.yaml`, current behavior in
 - Keep core dependencies in pyproject.toml limited to pyarrow>=17.0.0 and
   pydantic-settings>=2.6 (per-connector env-var settings classes; the HTTP
   transport stays standard-library only).
-- Never import pyiceberg, deltalake, Airflow, duckdb, or cloud SDKs inside src/balt/__init__.py, src/balt/contracts.py, src/balt/testing.py, or connector modules. Destination SDKs belong strictly inside src/balt/writers/ behind optional extras (iceberg, delta).
+- Never import pyiceberg, deltalake, Airflow, duckdb, or cloud SDKs inside src/balt/__init__.py, src/balt/contracts.py, or src/balt/testing.py. Destination SDKs belong strictly inside src/balt/writers/ behind optional extras (iceberg, delta). Source-connector SDKs are allowed only per ADR 0003: inside that one connector's own package, declared as an optional extra, imported lazily inside a function, with missing-extra errors naming `balt-etl[<extra>]`.
 
 ## Schema Definition (recorded 2026-12-26)
 

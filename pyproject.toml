@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "balt-etl"
-version = "0.2.0"
+version = "0.3.0"
 description = "Bounded Arrow Loading Transport — a thin Apache 2.0 connector contract for loading external sources into Iceberg and Delta from Airflow, with no Fivetran or Airbyte server required"
 readme = "README.md"
 license = { text = "Apache-2.0" }
@@ -33,8 +33,24 @@ Issues = "https://github.com/allentv/balt/issues"
 iceberg = ["pyiceberg>=0.8.0"]
 delta = ["deltalake>=0.20.0"]
 postgres = ["psycopg[binary]>=3.1"]
-all = ["balt-etl[iceberg,delta,postgres]"]
-dev = ["pytest", "ruff", "pyrefly", "duckdb", "psycopg[binary]>=3.1"]
+redshift = ["psycopg[binary]>=3.1"]
+bigquery = ["google-cloud-bigquery>=3.0"]
+mysql = ["PyMySQL>=1.1"]
+sqlserver = ["python-tds>=1.15"]
+neo4j = ["neo4j>=5.20"]
+duckdb = ["duckdb>=1.1"]
+all = ["balt-etl[iceberg,delta,postgres,redshift,bigquery,mysql,sqlserver,neo4j,duckdb]"]
+dev = [
+    "pytest",
+    "ruff",
+    "pyrefly",
+    "duckdb",
+    "psycopg[binary]>=3.1",
+    "google-cloud-bigquery>=3.0",
+    "PyMySQL>=1.1",
+    "python-tds>=1.15",
+    "neo4j>=5.20",
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/balt"]

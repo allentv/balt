@@ -1,11 +1,11 @@
-# BALT 0.2 Specification
+# BALT 0.3 Specification
 
 Bounded Arrow Loading Transport (BALT) is a connector contract and writer layer
 for loading external data sources into Apache Iceberg, Delta Lake, or raw
 object-storage files from existing orchestrators (e.g. Apache Airflow on
 Kubernetes), without deploying a separate ingestion control-plane server.
 
-This document specifies **BALT 0.2**. The key words MUST, SHOULD, and MAY are to
+This document specifies **BALT 0.3**. The key words MUST, SHOULD, and MAY are to
 be interpreted as described in RFC 2119.
 
 ## 1. Data plane
@@ -128,6 +128,25 @@ be interpreted as described in RFC 2119.
 
 5.5 Connectors MUST remain destination-agnostic: connector modules MUST NOT
     import pyiceberg, deltalake, Airflow, or cloud SDKs.
+5.6 Relational and embedded writers (SQLite, DuckDB, PostgreSQL, MySQL,
+    SQL Server) MUST implement the stream's `write_mode` on a target table
+    derived from `StreamSpec.schema`:
+    - `append` inserts rows;
+    - `overwrite_partition` deletes rows matching an explicit predicate, or
+      matching the load's distinct partition values when no predicate is
+      given, before inserting; with `partition_by` declared the delete is
+      restricted to those partition values, and without `partition_by` it
+      replaces the whole table;
+    - `merge` upserts on `spec.primary_key`.
+5.7 Relational writers MUST create a missing target table from
+    `StreamSpec.schema` before writing and MUST NOT infer or add columns
+    from the loaded data. The empty-load rules of 4.4 apply unchanged to
+    every destination.
+5.8 Relational writers MUST apply the row changes of one load atomically:
+    deletes and inserts MUST commit together or not at all, so a failed
+    load never leaves partially written rows. Database drivers MUST be
+    imported lazily behind an optional extra (SQLite needs none), and
+    connection settings MUST come from arguments, never hardcoded.
 
 ## 6. CLI adapters
 
@@ -143,7 +162,7 @@ be interpreted as described in RFC 2119.
 
 ## 7. Versioning
 
-7.1 This document is BALT 0.2. During 0.x, additive contract changes increment
+7.1 This document is BALT 0.3. During 0.x, additive contract changes increment
     the minor version; incompatible changes to §1–§4 increment the minor
     version too and MUST be called out in the changelog. Implementations MAY
     reject unknown minor versions at load time.

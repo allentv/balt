@@ -27,7 +27,13 @@ import pyarrow as pa
 import pytest
 
 import balt
+from balt.connectors.bigquery import BigQueryConnector, BigQueryStream
+from balt.connectors.iceberg import IcebergConnector, IcebergStream
+from balt.connectors.mysql import MySQLConnector, MySQLStream
+from balt.connectors.neo4j import Neo4jConnector, Neo4jStream
 from balt.connectors.postgres import PostgresConnector, PostgresStream
+from balt.connectors.redshift import RedshiftConnector, RedshiftStream
+from balt.connectors.sqlserver import SqlServerConnector, SqlServerStream
 from balt.contracts import Connector, ExtractWindow, StreamSpec
 from balt.testing import assert_connector_contract
 
@@ -126,6 +132,302 @@ def _postgres_contract_case(monkeypatch: pytest.MonkeyPatch) -> Connector:
     return PostgresConnector(
         "postgres://gate",
         streams=(PostgresStream(spec=spec, relation="public.events", time_column="event_ts"),),
+    )
+
+
+def _redshift_contract_case(monkeypatch: pytest.MonkeyPatch) -> Connector:
+    """A configured RedshiftConnector over a fake driver (one spec-exact row)."""
+    import psycopg
+
+    spec = StreamSpec(
+        name="events",
+        schema=pa.schema(
+            [
+                pa.field("id", pa.int64()),
+                pa.field("event_ts", pa.timestamp("us", tz="UTC")),
+            ]
+        ),
+    )
+    rows: list[dict[str, object]] = [
+        {"id": 1, "event_ts": datetime(2026, 1, 1, 0, 30, tzinfo=timezone.utc)}
+    ]
+
+    class _Cursor:
+        def __init__(self) -> None:
+            self._rows = list(rows)
+
+        def execute(self, query: object, params: object = None) -> None:
+            pass  # the gate does not inspect the SQL
+
+        def fetchmany(self, size: int) -> list[dict[str, object]]:
+            chunk, self._rows = self._rows[:size], self._rows[size:]
+            return chunk
+
+        def close(self) -> None:
+            pass
+
+    class _Connection:
+        row_factory: object = None
+
+        def cursor(self, name: str | None = None) -> _Cursor:
+            return _Cursor()
+
+        def close(self) -> None:
+            pass
+
+    def connect(dsn: str) -> _Connection:
+        return _Connection()
+
+    monkeypatch.setattr(psycopg, "connect", connect)
+    return RedshiftConnector(
+        "redshift://gate",
+        streams=(RedshiftStream(spec=spec, relation="public.events", time_column="event_ts"),),
+    )
+
+
+def _bigquery_contract_case(monkeypatch: pytest.MonkeyPatch) -> Connector:
+    """A configured BigQueryConnector over a fake client (one spec-exact row)."""
+    spec = StreamSpec(
+        name="events",
+        schema=pa.schema(
+            [
+                pa.field("id", pa.int64()),
+                pa.field("event_ts", pa.timestamp("us", tz="UTC")),
+            ]
+        ),
+    )
+    rows: list[dict[str, object]] = [
+        {"id": 1, "event_ts": datetime(2026, 1, 1, 0, 30, tzinfo=timezone.utc)}
+    ]
+
+    class _Job:
+        def result(self) -> object:
+            return iter(rows)
+
+    class _Client:
+        def query(self, query: str, job_config: object | None = None) -> _Job:
+            return _Job()
+
+    return BigQueryConnector(
+        "gate-project",
+        streams=(BigQueryStream(spec=spec, table="public.events", time_column="event_ts"),),
+        client_factory=lambda project, location: _Client(),
+    )
+
+
+def _mysql_contract_case(monkeypatch: pytest.MonkeyPatch) -> Connector:
+    """A configured MySQLConnector over a fake driver (one spec-exact row)."""
+    import pymysql
+
+    spec = StreamSpec(
+        name="events",
+        schema=pa.schema(
+            [
+                pa.field("id", pa.int64()),
+                pa.field("event_ts", pa.timestamp("us", tz="UTC")),
+            ]
+        ),
+    )
+    rows: list[dict[str, object]] = [
+        {"id": 1, "event_ts": datetime(2026, 1, 1, 0, 30, tzinfo=timezone.utc)}
+    ]
+
+    class _Cursor:
+        def __init__(self) -> None:
+            self._rows = list(rows)
+
+        def execute(self, query: str, params: object = None) -> None:
+            pass  # the gate does not inspect the SQL
+
+        def fetchmany(self, size: int) -> list[dict[str, object]]:
+            chunk, self._rows = self._rows[:size], self._rows[size:]
+            return chunk
+
+        def close(self) -> None:
+            pass
+
+    class _Connection:
+        def cursor(self) -> _Cursor:
+            return _Cursor()
+
+        def close(self) -> None:
+            pass
+
+    def connect(**kwargs: object) -> _Connection:
+        return _Connection()
+
+    monkeypatch.setattr(pymysql, "connect", connect)
+    return MySQLConnector(
+        "mysql://gate",
+        streams=(MySQLStream(spec=spec, relation="public.events", time_column="event_ts"),),
+    )
+
+
+def _neo4j_contract_case(monkeypatch: pytest.MonkeyPatch) -> Connector:
+    """A configured Neo4jConnector over a fake driver (one spec-exact row)."""
+    from neo4j import GraphDatabase
+
+    spec = StreamSpec(
+        name="events",
+        schema=pa.schema(
+            [
+                pa.field("id", pa.int64()),
+                pa.field("event_ts", pa.timestamp("us", tz="UTC")),
+            ]
+        ),
+    )
+    rows: list[dict[str, object]] = [
+        {"id": 1, "event_ts": datetime(2026, 1, 1, 0, 30, tzinfo=timezone.utc)}
+    ]
+
+    class _Record:
+        def __init__(self, data: dict[str, object]) -> None:
+            self._data = data
+
+        def data(self) -> dict[str, object]:
+            return self._data
+
+    class _Result:
+        def __init__(self, records: list[_Record]) -> None:
+            self._records = records
+
+        def single(self) -> _Record:
+            return self._records[0]
+
+        def __iter__(self):
+            return iter(self._records)
+
+    class _Session:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc: object) -> None:
+            pass
+
+        def run(self, query: str, parameters: dict[str, object] | None = None) -> _Result:
+            # first call is the validation query, second the main projection
+            if not hasattr(self, "_calls"):
+                self._calls = 0
+            self._calls += 1
+            if self._calls == 1:
+                return _Result([_Record({"bad": 0, "missing": []})])
+            return _Result([_Record(row) for row in rows])
+
+    class _Driver:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc: object) -> None:
+            pass
+
+        def session(self) -> _Session:
+            return _Session()
+
+    def driver(uri: str, auth: object = None) -> _Driver:
+        return _Driver()
+
+    monkeypatch.setattr(GraphDatabase, "driver", driver, raising=False)
+    return Neo4jConnector(
+        "bolt://gate",
+        ("gate-user", "gate-pw"),
+        streams=(Neo4jStream(spec=spec, label="Event", time_property="event_ts"),),
+    )
+
+
+def _sqlserver_contract_case(monkeypatch: pytest.MonkeyPatch) -> Connector:
+    """A configured SqlServerConnector over a fake driver (one spec-exact row)."""
+    import pytds
+
+    spec = StreamSpec(
+        name="events",
+        schema=pa.schema(
+            [
+                pa.field("id", pa.int64()),
+                pa.field("event_ts", pa.timestamp("us", tz="UTC")),
+            ]
+        ),
+    )
+    rows: list[dict[str, object]] = [
+        {"id": 1, "event_ts": datetime(2026, 1, 1, 0, 30, tzinfo=timezone.utc)}
+    ]
+
+    class _Cursor:
+        def __init__(self) -> None:
+            self._rows = list(rows)
+
+        def execute(self, query: str, params: object = None) -> None:
+            pass  # the gate does not inspect the SQL
+
+        def fetchmany(self, size: int) -> list[dict[str, object]]:
+            chunk, self._rows = self._rows[:size], self._rows[size:]
+            return chunk
+
+        def close(self) -> None:
+            pass
+
+    class _Connection:
+        def cursor(self) -> _Cursor:
+            return _Cursor()
+
+        def close(self) -> None:
+            pass
+
+    def connect(**kwargs: object) -> _Connection:
+        return _Connection()
+
+    monkeypatch.setattr(pytds, "connect", connect)
+    return SqlServerConnector(
+        "sqlserver://gate-user:gate-pw@fake-host",
+        streams=(SqlServerStream(spec=spec, relation="dbo.events", time_column="event_ts"),),
+    )
+
+
+def _iceberg_contract_case(monkeypatch: pytest.MonkeyPatch) -> Connector:
+    """A configured IcebergConnector over a fake catalog (one spec-exact row)."""
+    from pyiceberg.schema import Schema
+    from pyiceberg.types import LongType, NestedField, TimestamptzType
+
+    import balt.connectors.iceberg.connector as iceberg_connector
+
+    spec = StreamSpec(
+        name="events",
+        schema=pa.schema(
+            [
+                pa.field("id", pa.int64()),
+                pa.field("event_ts", pa.timestamp("us", tz="UTC")),
+            ]
+        ),
+    )
+    rows: list[dict[str, object]] = [
+        {"id": 1, "event_ts": datetime(2026, 1, 1, 0, 30, tzinfo=timezone.utc)}
+    ]
+    source_schema = Schema(
+        NestedField(1, "id", LongType(), required=False),
+        NestedField(2, "event_ts", TimestamptzType(), required=False),
+    )
+
+    class _Scan:
+        def to_arrow(self) -> object:
+            return pa.Table.from_pylist(rows, schema=spec.schema)
+
+    class _Table:
+        def schema(self) -> Schema:
+            return source_schema
+
+        def scan(self, **kwargs: object) -> _Scan:
+            return _Scan()
+
+    class _Catalog:
+        def load_table(self, identifier: str) -> _Table:
+            return _Table()
+
+    def load(name: str, config: dict[str, str]) -> _Catalog:
+        return _Catalog()
+
+    monkeypatch.setattr(iceberg_connector, "_load_catalog", load)
+    return IcebergConnector(
+        "gate-catalog",
+        streams=(IcebergStream(spec=spec, table="public.events", time_column="event_ts"),),
     )
 
 
@@ -920,6 +1222,12 @@ _FACTORIES: dict[str, Callable[[pytest.MonkeyPatch], Connector]] = {
     "HiBobConnector": _hibob_contract_case,
     "BuildkiteConnector": _buildkite_contract_case,
     "PostgresConnector": _postgres_contract_case,
+    "RedshiftConnector": _redshift_contract_case,
+    "BigQueryConnector": _bigquery_contract_case,
+    "MySQLConnector": _mysql_contract_case,
+    "Neo4jConnector": _neo4j_contract_case,
+    "SqlServerConnector": _sqlserver_contract_case,
+    "IcebergConnector": _iceberg_contract_case,
     "ZuoraConnector": _zuora_contract_case,
     "JiraConnector": _jira_contract_case,
     "FireworksConnector": _fireworks_contract_case,
