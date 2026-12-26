@@ -18,9 +18,11 @@ from urllib.request import urlopen
 
 import pyarrow as pa
 import pyarrow.fs
+import pyarrow.parquet
 import pytest
 
 from balt import ExtractResult, ExtractWindow, StreamSpec
+from balt.connectors.postgres import PostgresConnector, PostgresStream
 from balt.testing import assert_connector_contract
 from balt.writers.files import write_csv, write_jsonl, write_parquet
 
@@ -214,6 +216,45 @@ def test_postgres_source_contract_and_parquet_roundtrip(tmp_path: Path) -> None:
     write_parquet(spec, connector.extract("events", WINDOW), out)
     count = duckdb.sql(f"SELECT count(*) FROM read_parquet('{out}')")
     assert count.fetchall() == [(3,)]
+
+
+def test_postgres_connector_live_extraction(tmp_path: Path) -> None:
+    """The shipped PostgresConnector against the real compose source."""
+    psycopg = pytest.importorskip("psycopg")
+    with psycopg.connect(PG_CONNECTION, autocommit=True) as conn:
+        conn.execute("CREATE SCHEMA IF NOT EXISTS balt_data")
+        conn.execute("DROP TABLE IF EXISTS balt_data.events")
+        conn.execute(
+            "CREATE TABLE balt_data.events ("
+            "id bigint NOT NULL, event_date date NOT NULL, "
+            "event_ts timestamptz NOT NULL, payload text)"
+        )
+        seed = [
+            (1, date(2026, 1, 1), datetime(2026, 1, 1, 10, 15, tzinfo=UTC), "alpha"),
+            (2, date(2026, 1, 1), datetime(2026, 1, 1, 10, 45, tzinfo=UTC), "beta"),
+            (3, date(2026, 1, 1), datetime(2026, 1, 1, 11, 30, tzinfo=UTC), "gamma"),
+            (4, date(2026, 1, 1), datetime(2026, 1, 1, 13, 0, tzinfo=UTC), "outside-window"),
+        ]
+        with conn.cursor() as cur:
+            cur.executemany("INSERT INTO balt_data.events VALUES (%s, %s, %s, %s)", seed)
+
+    connector = PostgresConnector(
+        PG_CONNECTION,
+        streams=(
+            PostgresStream(
+                spec=StreamSpec(name="events", schema=SCHEMA, partition_by=("event_date",)),
+                relation="balt_data.events",
+                time_column="event_ts",
+            ),
+        ),
+    )
+    counts = assert_connector_contract(connector, WINDOW)
+    assert counts == {"events": 3}  # the 13:00 row is outside [10:00, 12:00)
+
+    spec = connector.streams()[0]
+    out = tmp_path / "events.parquet"
+    write_parquet(spec, connector.extract("events", WINDOW), out)
+    assert pyarrow.parquet.read_table(out).num_rows == 3
 
 
 def test_file_writers_roundtrip(tmp_path: Path) -> None:

@@ -103,6 +103,56 @@ The same pattern applies to HTTP or database connectors: whatever the source,
 keeps vendor-CLI specifics (call-time binary checks, scratch dirs, timeouts,
 stderr on failure) out of the connector logic.
 
+## The Postgres connector
+
+`balt[postgres]` ships the first real source connector, backed by psycopg 3.
+The caller declares each stream explicitly — a fixed `StreamSpec` is never
+introspected from the database — and binds it to one relation and one
+timestamp column:
+
+```python
+from balt.contracts import StreamSpec
+from balt.connectors.postgres import PostgresConnector, PostgresStream
+
+spec = StreamSpec(
+    name="events",
+    schema=EVENTS_SCHEMA,  # fixed pa.Schema, tz="UTC" timestamps
+    write_mode="overwrite_partition",  # this stream's load pattern, declared not inferred
+    primary_key=("id",),
+    partition_by=("event_date",),
+)
+connector = PostgresConnector(
+    dsn=None,  # falls back to the BALT_POSTGRES_DSN environment variable
+    streams=(
+        PostgresStream(spec=spec, relation="public.events", time_column="event_ts"),
+    ),
+)
+```
+
+`extract` composes `SELECT <declared columns> FROM <relation> WHERE <time
+column> >= %s AND <time column> < %s ORDER BY <primary key>`, passes the
+window bounds as query parameters (SPEC 3.3 — never interpolated, never
+wall-clock), and streams rows through a server-side cursor in 10 000-row
+batches, each pinned to the spec schema.
+
+### Schema drift
+
+The projection is spec-driven (SPEC 2.6–2.8), so source schema evolution
+behaves predictably:
+
+- **Column added to the source** — never read; the stream is unchanged.
+- **Declared column dropped or renamed** — extraction raises an error naming
+  the stream, column, and relation, with zero batches emitted. NULL-filling a
+  missing column is forbidden: it would pass schema equality while corrupting
+  data.
+- **Column retyped** — representable values coerce to the declared Arrow
+  type; unrepresentable values raise at batch construction.
+- A declared nullable field absent from some *records* is a NULL value, not
+  drift.
+
+Every connector's test suite proves this as its fifth checklist case
+(AGENTS.md).
+
 ## Writers
 
 Every writer takes `(spec, result, ...)` and converts the `ExtractResult`
@@ -183,6 +233,39 @@ write_parquet(spec, connector.extract(spec.name, window), "/out/events")
 
 All three formats go through pyarrow; an optional `filesystem`
 (e.g. `pa.fs.S3FileSystem`) writes to object storage.
+
+## Load patterns
+
+There is no separate batch/incremental API: every load is one bounded window
+plus one declared write mode, and the standard patterns are compositions of
+those two primitives (SPEC §3–§4).
+
+| Pattern | Window | Write mode | What the spec guarantees |
+| --- | --- | --- | --- |
+| Full refresh | covers the whole dataset | `overwrite_partition` on an unpartitioned stream | whole-table replacement; an empty load with an explicit predicate clears the matched rows (§4.4) |
+| Interval batch | one orchestrator interval | `overwrite_partition` keyed on `partition_column` | retries and reruns converge (§4.1) |
+| Backfill | historical windows replayed in any order | same mode as the interval batch | each window is idempotent, so replay order does not matter (§4.1) |
+| Incremental append | non-overlapping intervals | `append` | at-least-once; a re-run may duplicate rows (§4.2) |
+| Incremental upsert | non-overlapping intervals | `merge` keyed on `primary_key` | keys upserted; reruns converge (§4.1) |
+
+### Knowing which modes a connector supports
+
+The mode belongs to each **stream**, not to the connector, and it is
+declared — never inferred:
+
+- **Programmatically** — `connector.streams()` returns the `StreamSpec`s;
+  read `spec.write_mode`, `spec.primary_key`, and `spec.partition_by` from
+  them. Writers receive the spec itself (there is no mode argument), so this
+  declaration is exactly what will run. A DAG should inspect it before
+  scheduling.
+- **In this document** — each connector section states which patterns its
+  streams can express. The Postgres connector supports all five: it extracts
+  any declared projection over any window, so the caller picks the mode when
+  constructing the `StreamSpec`.
+- **At construction** — the spec is also the enforcement point: `merge`
+  without a `primary_key`, a `partition_by` column outside the schema, or a
+  non-UTC timestamp raises `ValueError` before anything is extracted
+  (SPEC 2.3–2.5, 1.3).
 
 ## Airflow on Kubernetes
 

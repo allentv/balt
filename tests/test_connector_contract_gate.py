@@ -7,24 +7,28 @@ Imports are kept out of it: a re-exported class is attributed to its defining
 module, so each connector is collected exactly once regardless of where it
 lives in the package.
 
-Each discovered connector is constructed with no arguments (credentials and
-overrides come from the environment, per AGENTS.md) and validated with
+Each discovered connector is built with no arguments — or, when it takes
+constructor configuration, through a small factory entry in ``_FACTORIES``
+below, so fixtures and mocked drivers stay in test code — and validated with
 ``assert_connector_contract`` against a canonical UTC window. This gate proves
-no shipped connector can dodge the harness; the per-connector four-case suite
-(mocked subprocess/HTTP, idempotent rerun, error paths) remains the
+no shipped connector can dodge the harness; the per-connector five-case suite
+(mocked drivers/CLI, idempotent rerun, error paths, schema drift) remains the
 behavior-level check in each connector's own test module.
 """
 
 import importlib
 import inspect
+from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import cast
 
+import pyarrow as pa
 import pytest
 
 import balt
-from balt.contracts import Connector, ExtractWindow
+from balt.connectors.postgres import PostgresConnector, PostgresStream
+from balt.contracts import Connector, ExtractWindow, StreamSpec
 from balt.testing import assert_connector_contract
 
 CANONICAL_WINDOW = ExtractWindow(
@@ -75,21 +79,84 @@ _PARAMS = (
 )
 
 
-def _instantiate(cls: type) -> Connector:
+def _postgres_contract_case(monkeypatch: pytest.MonkeyPatch) -> Connector:
+    """A configured PostgresConnector over a fake driver (one spec-exact row)."""
+    import psycopg
+
+    spec = StreamSpec(
+        name="events",
+        schema=pa.schema(
+            [
+                pa.field("id", pa.int64()),
+                pa.field("event_ts", pa.timestamp("us", tz="UTC")),
+            ]
+        ),
+    )
+    rows: list[dict[str, object]] = [
+        {"id": 1, "event_ts": datetime(2026, 1, 1, 0, 30, tzinfo=timezone.utc)}
+    ]
+
+    class _Cursor:
+        def __init__(self) -> None:
+            self._rows = list(rows)
+
+        def execute(self, query: object, params: object = None) -> None:
+            pass  # the gate does not inspect the SQL
+
+        def fetchmany(self, size: int) -> list[dict[str, object]]:
+            chunk, self._rows = self._rows[:size], self._rows[size:]
+            return chunk
+
+        def close(self) -> None:
+            pass
+
+    class _Connection:
+        row_factory: object = None
+
+        def cursor(self, name: str | None = None) -> _Cursor:
+            return _Cursor()
+
+        def close(self) -> None:
+            pass
+
+    def connect(dsn: str) -> _Connection:
+        return _Connection()
+
+    monkeypatch.setattr(psycopg, "connect", connect)
+    return PostgresConnector(
+        "postgres://gate",
+        streams=(PostgresStream(spec=spec, relation="public.events", time_column="event_ts"),),
+    )
+
+
+# Connectors that cannot be built with no arguments get a factory here; a
+# discovered connector with neither fails with an author-facing message.
+_FACTORIES: dict[str, Callable[[pytest.MonkeyPatch], Connector]] = {
+    "PostgresConnector": _postgres_contract_case,
+}
+
+
+def _instantiate(cls: type, monkeypatch: pytest.MonkeyPatch) -> Connector:
+    factory = _FACTORIES.get(cls.__name__)
+    if factory is not None:
+        return factory(monkeypatch)
     try:
         return cast(Connector, cls())
     except TypeError as exc:
         pytest.fail(
             f"{cls.__module__}.{cls.__name__} must be constructible with no arguments "
-            f"for the contract gate (pass credentials via the environment): {exc}"
+            f"or add a factory to test_connector_contract_gate (pass credentials via "
+            f"the environment): {exc}"
         )
 
 
 @pytest.mark.parametrize("connector_cls", _PARAMS)
-def test_connector_passes_contract_gate(connector_cls: type | None) -> None:
+def test_connector_passes_contract_gate(
+    connector_cls: type | None, monkeypatch: pytest.MonkeyPatch
+) -> None:
     if connector_cls is None:
         pytest.skip("no connector classes under src/balt yet")  # carries the skip mark
-    connector = _instantiate(connector_cls)
+    connector = _instantiate(connector_cls, monkeypatch)
     name = getattr(connector, "name", None)
     assert isinstance(name, str) and name, (
         f"{connector_cls.__name__} must declare a non-empty str name"

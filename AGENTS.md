@@ -19,7 +19,7 @@ project config in `openspec/config.yaml`, current behavior in
   `openspec-apply-change`, `openspec-update-change`, `openspec-sync-specs`,
   `openspec-archive-change`). Use them instead of hand-editing files under
   `openspec/`.
-- SPEC.md is the published BALT 0.1 protocol document. If a change alters the
+- SPEC.md is the published BALT 0.2 protocol document. If a change alters the
   contract it describes, its tasks MUST include the matching SPEC.md edit.
 - Docs-only or test-only changes that do not alter behavior do not need a
   change.
@@ -31,6 +31,10 @@ project config in `openspec/config.yaml`, current behavior in
 - Never import pyiceberg, deltalake, Airflow, duckdb, or cloud SDKs inside src/balt/__init__.py, src/balt/contracts.py, src/balt/testing.py, or connector modules. Destination SDKs belong strictly inside src/balt/writers/ behind optional extras (iceberg, delta).
 
 ## Implementing a New Connector
+
+Connectors live in `src/balt/connectors/` (one module per source); the
+contract gate test (`tests/test_connector_contract_gate.py`) discovers every
+connector class there automatically.
 
 1. Satisfy the Connector Protocol structurally (name: str, streams() -> tuple[StreamSpec, ...], and extract(stream: str, window: ExtractWindow) -> ExtractResult). Do not add base-class inheritance or global plugin registries.
 2. Declare explicit, fixed pa.Schema definitions in every StreamSpec:
@@ -61,11 +65,14 @@ project config in `openspec/config.yaml`, current behavior in
 ## Required Tests & Verification
 
 - Every new connector must include unit tests in tests/ (mocking subprocess.run or HTTP calls against sanitized fixtures) that call assert_connector_contract(connector, window) from balt.testing.
-- Cover at least four cases per connector:
+- Cover at least five cases per connector:
   1. Populated window matching spec.schema.
   2. Empty (zero-row) window yielding a valid zero-row stream with spec.schema.
   3. Idempotent rerun of the exact same ExtractWindow.
   4. Error handling (missing CLI binary and non-zero exit code / malformed payload).
+  5. Schema drift: a source column added after the spec was declared leaves the
+     stream unchanged; a declared column missing from the source raises with
+     zero batches emitted (never NULL-filled).
 - Mark Docker Compose tests (Postgres 17, S3-compatible object store, and Lakekeeper) with @pytest.mark.integration so fast unit tests run standalone.
 - Before finishing any change, run and report exact results for:
 

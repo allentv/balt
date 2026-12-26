@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "balt"
-version = "0.1.0"
+version = "0.2.0"
 description = "Bounded Arrow Loading Transport — a thin Apache 2.0 connector contract for loading external sources into Iceberg and Delta from Airflow, with no Fivetran or Airbyte server required"
 readme = "README.md"
 license = { text = "Apache-2.0" }
@@ -27,8 +27,9 @@ dependencies = ["pyarrow>=17.0.0"]
 [project.optional-dependencies]
 iceberg = ["pyiceberg>=0.8.0"]
 delta = ["deltalake>=0.20.0"]
-all = ["balt[iceberg,delta]"]
-dev = ["pytest", "ruff", "pyrefly", "duckdb"]
+postgres = ["psycopg[binary]>=3.1"]
+all = ["balt[iceberg,delta,postgres]"]
+dev = ["pytest", "ruff", "pyrefly", "duckdb", "psycopg[binary]>=3.1"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/balt"]

@@ -1,11 +1,11 @@
-# BALT 0.1 Specification
+# BALT 0.2 Specification
 
 Bounded Arrow Loading Transport (BALT) is a connector contract and writer layer
 for loading external data sources into Apache Iceberg, Delta Lake, or raw
 object-storage files from existing orchestrators (e.g. Apache Airflow on
 Kubernetes), without deploying a separate ingestion control-plane server.
 
-This document specifies **BALT 0.1**. The key words MUST, SHOULD, and MAY are to
+This document specifies **BALT 0.2**. The key words MUST, SHOULD, and MAY are to
 be interpreted as described in RFC 2119.
 
 ## 1. Data plane
@@ -60,6 +60,17 @@ be interpreted as described in RFC 2119.
 
 2.5 `primary_key` and `partition_by` entries MUST name fields of the declared
     schema; construction MUST raise `ValueError` otherwise.
+2.6 A connector MUST derive its source projection from the declared
+    `StreamSpec` schema: extraction reads exactly the declared columns, and
+    source columns that are not declared MUST NOT appear in the output.
+2.7 When a column declared by a stream does not exist in the source (dropped
+    or renamed), `extract` MUST raise an error identifying the stream and the
+    column. Emitting substitute values (e.g. NULLs) or an empty result in its
+    place is NOT permitted. Record-level absence of a declared nullable field
+    from some individual records is a NULL value, not a missing column.
+2.8 When source values for a declared column cannot be represented in the
+    declared Arrow type, `extract` MUST raise rather than emit batches whose
+    column types differ from `StreamSpec.schema`.
 
 ## 3. Window semantics (UTC)
 
@@ -132,7 +143,7 @@ be interpreted as described in RFC 2119.
 
 ## 7. Versioning
 
-7.1 This document is BALT 0.1. During 0.x, additive contract changes increment
+7.1 This document is BALT 0.2. During 0.x, additive contract changes increment
     the minor version; incompatible changes to §1–§4 increment the minor
     version too and MUST be called out in the changelog. Implementations MAY
     reject unknown minor versions at load time.
