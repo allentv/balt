@@ -13,13 +13,8 @@ connectors.
 
 The connector SHALL derive extraction bounds solely from the `ExtractWindow`
 argument and select records whose `time_field` value falls in the half-open
-interval `[start, end)`. The bound comparison SHALL convert the source value
-according to the stream's declared `time_encoding`: `epoch_seconds` and
-`epoch_millis` integer values, or `iso8601` timestamp strings, all
-normalized to tz-aware UTC. A record whose time value is missing or NULL
-SHALL be excluded from every window, exactly as a NULL time column would be
-excluded by a SQL range predicate. The connector MUST NOT read wall-clock
-time when deriving window bounds.
+interval `[start, end)`. The connector MUST NOT read wall-clock time when
+deriving window bounds.
 
 #### Scenario: Half-open window filtering
 
@@ -31,6 +26,20 @@ time when deriving window bounds.
 - **WHEN** a record's converted time equals the window start or the window end
 - **THEN** the record at the start is emitted and the record at the end is not
 
+#### Scenario: Historical window is independent of the current time
+
+- **WHEN** extracting a window entirely in the past on a later day
+- **THEN** the result contains exactly the records inside that historical window
+
+### Requirement: Time field values convert per the stream's encoding
+
+The bound comparison SHALL convert each record's `time_field` value
+according to the stream's declared `time_encoding`: `epoch_seconds` and
+`epoch_millis` integer values, or `iso8601` timestamp strings, all
+normalized to tz-aware UTC. A record whose time value is missing or NULL
+SHALL be excluded from every window, exactly as a NULL time column would be
+excluded by a SQL range predicate.
+
 #### Scenario: Each time encoding converts to the same window
 
 - **WHEN** three streams declare the same instants as `epoch_seconds`, `epoch_millis`, and `iso8601`
@@ -40,11 +49,6 @@ time when deriving window bounds.
 
 - **WHEN** a matching key's record has no `time_field` (or a NULL value for it)
 - **THEN** the key is skipped and no batch contains it
-
-#### Scenario: Historical window is independent of the current time
-
-- **WHEN** extracting a window entirely in the past on a later day
-- **THEN** the result contains exactly the records inside that historical window
 
 ### Requirement: Key-type dispatch determines how a record is read
 
