@@ -10,6 +10,7 @@ bucket init), Lakekeeper (Iceberg REST: migrate, server, bootstrap, warehouse).
 """
 
 import json
+import os
 from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -24,6 +25,12 @@ from balt.testing import assert_connector_contract
 from balt.writers.files import write_csv, write_jsonl, write_parquet
 
 pytestmark = pytest.mark.integration
+
+# Off AWS, every Rust AWS-SDK client that builds a region/credential chain probes
+# the EC2 instance-metadata endpoint (169.254.169.254) and burns a 1s connect
+# timeout per attempt — that alone cost the delta test ~35s. Disable it globally
+# for the test process (honored by aws-config and botocore alike).
+os.environ.setdefault("AWS_EC2_METADATA_DISABLED", "true")
 
 UTC = timezone.utc
 
@@ -130,6 +137,7 @@ STORAGE_OPTIONS: dict[str, str] = {
     # S3 locking: conditional-put needs no DynamoDB table; delta-rs also
     # accepts {"AWS_S3_LOCKING_PROVIDER": "dynamodb", "dynamodbTableName": ...}
     "AWS_S3_LOCKING_PROVIDER": "s3:conditional-put",
+    "AWS_EC2_METADATA_DISABLED": "true",
 }
 
 
@@ -142,8 +150,10 @@ def _reset_s3_prefix(prefix: str) -> None:
         region="us-east-1",
         scheme="http",
     )
-    # object-store delete of a missing prefix is a no-op
-    fs.delete_dir(prefix)
+    try:
+        fs.delete_dir(prefix)
+    except FileNotFoundError:
+        pass  # fresh bucket: nothing to reset
 
 
 def _delta_rows(location: str) -> list[dict[str, Any]]:
