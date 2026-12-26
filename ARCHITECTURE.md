@@ -340,7 +340,7 @@ def test_connector_contract() -> None:
 
 `assert_connector_contract` checks non-empty unique streams, batch schema
 conformance (`check_metadata=False`), and zero-row windows, and returns row
-counts per stream. The four-case checklist every connector test suite must
+counts per stream. The five-case checklist every connector test suite must
 cover lives in [AGENTS.md](AGENTS.md).
 
 ## Integration stack
@@ -358,3 +358,30 @@ The integration tests map onto it one-to-one: a Postgres extraction roundtrip,
 file writers, Delta append/partition-overwrite/merge on S3, and Iceberg
 partition-overwrite/merge on Lakekeeper. Commands are in the
 [README](README.md#integration-stack); `mise run integration` wraps them.
+
+## Releasing
+
+Releases are cut through GitHub's **Releases UI**: publishing a release with
+a new `vX.Y.Z` tag is the canonical way to mint a version. (A plain
+`git tag` + push fires the same event — the UI flow is simply the
+documented one.)
+
+One-time setup: create a PyPI account (2FA required) and register a trusted
+publisher for this repository — workflow `release.yml`, environment `pypi`.
+The first successful publish claims the `balt-etl` project name.
+
+Each release:
+
+1. Bump `version` in `pyproject.toml` (and the SPEC designation in
+   [SPEC.md](SPEC.md) when the contract changed) and push it to `master`.
+2. GitHub → **Releases → Draft a new release** → create tag `vX.Y.Z`
+   targeting `master` → publish. Creating the tag fires
+   [release.yml](.github/workflows/release.yml), which re-runs the check
+   gate, refuses a tag that disagrees with `project.version`, builds and
+   smoke-installs the artifacts, and publishes to PyPI through trusted
+   publishing — no stored credentials.
+3. Never move or re-push a tag after a successful publish; ship a new patch
+   version instead.
+
+The release notes are for humans; the tag is what guarantees the published
+bytes match the checked commit.

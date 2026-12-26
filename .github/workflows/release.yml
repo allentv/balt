@@ -2,7 +2,8 @@ name: release
 
 # Publishes to PyPI via trusted publishing (OIDC) on version tags.
 # One-time setup: register this repository as a PyPI trusted publisher with
-# workflow "release.yml" and environment "pypi" (see README — Releasing).
+# workflow "release.yml" and environment "pypi" (see ARCHITECTURE.md —
+# Releasing).
 
 on:
   push:

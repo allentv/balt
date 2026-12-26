@@ -67,7 +67,8 @@ writers, and an Airflow `KubernetesPodOperator` deployment — live in
 ## Documentation
 
 - [ARCHITECTURE.md](ARCHITECTURE.md) — data flow, connector guide, writer
-  internals, Airflow on Kubernetes, connector testing, integration stack
+  internals, Airflow on Kubernetes, connector testing, integration stack,
+  release process
 - [SPEC.md](SPEC.md) — normative BALT 0.2 specification (RFC 2119)
 - [AGENTS.md](AGENTS.md) — contributor and AI-agent rules: verification gates,
   the five-case connector checklist, the OpenSpec change workflow
@@ -109,30 +110,6 @@ uv run pytest -m "not integration"
 Spec-driven development: this repo uses
 [OpenSpec](https://github.com/Fission-AI/OpenSpec) (`openspec/`); AI agents
 should follow the change workflow in [AGENTS.md](AGENTS.md).
-
-## Releasing
-
-Push a version tag and
-[.github/workflows/release.yml](.github/workflows/release.yml) does the
-rest: it re-runs the check gate on the tagged commit, refuses the tag if it
-disagrees with `project.version` in `pyproject.toml`, builds the sdist and
-wheel, smoke-installs the wheel in a clean environment, and publishes to
-PyPI through trusted publishing — no stored credentials.
-
-```bash
-# 1. Bump `version` in pyproject.toml (and the SPEC designation when the
-#    contract changed), commit it.
-# 2. Tag with the same version — a mismatched tag fails before building.
-git tag v0.2.0
-git push origin v0.2.0
-```
-
-One-time setup: create a PyPI account (2FA required) and register a trusted
-publisher for this repository — workflow `release.yml`, environment `pypi`.
-The first successful publish claims the `balt-etl` project name.
-
-Never move or re-push a tag after a successful publish; ship a new patch
-version instead.
 
 ## License
 
