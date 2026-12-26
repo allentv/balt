@@ -147,6 +147,7 @@ dev = [
     { name = "pytest" },
     { name = "python-tds" },
     { name = "ruff" },
+    { name = "types-pymysql" },
     { name = "valkey" },
 ]
 duckdb = [
@@ -205,6 +206,7 @@ requires-dist = [
     { name = "python-tds", marker = "extra == 'sqlserver'", specifier = ">=1.15" },
     { name = "ruff", marker = "extra == 'dev'" },
     { name = "snowflake-connector-python", marker = "extra == 'snowflake'", specifier = ">=3.0" },
+    { name = "types-pymysql", marker = "extra == 'dev'" },
     { name = "valkey", marker = "extra == 'dev'", specifier = ">=6.2.0" },
     { name = "valkey", marker = "extra == 'valkey'", specifier = ">=6.2.0" },
 ]
@@ -1633,6 +1635,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/c9/85/4a7c68111c057a6498f5bc721ef93b388b420bb31d7020759f18a5f0c2ec/tomlkit-0.15.3.tar.gz", hash = "sha256:b3c3020ec1a4bd469d12e31fb4da938e7f6ba758cdbec3fd9047db63120eaf81", size = 204435, upload-time = "2026-11-24T07:21:10.422Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/c3/49/6b0a22e69c844c0b18cb66c206bdd791693d0cf845badc5f84e6448f2192/tomlkit-0.15.3-py3-none-any.whl", hash = "sha256:a83ce6de3b648e68dd9b50aabadad749ba823eb58b1d026f3c0a283c4767a9c1", size = 55467, upload-time = "2026-11-24T07:21:11.239Z" },
+]
+
+[[package]]
+name = "types-pymysql"
+version = "1.2.4.20261226"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/7d/1d/ecc97009f36b3f17c16d9a3dc3b2d083f32c592648b8456e2408eee86366/types_pymysql-1.2.4.20261226.tar.gz", hash = "sha256:7a816eb04079c174fc2b7e42caf0b60944980cb165f30647fe693f903a4376fc", size = 23372, upload-time = "2026-12-26T07:56:11.952Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/45/2f/2ae2f3c6ed6a33317d7fc36072c056da3334a6031e59f4a8e85c955747ff/types_pymysql-1.2.4.20261226-py3-none-any.whl", hash = "sha256:7c0b2b12a0cd0890eac3f9b4d263d8f293390da485ab781da5d22e81746efddf", size = 23547, upload-time = "2026-12-26T07:56:11.135Z" },
 ]
 
 [[package]]

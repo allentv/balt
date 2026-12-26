@@ -54,6 +54,7 @@ dev = [
     "valkey>=6.2.0",
     "pyjwt[crypto]>=2.8",
     "clickhouse-connect>=1.14.0",
+    "types-PyMySQL",
 ]
 
 [tool.hatch.build.targets.wheel]
