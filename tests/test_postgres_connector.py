@@ -13,7 +13,6 @@ import psycopg
 import pyarrow as pa
 import pytest
 
-from balt.connectors import postgres as pg
 from balt.connectors.postgres import PostgresConnector, PostgresStream
 from balt.contracts import ExtractWindow, StreamSpec
 from balt.testing import assert_connector_contract
@@ -207,7 +206,7 @@ def test_multi_round_fetching_keeps_schema_and_closes_resources(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     connection = _install(monkeypatch, rows=ROWS * 3)
-    monkeypatch.setattr(pg, "_BATCH_ROWS", 2)
+    monkeypatch.setattr("balt.connectors.postgres.connector._BATCH_ROWS", 2)
     batches = list(_connector().extract("events", WINDOW))
     assert len(batches) == 3  # 6 rows at 2 rows per fetchmany round
     for batch in batches:

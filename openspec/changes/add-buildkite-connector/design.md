@@ -80,9 +80,9 @@ response headers, and rejects deep pagination with
    holds the fixed schema, `connector.py` holds transport, pagination and
    window splitting, projection, and error handling, `README.md` documents
    the endpoint, auth, environment variables, stream, and a usage example,
-   and `CHANGELOG.md` tracks connector revisions. Alternative: one module as
-   the postgres connector does — rejected: the required layout separates
-   imports, implementation, and docs.
+   and `CHANGELOG.md` tracks connector revisions. Alternative: folding the
+   implementation back into `__init__.py` — rejected: the required layout
+   separates imports, implementation, and docs.
 
 ## Risks / Trade-offs
 

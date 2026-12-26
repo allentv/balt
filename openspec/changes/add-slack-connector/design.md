@@ -80,8 +80,8 @@ microsecond precision (`[PHONE].123456`).
    filtering, ordering, and error handling, `README.md` documents the
    endpoint, auth, environment variables, stream-to-channel binding, and a
    usage example, and `CHANGELOG.md` tracks connector revisions. Alternative:
-   one module as the postgres connector does — rejected: the required layout
-   separates imports, implementation, and docs.
+   folding the implementation back into `__init__.py` — rejected: the
+   required layout separates imports, implementation, and docs.
 
 ## Risks / Trade-offs
 

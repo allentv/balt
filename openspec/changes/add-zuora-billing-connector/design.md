@@ -81,9 +81,9 @@ token from `POST /oauth/token`.
    `connector.py` holds transport, OAuth token fetch, query construction,
    cursor pagination, and error handling, `README.md` documents the endpoint,
    auth, environment variables, stream, and a usage example, and
-   `CHANGELOG.md` tracks connector revisions. Alternative: one module as the
-   postgres connector does — rejected: the required layout separates
-   imports, implementation, and docs.
+   `CHANGELOG.md` tracks connector revisions. Alternative: folding the
+   implementation back into `__init__.py` — rejected: the required layout
+   separates imports, implementation, and docs.
 
 ## Risks / Trade-offs
 

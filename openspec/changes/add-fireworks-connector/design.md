@@ -80,9 +80,9 @@ JSON strings.
    holds the three fixed stream schemas, `connector.py` holds transport,
    31-day tiling, window mapping, and error handling, `README.md` documents
    the endpoint, auth, environment variables, streams, and a usage example,
-   and `CHANGELOG.md` tracks connector revisions. Alternative: one module as
-   the postgres connector does — rejected: the required layout separates
-   imports, implementation, and docs.
+   and `CHANGELOG.md` tracks connector revisions. Alternative: folding the
+   implementation back into `__init__.py` — rejected: the required layout
+   separates imports, implementation, and docs.
 
 ## Risks / Trade-offs
 

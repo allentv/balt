@@ -81,8 +81,9 @@ paged with `nextPageToken` and bounded `maxResults`, authenticated with Basic
    `connector.py` holds transport, window mapping, pagination, and error
    handling, `README.md` documents the endpoint, auth, environment variables,
    streams, and a usage example, and `CHANGELOG.md` tracks connector
-   revisions. Alternative: one module as the postgres connector does —
-   rejected: the required layout separates imports, implementation, and docs.
+   revisions. Alternative: folding the implementation back into
+   `__init__.py` — rejected: the required layout separates imports,
+   implementation, and docs.
 
 ## Risks / Trade-offs
 
