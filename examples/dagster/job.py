@@ -19,7 +19,7 @@ config when you schedule it. Dagster is imported only in this file — the ops
 are plain functions around the balt contract.
 """
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pyarrow as pa
@@ -28,8 +28,6 @@ from dagster import job, op
 from balt import ExtractWindow, StreamSpec, as_batch_reader
 from balt.connectors.postgres import PostgresConnector, PostgresStream
 from balt.writers.files import write_parquet
-
-UTC = timezone.utc
 
 # Fixed illustrative window: [2026-01-01 10:00, 12:00) UTC.
 WINDOW_START = datetime(2026, 1, 1, 10, tzinfo=UTC)

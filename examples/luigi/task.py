@@ -22,7 +22,7 @@ dependency graph (ExtractEvents -> WriteEvents) on Luigi's local scheduler, so
 the demo needs no daemon or central server.
 """
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import luigi
@@ -31,8 +31,6 @@ import pyarrow as pa
 from balt import ExtractWindow, StreamSpec, as_batch_reader
 from balt.connectors.postgres import PostgresConnector, PostgresStream
 from balt.writers.files import write_parquet
-
-UTC = timezone.utc
 
 # Fixed illustrative window: [2026-01-01 10:00, 12:00) UTC. These are only
 # the task-parameter defaults; pass explicit ISO-8601 bounds per run.

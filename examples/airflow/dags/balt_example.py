@@ -26,7 +26,7 @@ around the balt contract, so the same pipeline runs from Prefect, Dagster, or
 plain Python (see the sibling examples).
 """
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pyarrow as pa
@@ -36,8 +36,6 @@ from airflow.models.dagrun import DagRun
 from balt import ExtractWindow, StreamSpec, as_batch_reader
 from balt.connectors.postgres import PostgresConnector, PostgresStream
 from balt.writers.files import write_parquet
-
-UTC = timezone.utc
 
 # Local-filesystem scratch space: intermediate Arrow IPC file per interval,
 # partitioned Parquet output. Point write_parquet(..., filesystem=...) at object

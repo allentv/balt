@@ -32,7 +32,7 @@ temporalio is imported only in this file.
 
 import asyncio
 import shutil
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from temporalio import activity, workflow
@@ -49,7 +49,6 @@ with workflow.unsafe.imports_passed_through():
     from balt.connectors.postgres import PostgresConnector, PostgresStream
     from balt.writers.files import write_parquet
 
-UTC = timezone.utc
 
 # Fixed illustrative window: [2026-01-01 10:00, 12:00) UTC, handed to the
 # workflow as ISO-8601 strings (the workflow itself never sees a datetime).

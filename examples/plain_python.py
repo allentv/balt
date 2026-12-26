@@ -30,7 +30,7 @@ connector, window, and reader code stays exactly the same. The in-repo flat-file
 shortcut is balt.writers.files.write_parquet.
 """
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pyarrow as pa
@@ -38,8 +38,6 @@ import pyarrow.parquet as pq
 
 from balt import Connector, ExtractWindow, StreamSpec, as_batch_reader
 from balt.connectors.postgres import PostgresConnector, PostgresStream
-
-UTC = timezone.utc
 
 # Fixed illustrative window [2026-01-01 10:00, 12:00) UTC — never wall-clock
 # time, so reruns and backfills extract the same rows. The compose-stack seed

@@ -21,7 +21,7 @@ explicitly. Prefect is imported only in this file — the extract and write task
 are plain functions around the balt contract.
 """
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pyarrow as pa
@@ -30,8 +30,6 @@ from prefect import flow, task
 from balt import ExtractWindow, StreamSpec, as_batch_reader
 from balt.connectors.postgres import PostgresConnector, PostgresStream
 from balt.writers.files import write_parquet
-
-UTC = timezone.utc
 
 # Fixed illustrative defaults: [2026-01-01 10:00, 12:00) UTC.
 WINDOW_START = datetime(2026, 1, 1, 10, tzinfo=UTC)
