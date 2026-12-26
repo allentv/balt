@@ -1,11 +1,11 @@
-# BALT 0.3 Specification
+# BALT 0.4 Specification
 
 Bounded Arrow Loading Transport (BALT) is a connector contract and writer layer
 for loading external data sources into Apache Iceberg, Delta Lake, or raw
 object-storage files from existing orchestrators (e.g. Apache Airflow on
 Kubernetes), without deploying a separate ingestion control-plane server.
 
-This document specifies **BALT 0.3**. The key words MUST, SHOULD, and MAY are to
+This document specifies **BALT 0.4**. The key words MUST, SHOULD, and MAY are to
 be interpreted as described in RFC 2119.
 
 ## 1. Data plane
@@ -148,6 +148,54 @@ be interpreted as described in RFC 2119.
     imported lazily behind an optional extra (SQLite needs none), and
     connection settings MUST come from arguments, never hardcoded.
 
+5.9 The Snowflake writer MUST implement `write_mode` natively: `append`
+    inserts rows in paged multi-row statements; `overwrite_partition` deletes
+    rows matching an explicit predicate, or the load's distinct partition
+    values when no predicate is given (the whole table when `partition_by` is
+    empty), before inserting; `merge` upserts on `spec.primary_key` with
+    Snowflake's native `MERGE INTO`. A missing target table MUST be created
+    from `StreamSpec.schema` with a declared Arrow-to-Snowflake type mapping
+    and MUST NOT be inferred from the data; the empty-load rules of 4.4 apply
+    unchanged. The deletes and inserts of one load MUST commit in a single
+    transaction or roll back together, so a failed load never leaves
+    partially written rows. The driver MUST be imported lazily behind the
+    `snowflake` extra, and connection settings MUST come from arguments only.
+
+5.10 The BigQuery writer MUST implement `write_mode` with load and DML jobs:
+     `append` uses a write-append load job; `overwrite_partition` runs a DML
+     delete job for an explicit predicate, truncate-load job(s) for the
+     affected partitions when no predicate is given, and a whole-table
+     truncate-load when `partition_by` is empty; `merge` stages the rows with
+     a load job and upserts on `spec.primary_key` with one DML `MERGE` job. A
+     missing target table MUST be created from `StreamSpec.schema` with a
+     declared Arrow-to-BigQuery type mapping and partitioning from
+     `spec.partition_by`, never inferred from the data; the empty-load rules
+     of 4.4 apply at job granularity. The jobs of one load MUST run in order
+     (delete before insert), each job applies atomically, and a failure
+     leaves the affected partitions unchanged or cleared so re-running the
+     load converges per 4.1. The client MUST be imported lazily behind the
+     `bigquery` extra, with project/table/location from arguments and
+     credentials from Application Default Credentials, never hardcoded.
+
+5.11 The ClickHouse writer MUST implement `write_mode` natively: `append`
+     inserts rows; `overwrite_partition` deletes matching rows with a
+     synchronous mutation (`mutations_sync: 1`) for an explicit predicate
+     and otherwise drops the load's partitions (`DROP PARTITION`) or the
+     whole table when `partition_by` is empty, before inserting; `merge`
+     upserts through a `ReplacingMergeTree` table ordered by
+     `spec.primary_key`, deduplicating eventually — converged rows read back
+     as one row per key, and reading with `FINAL` yields that dedup
+     immediately. A missing target table MUST be created from
+     `StreamSpec.schema` with a declared Arrow-to-ClickHouse type mapping
+     and engine, order key, and partitioning derived from the spec, never
+     inferred from the data; the empty-load rules of 4.4 apply at statement
+     granularity. Each statement MUST apply atomically and every delete MUST
+     complete synchronously before any insert; delete-then-insert is not
+     transactional as a whole, so a failure leaves the affected partitions
+     cleared rather than partially written and re-running the load converges
+     per 4.1. The driver MUST be imported lazily behind the `clickhouse`
+     extra, and the DSN MUST come from arguments only.
+
 ## 6. CLI adapters
 
 6.1 Adapters wrapping third-party vendor CLIs MUST resolve the binary with
@@ -162,7 +210,7 @@ be interpreted as described in RFC 2119.
 
 ## 7. Versioning
 
-7.1 This document is BALT 0.3. During 0.x, additive contract changes increment
+7.1 This document is BALT 0.4. During 0.x, additive contract changes increment
     the minor version; incompatible changes to §1–§4 increment the minor
     version too and MUST be called out in the changelog. Implementations MAY
     reject unknown minor versions at load time.

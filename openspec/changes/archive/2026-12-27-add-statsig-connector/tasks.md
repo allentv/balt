@@ -2,12 +2,12 @@
 
 ## 1. Package scaffolding
 
-- [ ] 1.1 Create `src/balt/connectors/statsig/` with `__init__.py`
+- [x] 1.1 Create `src/balt/connectors/statsig/` with `__init__.py`
       re-exporting `StatsigConnector`, plus `README.md`/`CHANGELOG.md`
       matching the buildkite/auth0/cursor connector layout — verify the
       package imports (`python -c "from balt.connectors.statsig import
       StatsigConnector"`).
-- [ ] 1.2 Declare `GATES_SPEC`, `CONFIGS_SPEC`, and `AUDIT_LOGS_SPEC` in
+- [x] 1.2 Declare `GATES_SPEC`, `CONFIGS_SPEC`, and `AUDIT_LOGS_SPEC` in
       `schemas.py` (module-level frozen `StreamSpec` constants, fixed
       `pa.Schema` with `tz="UTC"` on `created_time`/`last_modified_time`/
       `event_time`, derived `event_date` in `partition_by` for all three
@@ -20,7 +20,7 @@
 
 ## 2. Connector implementation
 
-- [ ] 2.1 Implement config resolution and the request layer per design.md
+- [x] 2.1 Implement config resolution and the request layer per design.md
       Decisions 3 and 8–9: `StatsigSettings` (`pydantic-settings`;
       `api_key` ↔ `BALT_STATSIG_API_KEY`, field description naming the
       variable), constructor-first precedence, `STATSIG-API-KEY` and
@@ -34,7 +34,7 @@
       resolution, constructor overrides env, missing config names
       `BALT_STATSIG_API_KEY`, both headers present, 401/429 wording,
       unreachable host preserves the original failure.
-- [ ] 2.2 Implement the `gates` and `configs` extracts per design.md
+- [x] 2.2 Implement the `gates` and `configs` extracts per design.md
       Decisions 4 and 6: `GET /console/v1/gates` with
       `includeArchived=true` and `GET /console/v1/dynamic_configs`
       (no `includeArchived` — undocumented there), both with
@@ -49,7 +49,7 @@
       multi-page termination in both modes, request construction for
       each endpoint (headers, `includeArchived` only on gates),
       batching at `_BATCH_ROWS = 2`.
-- [ ] 2.3 Implement the `audit_logs` extract per design.md Decision 4:
+- [x] 2.3 Implement the `audit_logs` extract per design.md Decision 4:
       `GET /console/v1/audit_logs` with `startDate`/`endDate`
       (YYYY-MM-DD of `window.start`/`window.end`, never omitted),
       `limit=10`/`page` paging until `nextPage` is null/absent or `data`
@@ -61,7 +61,7 @@
       inclusive server date range corrected client-side (entry at
       `end` dropped, at `start` kept), unparsable/missing `date` or
       `time` excludes the record, multi-page termination.
-- [ ] 2.4 Write `tests/test_statsig_connector.py` with a canned
+- [x] 2.4 Write `tests/test_statsig_connector.py` with a canned
       transport covering the five required cases (populated window for
       all three streams via `assert_connector_contract`, empty window
       yielding zero batches with `spec.schema`, idempotent rerun
@@ -74,11 +74,11 @@
 
 ## 3. Contract gate and docs
 
-- [ ] 3.1 Register a `StatsigConnector` factory in `tests/contract_cases/statsig.py`, setting
+- [x] 3.1 Register a `StatsigConnector` factory in `tests/contract_cases/statsig.py`, setting
       `BALT_STATSIG_API_KEY` and monkeypatching the transport seam with
       populated fakes for all three streams — verify the gate collects
       `StatsigConnector` and its canonical-window contract passes.
-- [ ] 3.2 Expand `src/balt/connectors/statsig/README.md` (install note —
+- [x] 3.2 Expand `src/balt/connectors/statsig/README.md` (install note —
       no extra required, plain `pip install balt-etl`; the
       `BALT_STATSIG_API_KEY` variable and the Console-API-key
       prerequisite — client/server keys cannot call this API; the three
@@ -91,6 +91,6 @@
 
 ## 4. Verification gates
 
-- [ ] 4.1 `ruff check src tests` passes.
-- [ ] 4.2 `pyrefly check src tests` passes.
-- [ ] 4.3 `pytest -m "not integration"` passes.
+- [x] 4.1 `ruff check src tests` passes.
+- [x] 4.2 `pyrefly check src tests` passes.
+- [x] 4.3 `pytest -m "not integration"` passes.

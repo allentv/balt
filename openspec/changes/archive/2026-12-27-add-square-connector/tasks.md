@@ -2,12 +2,12 @@
 
 ## 1. Package scaffolding
 
-- [ ] 1.1 Create `src/balt/connectors/square/` with `__init__.py`
+- [x] 1.1 Create `src/balt/connectors/square/` with `__init__.py`
       re-exporting `SquareConnector`, plus `README.md`/`CHANGELOG.md`
       matching the buildkite connector layout — verify the package
       imports (`python -c "from balt.connectors.square import
       SquareConnector"`).
-- [ ] 1.2 Declare `PAYMENTS_SPEC`, `ORDERS_SPEC`, `CUSTOMERS_SPEC`, and
+- [x] 1.2 Declare `PAYMENTS_SPEC`, `ORDERS_SPEC`, `CUSTOMERS_SPEC`, and
       `CATALOG_SPEC` in `schemas.py` (module-level frozen `StreamSpec`
       constants, fixed `pa.Schema` with `tz="UTC"` on `created_at`/
       `updated_at`, derived `event_date` in `partition_by` for all four
@@ -17,7 +17,7 @@
 
 ## 2. Connector implementation
 
-- [ ] 2.1 Implement config resolution and the HTTP seam:
+- [x] 2.1 Implement config resolution and the HTTP seam:
       `SquareSettings` (`BALT_SQUARE_ACCESS_TOKEN`,
       `BALT_SQUARE_BASE_URL`, `BALT_SQUARE_LOCATION_IDS`,
       `BALT_SQUARE_API_VERSION`), constructor-first precedence, base-URL
@@ -34,7 +34,7 @@
       overrides env, missing config names `BALT_SQUARE_ACCESS_TOKEN`,
       URL normalization, 401/429 translation without retry, unreachable
       host preserves the original failure.
-- [ ] 2.2 Implement the windowed cursor pipeline per design.md:
+- [x] 2.2 Implement the windowed cursor pipeline per design.md:
       exact client-side `[start, end)` re-check on `created_at` with
       null-window-time exclusion; per-stream request construction —
       `payments` `begin_time`/`end_time`/`sort_field=CREATED_AT`/
@@ -53,7 +53,7 @@
       the 1 ms backoff, boundary records kept/dropped, per-location
       iteration, >10-location chunking, cursor termination, batching at
       `_BATCH_ROWS=2`.
-- [ ] 2.3 Write `tests/test_square_connector.py` with a canned transport
+- [x] 2.3 Write `tests/test_square_connector.py` with a canned transport
       covering the five required cases (populated window for all four
       streams via `assert_connector_contract`, empty window yielding
       zero batches with `spec.schema`, idempotent rerun producing
@@ -66,12 +66,12 @@
 
 ## 3. Contract gate and docs
 
-- [ ] 3.1 Register a `SquareConnector` factory in `tests/contract_cases/square.py`, setting
+- [x] 3.1 Register a `SquareConnector` factory in `tests/contract_cases/square.py`, setting
       `BALT_SQUARE_ACCESS_TOKEN` and monkeypatching the transport seam
       with a populated fake for all four streams — verify the gate
       collects `SquareConnector` and its canonical-window contract
       passes.
-- [ ] 3.2 Expand `src/balt/connectors/square/README.md` (install note —
+- [x] 3.2 Expand `src/balt/connectors/square/README.md` (install note —
       no extra required, plain `pip install balt-etl`; the four
       `BALT_SQUARE_*` variables; personal access token vs OAuth token
       guidance; production/sandbox base URLs; the
@@ -84,9 +84,9 @@
 
 ## 4. Verification gates
 
-- [ ] 4.1 `ruff check src tests` passes.
-- [ ] 4.2 `pyrefly check src tests` passes.
-- [ ] 4.3 `pytest -m "not integration"` passes.
+- [x] 4.1 `ruff check src tests` passes.
+- [x] 4.2 `pyrefly check src tests` passes.
+- [x] 4.3 `pytest -m "not integration"` passes.
 
 ## Workflow follow-up
 
