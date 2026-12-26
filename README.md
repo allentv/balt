@@ -66,9 +66,10 @@ writers, and an Airflow `KubernetesPodOperator` deployment — live in
 
 ## Examples
 
-Copy-pastable pipelines — plain Python, Airflow, Prefect, and Dagster — live in
-[examples/](examples/README.md), with install lines, required environment
-variables, and how to run each against the local integration stack.
+Copy-pastable pipelines — plain Python, Airflow, Prefect, Dagster, Luigi, and
+Temporal — live in [examples/](examples/README.md), with install lines,
+required environment variables, and how to run each against the local
+integration stack.
 
 ## Documentation
 

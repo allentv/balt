@@ -1,6 +1,6 @@
 # Examples
 
-Four copy-pastable pipelines over the same balt contract:
+Six copy-pastable pipelines over the same balt contract:
 
 ```text
 ExtractWindow -> connector.extract(stream, window) -> as_batch_reader(spec, result) -> writer
@@ -12,6 +12,8 @@ ExtractWindow -> connector.extract(stream, window) -> as_batch_reader(spec, resu
 | [`airflow/dags/balt_example.py`](airflow/dags/balt_example.py) | The window comes from `data_interval_start` / `data_interval_end` (never wall-clock time), split into extract + writer tasks on a `@daily` schedule | `pip install apache-airflow "balt-etl[postgres]"` | `AIRFLOW__CORE__DAGS_FOLDER=$PWD/examples/airflow/dags airflow dags test balt_postgres_daily 2026-01-01` |
 | [`prefect/flow.py`](prefect/flow.py) | Same pipeline as a Prefect flow with a parameterized window | `pip install prefect "balt-etl[postgres]"` | `python examples/prefect/flow.py` |
 | [`dagster/job.py`](dagster/job.py) | Same pipeline as a Dagster job: extract op wired into a writer op | `pip install dagster "balt-etl[postgres]"` | `dagster job execute -f examples/dagster/job.py -j balt_postgres_daily` |
+| [`luigi/task.py`](luigi/task.py) | Same pipeline as two Luigi tasks chained by `requires()`: window from task parameters with fixed ISO-8601 defaults, atomic `LocalTarget` outputs | `pip install luigi "balt-etl[postgres]"` | `python examples/luigi/task.py` |
+| [`temporal/workflow.py`](temporal/workflow.py) | The workflow/activity split: a deterministic Workflow taking the window as ISO-8601 string inputs (no I/O, no clock) scheduling one retry-safe Activity | `pip install temporalio "balt-etl[postgres]"` | `temporal server start-dev`, then `python examples/temporal/workflow.py` |
 
 ## Common setup
 
@@ -59,8 +61,12 @@ AIRFLOW__CORE__DAGS_FOLDER=$PWD/examples/airflow/dags \
 
 ## Windows, never wall clock
 
-- **Plain Python / Prefect / Dagster** — fixed illustrative windows, declared
-  as constants at the top of each file (the Prefect ones are flow parameters).
+- **Plain Python / Prefect / Dagster / Luigi** — fixed illustrative windows,
+  declared as constants at the top of each file (the Prefect ones are flow
+  parameters, the Luigi ones task parameters).
+- **Temporal** — the workflow receives `start` / `end` as ISO-8601 string
+  inputs (e.g. bounds a schedule derived); workflow code never reads a clock,
+  and the activity parses them into the `ExtractWindow`.
 - **Airflow** — the `ExtractWindow` is built from the run's
   `data_interval_start` / `data_interval_end`, so retries and backfills replay
   exactly the same bounds. The `KubernetesPodOperator` variant in
@@ -78,6 +84,31 @@ changes:
 pip install "balt-etl[iceberg]"   # balt.writers.iceberg.write_iceberg (Lakekeeper, UC, Glue)
 pip install "balt-etl[delta]"     # balt.writers.delta.write_delta (delta-rs)
 ```
+
+## Hosted Airflow platforms (Astronomer, Amazon MWAA, Google Cloud Composer)
+
+There is no separate example for the hosted Airflow platforms: they run the
+same DAG —
+[`airflow/dags/balt_example.py`](airflow/dags/balt_example.py) deploys as-is.
+Only the plumbing around it differs:
+
+- **Astronomer (Astro)** — Python packages (the same install line as above)
+  go in the Astro project's `requirements.txt`, OS-level packages in
+  `packages.txt`; the Astro CLI builds them into the Deployment image, and
+  DAGs deploy with the project (`astro deploy`, or dag-only deploys).
+- **Amazon MWAA** — Python dependencies come from a `requirements.txt` on
+  Amazon S3 that the environment points at; secrets (here, the
+  `BALT_POSTGRES_DSN` value) come from a secrets backend such as AWS Secrets
+  Manager or AWS Systems Manager Parameter Store, or from environment
+  variables.
+- **Google Cloud Composer (Managed Service for Apache Airflow)** — PyPI
+  packages are installed through the environment's configuration; DAGs live in
+  the `/dags` folder of the environment's Cloud Storage bucket; secrets come
+  from the Secret Manager backend (or environment variables).
+
+In every case: install `balt-etl[postgres]` through the platform's package
+mechanism, point `BALT_POSTGRES_DSN` at your warehouse via the platform's
+secret or environment-variable mechanism, and change nothing in the DAG.
 
 ## Guardrails
 

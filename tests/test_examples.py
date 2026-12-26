@@ -4,7 +4,7 @@ Deliberately dependency-free beyond the balt core (pyarrow + pytest): every
 example is AST-parsed and compiled against the Python 3.10 grammar, orchestrator
 imports are confined to their own folder, windows are never taken from the wall
 clock, and the plain-Python example is executed end to end against a mock
-connector — no Airflow/Prefect/Dagster installed, no network.
+connector — no orchestrator installed, no network.
 """
 
 import ast
@@ -23,8 +23,19 @@ from balt import ExtractWindow, StreamSpec
 ROOT = Path(__file__).resolve().parent.parent
 EXAMPLES_DIR = ROOT / "examples"
 
-# Orchestrator packages and the example subfolder each one is allowed to import.
-ORCHESTRATORS = frozenset({"airflow", "prefect", "dagster"})
+# Orchestrator packages each example subfolder is allowed to import: folder
+# name -> importable package roots (the Temporal example lives in
+# examples/temporal but imports temporalio).
+ORCHESTRATORS: dict[str, frozenset[str]] = {
+    "airflow": frozenset({"airflow"}),
+    "dagster": frozenset({"dagster"}),
+    "luigi": frozenset({"luigi"}),
+    "prefect": frozenset({"prefect"}),
+    "temporal": frozenset({"temporalio"}),
+}
+ORCHESTRATOR_ROOTS: frozenset[str] = frozenset(
+    root for roots in ORCHESTRATORS.values() for root in roots
+)
 
 # datetime accessors that would make an example's window depend on "now".
 WALL_CLOCK_ACCESSORS = frozenset({"now", "utcnow", "today"})
@@ -53,10 +64,10 @@ def _attribute_names(tree: ast.Module) -> set[str]:
     return {node.attr for node in ast.walk(tree) if isinstance(node, ast.Attribute)}
 
 
-def _allowed_orchestrators(path: Path) -> set[str]:
+def _allowed_orchestrators(path: Path) -> frozenset[str]:
     relative = path.relative_to(EXAMPLES_DIR)
     top_folder = relative.parts[0] if len(relative.parts) > 1 else ""
-    return {top_folder} & ORCHESTRATORS
+    return ORCHESTRATORS.get(top_folder, frozenset())
 
 
 # --- 1. every example parses and compiles under the py310 grammar -----------
@@ -77,7 +88,7 @@ def test_example_parses_and_compiles(path: Path) -> None:
     "path", _example_files(), ids=lambda p: p.relative_to(ROOT).as_posix()
 )
 def test_orchestrator_imports_are_confined(path: Path) -> None:
-    found = _imported_roots(_parse(path)) & ORCHESTRATORS
+    found = _imported_roots(_parse(path)) & ORCHESTRATOR_ROOTS
     assert found <= _allowed_orchestrators(path), (
         f"{path.relative_to(ROOT)} imports {sorted(found)}, which belongs to a "
         f"different example folder (allowed: {sorted(_allowed_orchestrators(path))})"
