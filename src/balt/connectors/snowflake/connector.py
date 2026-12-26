@@ -32,7 +32,7 @@ _IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_]*\Z")
 def _sdk() -> Any:
     """Import ``snowflake.connector``; a missing extra names the install target."""
     try:
-        import snowflake.connector as snowflake_sdk  # pyrefly: ignore[missing-import]
+        import snowflake.connector as snowflake_sdk
     except ImportError as exc:
         raise ImportError(
             "the snowflake connector requires snowflake-connector-python; install it with "
