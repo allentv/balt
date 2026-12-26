@@ -27,8 +27,29 @@ project config in `openspec/config.yaml`, current behavior in
 ## Project Boundaries & Licensing
 
 - Keep everything under Apache 2.0. Never add dependencies on source-available ingestion packages (such as dlt[hub] or dlthub-ai-harness) or introduce a separate ingestion control-plane server.
-- Keep core dependencies in pyproject.toml limited to pyarrow>=17.0.0.
+- Keep core dependencies in pyproject.toml limited to pyarrow>=17.0.0 and
+  pydantic-settings>=2.6 (per-connector env-var settings classes; the HTTP
+  transport stays standard-library only).
 - Never import pyiceberg, deltalake, Airflow, duckdb, or cloud SDKs inside src/balt/__init__.py, src/balt/contracts.py, src/balt/testing.py, or connector modules. Destination SDKs belong strictly inside src/balt/writers/ behind optional extras (iceberg, delta).
+
+## Schema Definition (recorded 2026-12-26)
+
+- Declare stream schemas as module-level frozen `StreamSpec` constants in each
+  connector's `schemas.py` (the postgres house pattern); `StreamSpec` itself is
+  the dataclass (`src/balt/contracts.py`) that validates the schema at
+  construction.
+- Do NOT derive `pa.Schema` from Pydantic models or add a second schema source.
+  Data-engineering best practice is declared schema-as-code validated at the
+  boundary (data contracts: dbt model contracts, ODCS, Fowler's data-contracts
+  pattern; Arrow cookbook: declare, never infer). Pydantic→Arrow needs a
+  hand-rolled/bridge conversion (pydantic-to-pyarrow et al.) that covers column
+  types only — not `partition_by`, `primary_key`, `write_mode`, or tz-precise
+  Arrow types — and would drift against `batch.schema.equals(spec.schema)`.
+- Pydantic's role in this repo is untrusted input: per-connector
+  `BaseSettings` classes for environment configuration (pydantic-settings).
+- Cross-cutting, long-lived decisions (dependency policy, schema philosophy,
+  release process) are recorded as ADRs in `docs/adr/`; change-scoped
+  rationale stays in the change's `design.md`.
 
 ## Implementing a New Connector
 
