@@ -1,5 +1,7 @@
 # balt
 
+[![PyPI](https://img.shields.io/pypi/v/balt-etl.svg)](https://pypi.org/project/balt-etl/)
+
 > ⚠️ **Work in progress** — balt is under active pre-1.0 development and is
 > not production-ready. The API and the BALT 0.2 specification may change
 > without notice.

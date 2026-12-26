@@ -24,6 +24,11 @@ classifiers = [
 ]
 dependencies = ["pyarrow>=17.0.0"]
 
+[project.urls]
+Homepage = "https://github.com/allentv/balt"
+Repository = "https://github.com/allentv/balt"
+Issues = "https://github.com/allentv/balt/issues"
+
 [project.optional-dependencies]
 iceberg = ["pyiceberg>=0.8.0"]
 delta = ["deltalake>=0.20.0"]
