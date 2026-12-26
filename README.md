@@ -64,6 +64,12 @@ The full walkthroughs — a CLI-backed vendor connector, the Delta and file
 writers, and an Airflow `KubernetesPodOperator` deployment — live in
 [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## Examples
+
+Copy-pastable pipelines — plain Python, Airflow, Prefect, and Dagster — live in
+[examples/](examples/README.md), with install lines, required environment
+variables, and how to run each against the local integration stack.
+
 ## Documentation
 
 - [ARCHITECTURE.md](ARCHITECTURE.md) — data flow, connector guide, writer
