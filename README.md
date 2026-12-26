@@ -1,5 +1,9 @@
 # balt
 
+> ⚠️ **Work in progress** — balt is under active pre-1.0 development and is
+> not production-ready. The API and the BALT 0.1 specification may change
+> without notice.
+
 **Bounded Arrow Loading Transport — a thin Apache 2.0 connector contract for loading external sources into Iceberg and Delta from Airflow, with no Fivetran or Airbyte server required.**
 
 balt is not a server and not a control plane. It is a small Python package that
