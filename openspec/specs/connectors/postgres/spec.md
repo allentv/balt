@@ -65,13 +65,14 @@ batches.
 ### Requirement: Driver and connection failures raise actionable errors
 
 Using the connector without its optional dependency SHALL raise an error
-naming `balt[postgres]`. Connection and query failures during extraction SHALL
-raise an error that preserves the underlying driver error for diagnosis.
+naming `balt-etl[postgres]`. Connection and query failures during extraction
+SHALL raise an error that preserves the underlying driver error for
+diagnosis.
 
 #### Scenario: Optional dependency missing
 
 - **WHEN** the connector is used without the `postgres` extra installed
-- **THEN** the raised error names `balt[postgres]`
+- **THEN** the raised error names `balt-etl[postgres]`
 
 #### Scenario: Source unreachable
 

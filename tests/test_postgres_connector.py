@@ -223,7 +223,7 @@ def test_multi_round_fetching_keeps_schema_and_closes_resources(
 
 def test_missing_driver_names_the_extra(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setitem(sys.modules, "psycopg", None)
-    with pytest.raises(ImportError, match=r"balt\[postgres\]"):
+    with pytest.raises(ImportError, match=r"balt-etl\[postgres\]"):
         _connector().extract("events", WINDOW)
 
 

@@ -7,6 +7,8 @@ CLI helper are deliberately not imported here so ``import balt`` needs nothing
 beyond pyarrow.
 """
 
+from importlib.metadata import version as _dist_version
+
 from balt.contracts import (
     ArrowStreamExportable,
     Connector,
@@ -29,4 +31,4 @@ __all__ = [
     "to_table",
 ]
 
-__version__ = "0.1.0"
+__version__ = _dist_version("balt-etl")

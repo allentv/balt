@@ -1,6 +1,6 @@
 """Postgres source connector: fixed-schema, window-bounded streams over psycopg 3.
 
-Requires the optional ``postgres`` extra (``pip install "balt[postgres]"``);
+Requires the optional ``postgres`` extra (``pip install "balt-etl[postgres]"``);
 the driver is imported lazily so the rest of balt never needs it.
 
 Projection and schema-drift rules follow SPEC.md section 2 and the
@@ -31,7 +31,8 @@ def _driver() -> Any:
         import psycopg
     except ImportError as exc:
         raise ImportError(
-            'the postgres connector requires psycopg; install it with pip install "balt[postgres]"'
+            "the postgres connector requires psycopg; install it with "
+            'pip install "balt-etl[postgres]"'
         ) from exc
     return psycopg
 

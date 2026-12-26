@@ -1,4 +1,4 @@
-"""Iceberg writer backed by pyiceberg (optional extra: ``balt[iceberg]``).
+"""Iceberg writer backed by pyiceberg (optional extra: ``balt-etl[iceberg]``).
 
 All catalog configuration flows through ``catalog_config`` / pyiceberg's own
 resolution, so the same code targets Databricks Unity Catalog

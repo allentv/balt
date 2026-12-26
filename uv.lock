@@ -151,7 +151,7 @@ wheels = [
 ]
 
 [[package]]
-name = "balt"
+name = "balt-etl"
 version = "0.2.0"
 source = { editable = "." }
 dependencies = [
@@ -187,7 +187,7 @@ postgres = [
 
 [package.metadata]
 requires-dist = [
-    { name = "balt", extras = ["iceberg", "delta", "postgres"], marker = "extra == 'all'" },
+    { name = "balt-etl", extras = ["iceberg", "delta", "postgres"], marker = "extra == 'all'" },
     { name = "deltalake", marker = "extra == 'delta'", specifier = ">=0.20.0" },
     { name = "duckdb", marker = "extra == 'dev'" },
     { name = "psycopg", extras = ["binary"], marker = "extra == 'dev'", specifier = ">=3.1" },

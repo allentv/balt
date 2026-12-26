@@ -1,0 +1,57 @@
+name: release
+
+# Publishes to PyPI via trusted publishing (OIDC) on version tags.
+# One-time setup: register this repository as a PyPI trusted publisher with
+# workflow "release.yml" and environment "pypi" (see README — Releasing).
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Install (core + optional writers + dev tools)
+        run: uv sync --all-extras
+      - name: ruff
+        run: uv run ruff check src tests
+      - name: pyrefly
+        run: uv run pyrefly check src tests
+      - name: Unit tests
+        run: uv run pytest -m "not integration"
+
+  release:
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Tag must match pyproject version
+        run: |
+          version="$(uv run python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")"
+          tag="${GITHUB_REF_NAME#v}"
+          if [ "$tag" != "$version" ]; then
+            echo "::error::tag ${GITHUB_REF_NAME} does not match pyproject.toml version ${version}"
+            exit 1
+          fi
+          echo "RELEASE_VERSION=${version}" >> "$GITHUB_ENV"
+      - name: Build sdist and wheel
+        run: uv build
+      - name: Smoke-install the wheel
+        run: |
+          uv venv /tmp/balt-smoke
+          uv pip install --python /tmp/balt-smoke/bin/python dist/*.whl
+          /tmp/balt-smoke/bin/python -c "import balt, importlib.metadata as m, os; v = os.environ['RELEASE_VERSION']; assert balt.__version__ == v and m.version('balt-etl') == v, (balt.__version__, v); print('smoke ok: balt', v)"
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1

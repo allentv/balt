@@ -1,4 +1,4 @@
-"""Delta Lake writer backed by deltalake (delta-rs) (optional extra: ``balt[delta]``).
+"""Delta Lake writer backed by deltalake (delta-rs) (optional extra: ``balt-etl[delta]``).
 
 Supports append, predicated partition overwrite, and merge on
 ``spec.primary_key``. ``storage_options`` is forwarded verbatim to every

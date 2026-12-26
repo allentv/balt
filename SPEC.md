@@ -149,6 +149,6 @@ be interpreted as described in RFC 2119.
     reject unknown minor versions at load time.
 
 7.2 The package core MUST depend only on `pyarrow>=17.0.0`. Destination SDKs
-    are optional extras (`balt[iceberg]`, `balt[delta]`, `balt[all]`) and
+    are optional extras (`balt-etl[iceberg]`, `balt-etl[delta]`, `balt-etl[all]`) and
     MUST NOT be imported by `balt`, `balt.contracts`, `balt.testing`, or
     connector modules.

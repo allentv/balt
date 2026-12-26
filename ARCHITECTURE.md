@@ -105,7 +105,7 @@ stderr on failure) out of the connector logic.
 
 ## The Postgres connector
 
-`balt[postgres]` ships the first real source connector, backed by psycopg 3.
+`balt-etl[postgres]` ships the first real source connector, backed by psycopg 3.
 The caller declares each stream explicitly — a fixed `StreamSpec` is never
 introspected from the database — and binds it to one relation and one
 timestamp column:
