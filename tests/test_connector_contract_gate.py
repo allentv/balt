@@ -129,10 +129,217 @@ def _postgres_contract_case(monkeypatch: pytest.MonkeyPatch) -> Connector:
     )
 
 
+def _zuora_contract_case(monkeypatch: pytest.MonkeyPatch) -> Connector:
+    """A configured ZuoraConnector: env credentials and a fake transport (one row)."""
+    import json
+    from collections.abc import Mapping
+
+    from balt.connectors.zuora import ZuoraConnector
+
+    monkeypatch.setenv("BALT_ZUORA_CLIENT_ID", "gate-client-id")
+    monkeypatch.setenv("BALT_ZUORA_CLIENT_SECRET", "gate-client-secret")
+    monkeypatch.setenv("BALT_ZUORA_HOST", "https://gate.zuora.test")
+
+    token = b'{"access_token": "gate-token"}'
+    pages = [
+        json.dumps(
+            {
+                "success": True,
+                "data": [
+                    {
+                        "id": "inv-gate",
+                        "invoiceNumber": "INV-GATE",
+                        "accountId": "acct-gate",
+                        "status": "Posted",
+                        "invoiceDate": "2026-01-01",
+                        "dueDate": "2026-01-15",
+                        "amount": 10.0,
+                        "updatedDate": "2026-01-01T00:30:00+00:00",
+                    }
+                ],
+            }
+        ).encode()
+    ]
+
+    def transport(
+        method: str, url: str, headers: Mapping[str, str], body: bytes | None
+    ) -> bytes:
+        if url.endswith("/oauth/token"):
+            return token
+        return pages.pop(0)
+
+    return ZuoraConnector(transport=transport)
+
+
+def _jira_contract_case(monkeypatch: pytest.MonkeyPatch) -> Connector:
+    """A configured JiraConnector: env credentials and a fake transport (one issue)."""
+    import json
+
+    from balt.connectors.jira import JiraConnector
+
+    monkeypatch.setenv("BALT_JIRA_BASE_URL", "https://gate.atlassian.net")
+    monkeypatch.setenv("BALT_JIRA_EMAIL", "gate@example.com")
+    monkeypatch.setenv("BALT_JIRA_API_TOKEN", "gate-token")
+
+    payload = json.dumps(
+        {
+            "issues": [
+                {
+                    "id": "10001",
+                    "key": "GATE-1",
+                    "fields": {
+                        "summary": "Gate issue",
+                        "issuetype": {"name": "Task"},
+                        "status": {"name": "In Progress"},
+                        "priority": {"name": "Medium"},
+                        "assignee": {"displayName": "Pat Example"},
+                        "reporter": {"displayName": "Sam Example"},
+                        "resolution": None,
+                        "created": "2026-01-01T00:15:00.000+0000",
+                        "updated": "2026-01-01T00:30:00.000+0000",
+                    },
+                }
+            ],
+            "isLast": True,
+        }
+    )
+
+    def transport(url: str, headers: dict[str, str]) -> tuple[int, str]:
+        return 200, payload
+
+    return JiraConnector(transport=transport)
+
+
+def _fireworks_contract_case(monkeypatch: pytest.MonkeyPatch) -> Connector:
+    """A configured FireworksConnector: env credentials and a fake transport."""
+    import json
+    import urllib.parse
+    from collections.abc import Mapping
+
+    from balt.connectors.fireworks import FireworksConnector
+
+    monkeypatch.setenv("BALT_FIREWORKS_API_KEY", "gate-api-key")
+    monkeypatch.setenv("BALT_FIREWORKS_ACCOUNT_ID", "gate-account")
+
+    payloads = {
+        "SERVERLESS": {
+            "serverlessCosts": [
+                {
+                    "startTime": "2026-01-01T00:00:00Z",
+                    "group": {"model_name": "gate-model", "api_key_id": "gate-key-id"},
+                    "promptTokens": "100",
+                    "completionTokens": "20",
+                    "cachedPromptTokens": "10",
+                    "uncachedPromptTokens": "90",
+                    "costNanoUsd": 1.5,
+                }
+            ]
+        },
+        "DEDICATED_DEPLOYMENT": {
+            "dedicatedCosts": [
+                {
+                    "startTime": "2026-01-01T00:00:00Z",
+                    "group": {
+                        "deployment_name": "gate-deployment",
+                        "accelerator_type": "NVIDIA_H100_80GB",
+                    },
+                    "baseModel": "gate-base-model",
+                    "acceleratorSeconds": "3600",
+                }
+            ]
+        },
+        "TRAINING": {
+            "trainingCosts": [
+                {
+                    "startTime": "2026-01-01T00:00:00Z",
+                    "group": {
+                        "job_id": "gate-job",
+                        "training_session_id": "gate-session",
+                        "job_type": "sft",
+                        "base_model": "gate-base-model",
+                    },
+                    "usageType": "SUPERVISED_FINE_TUNING_USAGE",
+                    "tokens": "5000",
+                    "acceleratorSeconds": "0",
+                }
+            ]
+        },
+    }
+
+    def transport(url: str, headers: Mapping[str, str]) -> tuple[int, bytes]:
+        query = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
+        usage_type = query.get("usageType", [""])[0]
+        return 200, json.dumps(payloads.get(usage_type, {})).encode()
+
+    return FireworksConnector(transport=transport)
+
+
+def _buildkite_contract_case(monkeypatch: pytest.MonkeyPatch) -> Connector:
+    """A configured BuildkiteConnector: env credentials and a fake transport (one row)."""
+    import json
+    from collections.abc import Mapping
+
+    from balt.connectors.buildkite import BuildkiteConnector
+    from balt.connectors.buildkite.connector import TransportResponse
+
+    monkeypatch.setenv("BALT_BUILDKITE_API_TOKEN", "gate-token")
+    monkeypatch.setenv("BALT_BUILDKITE_ORG_SLUG", "gate-org")
+
+    build = {
+        "id": "00000000-0000-0000-0000-000000000001",
+        "number": "1",
+        "state": "passed",
+        "message": "gate build",
+        "web_url": "https://buildkite.example.com/gate-org/builds/1",
+        "branch": "main",
+        "sha": "0123456789abcdef0123456789abcdef01234567",
+        "created_at": "2026-01-01T00:30:00.000Z",
+        "started_at": "2026-01-01T00:30:00.000Z",
+        "finished_at": "2026-01-01T00:30:00.000Z",
+        "pipeline": {"slug": "gate-pipeline"},
+        "creator": {"name": "Gate User", "email": "gate@example.com"},
+    }
+
+    def transport(url: str, headers: Mapping[str, str]) -> TransportResponse:
+        return TransportResponse(body=json.dumps([build]).encode())
+
+    return BuildkiteConnector(transport=transport)
+
+
+def _slack_contract_case(monkeypatch: pytest.MonkeyPatch) -> Connector:
+    """A configured SlackConnector: env credentials and a fake transport (one message)."""
+    import json
+    from collections.abc import Mapping
+
+    from balt.connectors.slack import SlackConnector
+
+    monkeypatch.setenv("BALT_SLACK_BOT_TOKEN", "gate-bot-token")
+
+    ts = f"{datetime(2026, 1, 1, 0, 2, 30, tzinfo=timezone.utc).timestamp():.6f}"
+    body = json.dumps(
+        {
+            "ok": True,
+            "messages": [
+                {"type": "message", "ts": ts, "user": "U0EXAMPLE", "text": "gate message"}
+            ],
+        }
+    ).encode()
+
+    def transport(url: str, headers: Mapping[str, str]) -> bytes:
+        return body
+
+    return SlackConnector(channels={"events": "C0EXAMPLE"}, transport=transport)
+
+
 # Connectors that cannot be built with no arguments get a factory here; a
 # discovered connector with neither fails with an author-facing message.
 _FACTORIES: dict[str, Callable[[pytest.MonkeyPatch], Connector]] = {
+    "BuildkiteConnector": _buildkite_contract_case,
     "PostgresConnector": _postgres_contract_case,
+    "ZuoraConnector": _zuora_contract_case,
+    "JiraConnector": _jira_contract_case,
+    "FireworksConnector": _fireworks_contract_case,
+    "SlackConnector": _slack_contract_case,
 }
 
 
