@@ -2,12 +2,12 @@
 
 ## 1. Package scaffolding
 
-- [ ] 1.1 Create `src/balt/connectors/kisi/` with `__init__.py`
+- [x] 1.1 Create `src/balt/connectors/kisi/` with `__init__.py`
       re-exporting `KisiConnector`, plus `README.md`/`CHANGELOG.md`
       matching the buildkite connector layout — verify the package
       imports (`python -c "from balt.connectors.kisi import
       KisiConnector"`).
-- [ ] 1.2 Declare `GROUPS_SPEC`, `USERS_SPEC`, `LOCKS_SPEC`, and
+- [x] 1.2 Declare `GROUPS_SPEC`, `USERS_SPEC`, `LOCKS_SPEC`, and
       `EVENTS_SPEC` in `schemas.py` (module-level frozen `StreamSpec`
       constants, fixed `pa.Schema` with `tz="UTC"` on every timestamp
       column, derived `event_date` in `partition_by` for all four
@@ -18,7 +18,7 @@
 
 ## 2. Connector implementation
 
-- [ ] 2.1 Implement config resolution, request headers, and error
+- [x] 2.1 Implement config resolution, request headers, and error
       translation: `KisiSettings` (`BALT_KISI_API_KEY`),
       constructor-first precedence, `ValueError` naming
       `BALT_KISI_API_KEY` when missing, `Authorization: KISI-LOGIN
@@ -31,7 +31,7 @@
       `BALT_KISI_API_KEY`, headers present on entity and event-set
       requests, 401/429 error wording, malformed JSON body raises,
       unreachable host preserves the original failure.
-- [ ] 2.2 Implement the entity-stream paging pipeline for `groups`,
+- [x] 2.2 Implement the entity-stream paging pipeline for `groups`,
       `users`, and `locks` per design.md: fixed page sizes
       (250/100/250) with ascending `offset`, short-page termination,
       actionable error at the API's 20,000-offset ceiling instead of
@@ -44,7 +44,7 @@
       `offset`), boundary records kept/dropped, ceiling error raised,
       batching at `_BATCH_ROWS=2`, and an extra source field leaving
       the stream unchanged.
-- [ ] 2.3 Implement the `events` pipeline per design.md: `POST
+- [x] 2.3 Implement the `events` pipeline per design.md: `POST
       /event_sets` with `interval` built only from the window bounds,
       proactive midpoint split for windows wider than 90 days plus a
       reactive split on the API's interval rejection (max depth 32,
@@ -57,7 +57,7 @@
       status raises with zero batches, cursor exhaustion ends
       pagination, and the issued request methods are limited to GETs
       plus the event-set POST.
-- [ ] 2.4 Complete `tests/test_kisi_connector.py` with the five
+- [x] 2.4 Complete `tests/test_kisi_connector.py` with the five
       required cases via `assert_connector_contract(connector,
       window)`: populated window across all four streams matching
       `spec.schema`, empty window yielding zero batches with
@@ -70,14 +70,14 @@
 
 ## 3. Contract gate
 
-- [ ] 3.1 Register a contract-case module in `tests/contract_cases/kisi.py`, setting
+- [x] 3.1 Register a contract-case module in `tests/contract_cases/kisi.py`, setting
       `BALT_KISI_API_KEY` and monkeypatching the transport seam with
       populated fakes for all four streams — verify the gate collects
       `KisiConnector` and its canonical-window contract passes.
 
 ## 4. Docs
 
-- [ ] 4.1 Expand `src/balt/connectors/kisi/README.md` (install note —
+- [x] 4.1 Expand `src/balt/connectors/kisi/README.md` (install note —
       no extra required, plain `pip install balt-etl`; the
       `BALT_KISI_API_KEY` variable and `KISI-LOGIN` header; required
       org admin/owner key rights; the `groups`/`users`/`locks`/
@@ -90,9 +90,9 @@
 
 ## 5. Verification gates
 
-- [ ] 5.1 `ruff check src tests` passes.
-- [ ] 5.2 `pyrefly check src tests` passes.
-- [ ] 5.3 `pytest -m "not integration"` passes.
+- [x] 5.1 `ruff check src tests` passes.
+- [x] 5.2 `pyrefly check src tests` passes.
+- [x] 5.3 `pytest -m "not integration"` passes.
 
 ## Workflow follow-up
 
