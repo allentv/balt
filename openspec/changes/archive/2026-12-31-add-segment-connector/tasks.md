@@ -2,12 +2,12 @@
 
 ## 1. Package scaffolding
 
-- [ ] 1.1 Create `src/balt/connectors/segment/` with `__init__.py`
+- [x] 1.1 Create `src/balt/connectors/segment/` with `__init__.py`
       re-exporting `SegmentConnector`, plus `README.md`/`CHANGELOG.md`
       matching the buildkite/slack connector layout — verify the package
       imports (`python -c "from balt.connectors.segment import
       SegmentConnector"`).
-- [ ] 1.2 Declare `TRACKING_PLANS_SPEC` and
+- [x] 1.2 Declare `TRACKING_PLANS_SPEC` and
       `TRACKING_PLAN_RULES_SPEC` in `schemas.py` (module-level frozen
       `StreamSpec` constants, fixed `pa.Schema` with `tz="UTC"` on
       `created_at`/`updated_at`/`deprecated_at`, derived `event_date` in
@@ -21,7 +21,7 @@
 
 ## 2. Connector implementation
 
-- [ ] 2.1 Implement config resolution and the request layer per design.md
+- [x] 2.1 Implement config resolution and the request layer per design.md
       Decisions 3 and 8–9: `SegmentSettings` (`pydantic-settings`;
       `access_token` ↔ `BALT_SEGMENT_ACCESS_TOKEN`, field description
       naming the variable), constructor-first precedence,
@@ -37,7 +37,7 @@
       `BALT_SEGMENT_ACCESS_TOKEN`, header shapes, 401/429 wording with
       the `errors[]` message surfaced, unreachable host preserves the
       original failure.
-- [ ] 2.2 Implement the `tracking_plans` extract per design.md
+- [x] 2.2 Implement the `tracking_plans` extract per design.md
       Decisions 4–5: `GET /tracking-plans` with required
       `pagination.count = 1000` on every request (first included),
       `pagination.cursor` passed back verbatim from
@@ -48,7 +48,7 @@
       propagation unchanged, boundary plans kept/dropped at both window
       edges, unparsable/missing `updatedAt` excludes the record,
       batching at `_BATCH_ROWS = 2`.
-- [ ] 2.3 Implement the bound rules extract per design.md Decision 6:
+- [x] 2.3 Implement the bound rules extract per design.md Decision 6:
       `plans={...}` binding with duplicate/unknown stream-name
       rejection, `GET /tracking-plans/{planId}/rules` per bound stream
       with the same count/cursor loop, `plan_id` column populated from
@@ -58,7 +58,7 @@
       from the binding, unknown extract stream lists declared names,
       boundary rules kept/dropped, canonical `json_schema` stability,
       zero matching rules yields zero batches with the declared schema.
-- [ ] 2.4 Write `tests/test_segment_connector.py` with a canned
+- [x] 2.4 Write `tests/test_segment_connector.py` with a canned
       transport covering the five required cases (populated window for
       both stream kinds via `assert_connector_contract`, empty window
       yielding zero batches with `spec.schema`, idempotent rerun
@@ -71,12 +71,12 @@
 
 ## 3. Contract gate and docs
 
-- [ ] 3.1 Register a `SegmentConnector` factory in `tests/contract_cases/segment.py`, setting
+- [x] 3.1 Register a `SegmentConnector` factory in `tests/contract_cases/segment.py`, setting
       `BALT_SEGMENT_ACCESS_TOKEN`, binding a fake plan id, and
       monkeypatching the transport seam with populated fakes for both
       stream kinds — verify the gate collects `SegmentConnector` and its
       canonical-window contract passes.
-- [ ] 3.2 Expand `src/balt/connectors/segment/README.md` (install note —
+- [x] 3.2 Expand `src/balt/connectors/segment/README.md` (install note —
       no extra required, plain `pip install balt-etl`; the
       `BALT_SEGMENT_ACCESS_TOKEN` variable, Public API token
       prerequisites, and the Protocols + Tracking Plan read-only scope
@@ -91,6 +91,6 @@
 
 ## 4. Verification gates
 
-- [ ] 4.1 `ruff check src tests` passes.
-- [ ] 4.2 `pyrefly check src tests` passes.
-- [ ] 4.3 `pytest -m "not integration"` passes.
+- [x] 4.1 `ruff check src tests` passes.
+- [x] 4.2 `pyrefly check src tests` passes.
+- [x] 4.3 `pytest -m "not integration"` passes.

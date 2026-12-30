@@ -2,12 +2,12 @@
 
 ## 1. Package scaffolding
 
-- [ ] 1.1 Create `src/balt/connectors/shopify/` with `__init__.py`
+- [x] 1.1 Create `src/balt/connectors/shopify/` with `__init__.py`
       re-exporting `ShopifyConnector`, plus `README.md`/`CHANGELOG.md`
       matching the buildkite connector layout — verify the package
       imports (`python -c "from balt.connectors.shopify import
       ShopifyConnector"`).
-- [ ] 1.2 Declare `ORDERS_SPEC`, `PRODUCTS_SPEC`, and `CUSTOMERS_SPEC`
+- [x] 1.2 Declare `ORDERS_SPEC`, `PRODUCTS_SPEC`, and `CUSTOMERS_SPEC`
       in `schemas.py` (module-level frozen `StreamSpec` constants, fixed
       `pa.Schema` with `tz="UTC"` on every timestamp column, money
       columns as strings, list columns as `pa.list_(pa.string())`,
@@ -18,7 +18,7 @@
 
 ## 2. Connector implementation
 
-- [ ] 2.1 Implement config resolution, the POST transport seam, and
+- [x] 2.1 Implement config resolution, the POST transport seam, and
       auth headers: `ShopifySettings` (`BALT_SHOPIFY_SHOP`,
       `BALT_SHOPIFY_ACCESS_TOKEN`), constructor-first precedence, shop
       normalization (strip scheme/trailing slash), the pinned
@@ -32,7 +32,7 @@
       names `BALT_SHOPIFY_SHOP`/`BALT_SHOPIFY_ACCESS_TOKEN`, the
       request carries the token header and pinned version URL,
       unreachable host preserves the original failure.
-- [ ] 2.2 Implement the windowed cursor pipeline per design.md: quoted
+- [x] 2.2 Implement the windowed cursor pipeline per design.md: quoted
       `updated_at:>='…' updated_at:<'…'` search pre-filter with
       ISO-8601 UTC bounds, `sortKey: UPDATED_AT` ascending, `first=250`
       forward cursor loop on `pageInfo.endCursor`/`hasNextPage`,
@@ -49,7 +49,7 @@
       split at `_MAX_PAGE_NODES=2` emits each record exactly once,
       a re-delivered node is emitted once, batching at
       `_BATCH_ROWS=2`.
-- [ ] 2.3 Write `tests/test_shopify_connector.py` with a canned
+- [x] 2.3 Write `tests/test_shopify_connector.py` with a canned
       transport covering the five required cases (populated window for
       all three streams via `assert_connector_contract`, empty window
       yielding zero batches with `spec.schema`, idempotent rerun
@@ -63,12 +63,12 @@
 
 ## 3. Contract gate and docs
 
-- [ ] 3.1 Register a `ShopifyConnector` factory in `tests/contract_cases/shopify.py`, setting the two
+- [x] 3.1 Register a `ShopifyConnector` factory in `tests/contract_cases/shopify.py`, setting the two
       `BALT_SHOPIFY_*` variables and monkeypatching the transport seam
       with a populated fake for all three streams — verify the gate
       collects `ShopifyConnector` and its canonical-window contract
       passes.
-- [ ] 3.2 Expand `src/balt/connectors/shopify/README.md` (install note
+- [x] 3.2 Expand `src/balt/connectors/shopify/README.md` (install note
       — no extra required, plain `pip install balt-etl`; the two
       `BALT_SHOPIFY_*` variables; required scopes `read_orders` +
       `read_all_orders` for orders older than 60 days, `read_products`,
@@ -83,9 +83,9 @@
 
 ## 4. Verification gates
 
-- [ ] 4.1 `ruff check src tests` passes.
-- [ ] 4.2 `pyrefly check src tests` passes.
-- [ ] 4.3 `pytest -m "not integration"` passes.
+- [x] 4.1 `ruff check src tests` passes.
+- [x] 4.2 `pyrefly check src tests` passes.
+- [x] 4.3 `pytest -m "not integration"` passes.
 
 ## Workflow follow-up
 

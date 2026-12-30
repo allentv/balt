@@ -2,12 +2,12 @@
 
 ## 1. Package scaffolding
 
-- [ ] 1.1 Create `src/balt/connectors/servicenow/` with `__init__.py`
+- [x] 1.1 Create `src/balt/connectors/servicenow/` with `__init__.py`
       re-exporting `ServiceNowConnector`, plus `README.md`/`CHANGELOG.md`
       matching the buildkite connector layout — verify the package
       imports (`python -c "from balt.connectors.servicenow import
       ServiceNowConnector"`).
-- [ ] 1.2 Declare `INCIDENT_SPEC`, `CHANGE_REQUEST_SPEC`, and
+- [x] 1.2 Declare `INCIDENT_SPEC`, `CHANGE_REQUEST_SPEC`, and
       `SYS_USER_SPEC` in `schemas.py` (module-level frozen `StreamSpec`
       constants, fixed `pa.Schema` with `tz="UTC"` on `sys_created_on` /
       `sys_updated_on` and the stream's nullable event timestamps,
@@ -19,7 +19,7 @@
 
 ## 2. Connector implementation
 
-- [ ] 2.1 Implement config resolution and basic authentication:
+- [x] 2.1 Implement config resolution and basic authentication:
       `ServiceNowSettings` (`BALT_SERVICENOW_INSTANCE`,
       `BALT_SERVICENOW_USERNAME`, `BALT_SERVICENOW_PASSWORD`),
       constructor-first precedence, instance normalization (strip
@@ -37,9 +37,9 @@
       header and GET-only paths under `/api/now/table/`, 401/503 raise
       with zero batches and no retry, unreachable host preserves the
       original failure.
-- [ ] 2.2 Implement the shared windowed paging pipeline per design.md:
+- [x] 2.2 Implement the shared windowed paging pipeline per design.md:
       encoded-query pre-filter
-      (`sys_created_on>=<floor>^sys_created_on=<ceil>` with bounds
+      (`sys_created_on>=<floor>^sys_created_on<ceil>` with bounds
       formatted as plain `yyyy-MM-dd HH:mm:ss` UTC seconds, no trailing
       `Z`) plus `^ORDERBYsys_created_on^ORDERBYsys_id`,
       `sysparm_fields` projection onto declared columns,
@@ -55,7 +55,7 @@
       limit/offset/display-value/no-count), boundary records
       kept/dropped, short page followed by more rows still continues,
       empty page terminates, batching at `_BATCH_ROWS = 2`.
-- [ ] 2.3 Write `tests/test_servicenow_connector.py` with a canned
+- [x] 2.3 Write `tests/test_servicenow_connector.py` with a canned
       transport covering the five required cases (populated window for
       all three streams via `assert_connector_contract`, empty window
       yielding zero batches with `spec.schema`, idempotent rerun
@@ -68,12 +68,12 @@
 
 ## 3. Contract gate and docs
 
-- [ ] 3.1 Register a `ServiceNowConnector` factory in `tests/contract_cases/servicenow.py`, setting the three
+- [x] 3.1 Register a `ServiceNowConnector` factory in `tests/contract_cases/servicenow.py`, setting the three
       `BALT_SERVICENOW_*` variables and monkeypatching the transport
       seam with a populated fake for all three streams — verify the gate
       collects `ServiceNowConnector` and its canonical-window contract
       passes.
-- [ ] 3.2 Expand `src/balt/connectors/servicenow/README.md` (install
+- [x] 3.2 Expand `src/balt/connectors/servicenow/README.md` (install
       note — no extra required, plain `pip install balt-etl`; the three
       `BALT_SERVICENOW_*` variables; the read-role/ACL requirement for
       the declared fields; the `incident`/`change_request`/`sys_user`
@@ -85,9 +85,9 @@
 
 ## 4. Verification gates
 
-- [ ] 4.1 `ruff check src tests` passes.
-- [ ] 4.2 `pyrefly check src tests` passes.
-- [ ] 4.3 `pytest -m "not integration"` passes.
+- [x] 4.1 `ruff check src tests` passes.
+- [x] 4.2 `pyrefly check src tests` passes.
+- [x] 4.3 `pytest -m "not integration"` passes.
 
 ## Workflow follow-up
 
