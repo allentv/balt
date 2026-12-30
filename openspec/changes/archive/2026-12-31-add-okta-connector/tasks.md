@@ -2,12 +2,12 @@
 
 ## 1. Package scaffolding
 
-- [ ] 1.1 Create `src/balt/connectors/okta/` with `__init__.py`
+- [x] 1.1 Create `src/balt/connectors/okta/` with `__init__.py`
       re-exporting `OktaConnector`, plus `README.md`/`CHANGELOG.md`
       matching the buildkite connector layout — verify the package
       imports (`python -c "from balt.connectors.okta import
       OktaConnector"`).
-- [ ] 1.2 Declare `USERS_SPEC` and `LOGS_SPEC` in `schemas.py`
+- [x] 1.2 Declare `USERS_SPEC` and `LOGS_SPEC` in `schemas.py`
       (module-level frozen `StreamSpec` constants, fixed `pa.Schema`
       with `tz="UTC"` on `created`/`published` and every other
       timestamp column, derived `event_date` in `partition_by`, primary
@@ -18,7 +18,7 @@
 
 ## 2. Connector implementation
 
-- [ ] 2.1 Implement config resolution and request authentication:
+- [x] 2.1 Implement config resolution and request authentication:
       `OktaSettings` (`BALT_OKTA_ORG_URL`, `BALT_OKTA_API_TOKEN`),
       constructor-first precedence, org-URL normalization (scheme and
       trailing slash tolerated; base always `https://<host>/api/v1`),
@@ -32,7 +32,7 @@
       SSWS header is sent on both streams' requests, unauthorized
       response raises naming the scopes, unreachable host preserves the
       original failure.
-- [ ] 2.2 Implement the shared windowed paging pipeline per design.md:
+- [x] 2.2 Implement the shared windowed paging pipeline per design.md:
       users `search` pre-filter `created ge "<start−1s>" and created
       lt "<end+1s>"` at ISO-8601 millisecond precision, URL-encoded;
       logs bounded query `since`/`until` with the same one-second
@@ -49,7 +49,7 @@
       `sortOrder`, `limit`), boundary records kept/dropped,
       next-link followed across pages then no-link termination, and
       batching at `_BATCH_ROWS=2`.
-- [ ] 2.3 Write `tests/test_okta_connector.py` with a canned transport
+- [x] 2.3 Write `tests/test_okta_connector.py` with a canned transport
       covering the five required cases (populated window for both
       streams via `assert_connector_contract`, empty window yielding
       zero batches with `spec.schema`, idempotent rerun producing
@@ -63,11 +63,11 @@
 
 ## 3. Contract gate and docs
 
-- [ ] 3.1 Register an `OktaConnector` factory in `tests/contract_cases/okta.py`, setting the two
+- [x] 3.1 Register an `OktaConnector` factory in `tests/contract_cases/okta.py`, setting the two
       `BALT_OKTA_*` variables and monkeypatching the transport seam
       with a populated fake for both streams — verify the gate collects
       `OktaConnector` and its canonical-window contract passes.
-- [ ] 3.2 Expand `src/balt/connectors/okta/README.md` (install note —
+- [x] 3.2 Expand `src/balt/connectors/okta/README.md` (install note —
       no extra required, plain `pip install balt-etl`; the two
       `BALT_OKTA_*` variables; required scopes `okta.users.read` and
       `okta.logs.read`; the `users`/`logs` streams with their window
@@ -79,6 +79,6 @@
 
 ## 4. Verification gates
 
-- [ ] 4.1 `ruff check src tests` passes.
-- [ ] 4.2 `pyrefly check src tests` passes.
-- [ ] 4.3 `pytest -m "not integration"` passes.
+- [x] 4.1 `ruff check src tests` passes.
+- [x] 4.2 `pyrefly check src tests` passes.
+- [x] 4.3 `pytest -m "not integration"` passes.
