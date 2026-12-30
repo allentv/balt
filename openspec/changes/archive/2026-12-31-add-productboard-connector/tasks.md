@@ -2,12 +2,12 @@
 
 ## 1. Package scaffolding
 
-- [ ] 1.1 Create `src/balt/connectors/productboard/` with `__init__.py`
+- [x] 1.1 Create `src/balt/connectors/productboard/` with `__init__.py`
       re-exporting `ProductboardConnector`, plus `README.md`/`CHANGELOG.md`
       matching the buildkite/auth0/cursor connector layout — verify the
       package imports (`python -c "from balt.connectors.productboard import
       ProductboardConnector"`).
-- [ ] 1.2 Declare `FEATURES_SPEC`, `ITEMS_SPEC`, and `NOTES_SPEC` in
+- [x] 1.2 Declare `FEATURES_SPEC`, `ITEMS_SPEC`, and `NOTES_SPEC` in
       `schemas.py` (module-level frozen `StreamSpec` constants, fixed
       `pa.Schema` with `tz="UTC"` on `created_at`/`updated_at`, derived
       `event_date` in `partition_by` for all three streams,
@@ -19,7 +19,7 @@
 
 ## 2. Connector implementation
 
-- [ ] 2.1 Implement config resolution and the request layer per design.md
+- [x] 2.1 Implement config resolution and the request layer per design.md
       Decisions 3 and 7–9: `ProductboardSettings` (`pydantic-settings`;
       `api_token` ↔ `BALT_PRODUCTBOARD_API_TOKEN`, field description
       naming the variable), constructor-first precedence,
@@ -34,7 +34,7 @@
       constructor overrides env, missing config names
       `BALT_PRODUCTBOARD_API_TOKEN`, Bearer header shape, 401/429
       wording, unreachable host preserves the original failure.
-- [ ] 2.2 Implement the `features` and `items` extracts per design.md
+- [x] 2.2 Implement the `features` and `items` extracts per design.md
       Decisions 2 and 4: `GET /v2/entities` with
       `type[]=feature&type[]=subfeature` (features) or
       `type[]=product&type[]=component` (items), only documented query
@@ -47,7 +47,7 @@
       entities kept/dropped at both window edges, cursor termination on
       absent `links.next`, configured fields never widen the schema,
       batching at `_BATCH_ROWS = 2`.
-- [ ] 2.3 Implement the `notes` extract per design.md Decision 4:
+- [x] 2.3 Implement the `notes` extract per design.md Decision 4:
       `GET /v2/notes` with `createdFrom = window.start` and
       `createdTo = window.end` (ISO-8601, derived only from the window),
       `pageCursor` paging via `links.next`, exact client-side half-open
@@ -59,7 +59,7 @@
       multi-page window emits all notes in ascending order, unparsable
       or null `createdAt` excludes the record, `[redacted]` PII values
       pass through unchanged.
-- [ ] 2.4 Write `tests/test_productboard_connector.py` with a canned
+- [x] 2.4 Write `tests/test_productboard_connector.py` with a canned
       transport covering the five required cases (populated window for
       all three streams via `assert_connector_contract`, empty window
       yielding zero batches with `spec.schema`, idempotent rerun
@@ -72,12 +72,12 @@
 
 ## 3. Contract gate and docs
 
-- [ ] 3.1 Register a `ProductboardConnector` factory in `tests/contract_cases/productboard.py`, setting
+- [x] 3.1 Register a `ProductboardConnector` factory in `tests/contract_cases/productboard.py`, setting
       `BALT_PRODUCTBOARD_API_TOKEN` and monkeypatching the transport
       seam with populated fakes for all three streams — verify the gate
       collects `ProductboardConnector` and its canonical-window contract
       passes.
-- [ ] 3.2 Expand `src/balt/connectors/productboard/README.md` (install
+- [x] 3.2 Expand `src/balt/connectors/productboard/README.md` (install
       note — no extra required, plain `pip install balt-etl`; the
       `BALT_PRODUCTBOARD_API_TOKEN` variable and personal-access-token
       prerequisite; the three streams with their window fields, the
@@ -90,6 +90,6 @@
 
 ## 4. Verification gates
 
-- [ ] 4.1 `ruff check src tests` passes.
-- [ ] 4.2 `pyrefly check src tests` passes.
-- [ ] 4.3 `pytest -m "not integration"` passes.
+- [x] 4.1 `ruff check src tests` passes.
+- [x] 4.2 `pyrefly check src tests` passes.
+- [x] 4.3 `pytest -m "not integration"` passes.
