@@ -43,11 +43,13 @@ redis = ["redis>=8.2.1"]
 rabbitmq = ["pika>=1.5"]
 qdrant = ["qdrant-client>=1.21.0"]
 pinecone = ["pinecone>=11.1.0"]
+kafka = ["confluent-kafka>=2.16"]
+google-pubsub = ["google-cloud-pubsub>=2.44"]
 duckdb = ["duckdb>=1.1"]
 snowflake = ["snowflake-connector-python>=3.0"]
 app-store-connect = ["pyjwt[crypto]>=2.8"]
 clickhouse = ["clickhouse-connect>=1.14.0"]
-all = ["balt-etl[iceberg,delta,postgres,redshift,bigquery,mysql,sqlserver,neo4j,valkey,sftp,algolia,aws-glue,redis,rabbitmq,qdrant,pinecone,duckdb,snowflake,app-store-connect,clickhouse]"]
+all = ["balt-etl[iceberg,delta,postgres,redshift,bigquery,mysql,sqlserver,neo4j,valkey,sftp,algolia,aws-glue,redis,rabbitmq,qdrant,pinecone,kafka,google-pubsub,duckdb,snowflake,app-store-connect,clickhouse]"]
 dev = [
     "pytest",
     "ruff",
@@ -66,6 +68,8 @@ dev = [
     "pika>=1.5",
     "qdrant-client>=1.21.0",
     "pinecone>=11.1.0",
+    "confluent-kafka>=2.16",
+    "google-cloud-pubsub>=2.44",
     "pyjwt[crypto]>=2.8",
     "clickhouse-connect>=1.14.0",
     "types-PyMySQL",
