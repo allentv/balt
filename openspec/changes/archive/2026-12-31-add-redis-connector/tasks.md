@@ -2,13 +2,13 @@
 
 ## 1. Package scaffolding
 
-- [ ] 1.1 Create `src/balt/connectors/redis/` with `__init__.py`
+- [x] 1.1 Create `src/balt/connectors/redis/` with `__init__.py`
       re-exporting `RedisConnector`, `RedisStream`, plus
       `README.md`/`CHANGELOG.md` matching the valkey connector layout (no
       `schemas.py` — streams are caller-declared bindings) — verify the
       package imports (`python -c "from balt.connectors.redis import
       RedisConnector, RedisStream"`).
-- [ ] 1.2 Declare `RedisStream(spec, pattern, time_field, time_encoding)`
+- [x] 1.2 Declare `RedisStream(spec, pattern, time_field, time_encoding)`
       validating `time_encoding` against
       `{"epoch_seconds", "epoch_millis", "iso8601"}` and the constructor
       `RedisConnector(*, streams: tuple[RedisStream, ...])` with
@@ -18,7 +18,7 @@
 
 ## 2. Connector implementation
 
-- [ ] 2.1 Implement config resolution and the lazy client: `RedisSettings`
+- [x] 2.1 Implement config resolution and the lazy client: `RedisSettings`
       (`BALT_REDIS_URL`, default `redis://localhost:6379/0`),
       constructor `url` override, lazy `redis` import raising
       `ImportError` naming `balt-etl[redis]`, client built per extract
@@ -29,7 +29,7 @@
       env-only resolution, constructor overrides env, default URL used
       when neither is set, missing extra names `balt-etl[redis]`,
       unreachable server preserves the original failure.
-- [ ] 2.2 Implement the keyspace pipeline per design.md: `scan_iter(match=
+- [x] 2.2 Implement the keyspace pipeline per design.md: `scan_iter(match=
       pattern)` key collection with dedupe, lexicographic sort, key-type
       dispatch (hash → `hmget` declared columns only; string → `get` +
       JSON object parse; other types excluded), `time_field` conversion
@@ -41,7 +41,7 @@
       boundary records kept/dropped, all three encodings select the same
       window, excluded and malformed keys behave per spec, batching at
       `_BATCH_ROWS=2` flushes multiple batches.
-- [ ] 2.3 Write `tests/test_redis_connector.py` with a fake client
+- [x] 2.3 Write `tests/test_redis_connector.py` with a fake client
       implementing `scan_iter`/`type`/`hmget`/`get` covering the five
       required cases (populated window via
       `assert_connector_contract`, empty window, idempotent rerun, error
@@ -54,10 +54,10 @@
 
 ## 3. Contract gate and dependencies
 
-- [ ] 3.1 Register a `RedisConnector` factory in `tests/contract_cases/redis.py`, monkeypatching the client
+- [x] 3.1 Register a `RedisConnector` factory in `tests/contract_cases/redis.py`, monkeypatching the client
       seam with a populated fake — verify the gate collects
       `RedisConnector` and its canonical-window contract passes.
-- [ ] 3.2 Add `redis = ["redis>=8.2.1"]` to
+- [x] 3.2 Add `redis = ["redis>=8.2.1"]` to
       `[project.optional-dependencies]`, add the extra to `all`, and add
       `"redis>=8.2.1"` to `dev` in `pyproject.toml` — verify the file
       parses and the extra name matches the missing-extra error. (The
@@ -66,7 +66,7 @@
 
 ## 4. Independent-duplicate check
 
-- [ ] 4.1 Verify no shared code creeps in per design Decision 7: grep
+- [x] 4.1 Verify no shared code creeps in per design Decision 7: grep
       `src/balt/connectors/redis/` for imports of
       `balt.connectors.valkey` (and vice versa) and confirm there is no
       shared helper module between the two connectors — the duplication
@@ -74,7 +74,7 @@
 
 ## 5. Docs
 
-- [ ] 5.1 Expand `src/balt/connectors/redis/README.md` (install
+- [x] 5.1 Expand `src/balt/connectors/redis/README.md` (install
       `pip install "balt-etl[redis]"`, `BALT_REDIS_URL` with the
       `redis://` scheme, stream binding with `pattern`/`time_field`/
       `time_encoding`, key-type dispatch table, usage snippet with
@@ -84,6 +84,6 @@
 
 ## 6. Verification gates
 
-- [ ] 6.1 `ruff check src tests` passes.
-- [ ] 6.2 `pyrefly check src tests` passes.
-- [ ] 6.3 `pytest -m "not integration"` passes.
+- [x] 6.1 `ruff check src tests` passes.
+- [x] 6.2 `pyrefly check src tests` passes.
+- [x] 6.3 `pytest -m "not integration"` passes.
