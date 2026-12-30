@@ -2,20 +2,20 @@
 
 ## 1. Package scaffolding
 
-- [ ] 1.1 Create `src/balt/connectors/kafka/` with `__init__.py`
+- [x] 1.1 Create `src/balt/connectors/kafka/` with `__init__.py`
       re-exporting `KafkaConnector`, `KafkaStream`, plus
       `README.md`/`CHANGELOG.md` matching the neo4j connector layout (no
       `schemas.py` — streams are caller-declared bindings, per design.md
       Decision 1) — verify the package imports (`python -c "from
       balt.connectors.kafka import KafkaConnector, KafkaStream"`).
-- [ ] 1.2 Declare `KafkaStream(spec, topic)` and the constructor
+- [x] 1.2 Declare `KafkaStream(spec, topic)` and the constructor
       `KafkaConnector(*, streams: tuple[KafkaStream, ...])` with
       duplicate/unknown stream-name rejection — verify with tests: unknown
       extract stream names raise listing the declared streams.
 
 ## 2. Connector implementation
 
-- [ ] 2.1 Implement config resolution and the consumer lifecycle per
+- [x] 2.1 Implement config resolution and the consumer lifecycle per
       design.md Decisions 7–8: `KafkaSettings` (`pydantic-settings`;
       `BALT_KAFKA_BOOTSTRAP_SERVERS` default `localhost:9092`, optional
       `BALT_KAFKA_SECURITY_PROTOCOL`/`BALT_KAFKA_SASL_MECHANISM`/
@@ -29,7 +29,7 @@
       constructor overrides env, default used when neither is set, missing
       extra names `balt-etl[kafka]`, close called on success and on
       failure, and no `commit`/`store_offsets` call ever issued.
-- [ ] 2.2 Implement the windowed consumption loop per design.md Decision
+- [x] 2.2 Implement the windowed consumption loop per design.md Decision
       3: per-partition `offsets_for_times` resolution from
       `window.start` (epoch ms in `.offset`), skipping `-1` exhausted
       partitions, assign/seek to resolved offsets, `consume()` loop with
@@ -40,7 +40,7 @@
       kept/dropped at start and end, exhausted partition skipped, historical
       window independent of current time, unavailable timestamp raises with
       zero batches.
-- [ ] 2.3 Implement envelope decode and two-phase validate-then-emit per
+- [x] 2.3 Implement envelope decode and two-phase validate-then-emit per
       design.md Decisions 4–5: UTF-8 key/value decode with tombstone →
       NULL, headers as compact JSON array of `[name, value]` pairs,
       envelope projection including UTC microsecond `timestamp`, JSON
@@ -53,7 +53,7 @@
       (added source key leaves the stream unchanged; missing declared
       column raises with zero batches), deterministic ordering under
       interleaved partition delivery, batching at `_BATCH_ROWS = 2`.
-- [ ] 2.4 Write `tests/test_kafka_connector.py` with a fake consumer
+- [x] 2.4 Write `tests/test_kafka_connector.py` with a fake consumer
       covering the five mandated cases (populated window via
       `assert_connector_contract`, empty window, idempotent rerun, error
       handling for missing extra/broker failure/malformed payload, schema
@@ -64,17 +64,17 @@
 
 ## 3. Contract gate and dependencies
 
-- [ ] 3.1 Register a `KafkaConnector` factory in `tests/contract_cases/kafka.py`, monkeypatching the consumer
+- [x] 3.1 Register a `KafkaConnector` factory in `tests/contract_cases/kafka.py`, monkeypatching the consumer
       factory seam with a populated fake — verify the gate collects
       `KafkaConnector` and its canonical-window contract passes.
-- [ ] 3.2 Add `kafka = ["confluent-kafka>=2.16"]` to
+- [x] 3.2 Add `kafka = ["confluent-kafka>=2.16"]` to
       `[project.optional-dependencies]`, add the extra to `all`, and add
       `"confluent-kafka>=2.16"` to `dev` in `pyproject.toml` — verify the
       file parses and the extra name matches the missing-extra error.
 
 ## 4. Docs
 
-- [ ] 4.1 Expand `src/balt/connectors/kafka/README.md` (install
+- [x] 4.1 Expand `src/balt/connectors/kafka/README.md` (install
       `pip install "balt-etl[kafka]"`, `BALT_KAFKA_*` environment
       variables, `KafkaStream(spec, topic)` binding, the fixed envelope
       columns and JSON payload projection, read-only/no-commit guarantee,
@@ -84,6 +84,6 @@
 
 ## 5. Verification gates
 
-- [ ] 5.1 `ruff check src tests` passes.
-- [ ] 5.2 `pyrefly check src tests` passes.
-- [ ] 5.3 `pytest -m "not integration"` passes.
+- [x] 5.1 `ruff check src tests` passes.
+- [x] 5.2 `pyrefly check src tests` passes.
+- [x] 5.3 `pytest -m "not integration"` passes.
