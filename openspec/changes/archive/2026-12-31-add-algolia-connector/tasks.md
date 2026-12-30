@@ -2,14 +2,14 @@
 
 ## 1. Package scaffolding
 
-- [ ] 1.1 Create `src/balt/connectors/algolia/` with `__init__.py`
+- [x] 1.1 Create `src/balt/connectors/algolia/` with `__init__.py`
       re-exporting `AlgoliaConnector`, `AlgoliaStream`, plus
       `README.md`/`CHANGELOG.md` matching the valkey connector layout (no
       `schemas.py` — Algolia records are schemaless, streams are
       caller-declared bindings) — verify the package imports
       (`python -c "from balt.connectors.algolia import AlgoliaConnector,
       AlgoliaStream"`).
-- [ ] 1.2 Declare `AlgoliaStream(spec, time_field, time_encoding,
+- [x] 1.2 Declare `AlgoliaStream(spec, time_field, time_encoding,
       index=None)` validating `time_encoding` against
       `{"epoch_seconds", "epoch_millis", "iso8601"}` and the constructor
       `AlgoliaConnector(*, streams, app_id=None, api_key=None,
@@ -19,7 +19,7 @@
 
 ## 2. Connector implementation
 
-- [ ] 2.1 Implement config resolution and the lazy client per design.md:
+- [x] 2.1 Implement config resolution and the lazy client per design.md:
       `AlgoliaSettings` (`pydantic-settings`, `env_prefix="BALT_ALGOLIA_"`
       for app id, api key, index), constructor-override precedence,
       per-stream index resolution (`stream.index` → constructor `index` →
@@ -34,7 +34,7 @@
       extra names `balt-etl[algolia]`, unreachable host and API error
       preserve the original failure, `close()` called on success and
       failure.
-- [ ] 2.2 Implement the browse pipeline per design.md: cursor loop
+- [x] 2.2 Implement the browse pipeline per design.md: cursor loop
       (`client.browse(index_name, browse_params=...)` following
       `response.cursor` until absent) with `query=""`,
       `attributesToRetrieve` = declared columns, `numericFilters`
@@ -49,7 +49,7 @@
       numericFilters present for epoch streams and absent for `iso8601`,
       multi-page cursor continuation, batching at `_BATCH_ROWS=2` flushes
       multiple batches.
-- [ ] 2.3 Write `tests/test_algolia_connector.py` with a fake client
+- [x] 2.3 Write `tests/test_algolia_connector.py` with a fake client
       implementing `browse`/`close` (cursor pages, recorded
       `browse_params`, every called method recorded) covering the five
       required cases (populated window via
@@ -64,10 +64,10 @@
 
 ## 3. Contract gate and dependencies
 
-- [ ] 3.1 Register an `AlgoliaConnector` factory in `tests/contract_cases/algolia.py`, monkeypatching the client
+- [x] 3.1 Register an `AlgoliaConnector` factory in `tests/contract_cases/algolia.py`, monkeypatching the client
       seam with a populated fake — verify the gate collects
       `AlgoliaConnector` and its canonical-window contract passes.
-- [ ] 3.2 Add `algolia = ["algoliasearch>=4.56.0"]` to
+- [x] 3.2 Add `algolia = ["algoliasearch>=4.56.0"]` to
       `[project.optional-dependencies]`, add the extra to `all`, and add
       `"algoliasearch>=4.56.0"` to `dev` in `pyproject.toml` — verify the
       file parses and the extra name matches the missing-extra error
@@ -75,7 +75,7 @@
 
 ## 4. Docs
 
-- [ ] 4.1 Expand `src/balt/connectors/algolia/README.md` (install
+- [x] 4.1 Expand `src/balt/connectors/algolia/README.md` (install
       `pip install "balt-etl[algolia]"`, `BALT_ALGOLIA_APP_ID` /
       `BALT_ALGOLIA_API_KEY` / `BALT_ALGOLIA_INDEX` and the `browse`
       ACL requirement, stream binding with `index`/`time_field`/
@@ -87,9 +87,9 @@
 
 ## 5. Verification gates
 
-- [ ] 5.1 `ruff check src tests` passes.
-- [ ] 5.2 `pyrefly check src tests` passes.
-- [ ] 5.3 `pytest -m "not integration"` passes.
+- [x] 5.1 `ruff check src tests` passes.
+- [x] 5.2 `pyrefly check src tests` passes.
+- [x] 5.3 `pytest -m "not integration"` passes.
 
 ## Workflow follow-up
 
