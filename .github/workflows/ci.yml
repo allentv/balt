@@ -4,7 +4,7 @@ on:
   push:
     # Tags fire only release.yml, which re-runs this same gate via its
     # verify job — no duplicate CI run per release.
-    branches: [master]
+    branches: [main]
   pull_request:
 
 jobs:
