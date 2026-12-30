@@ -2,12 +2,12 @@
 
 ## 1. Package scaffolding
 
-- [ ] 1.1 Create `src/balt/connectors/navan/` with `__init__.py`
+- [x] 1.1 Create `src/balt/connectors/navan/` with `__init__.py`
       re-exporting `NavanConnector`, plus `README.md`/`CHANGELOG.md`
       matching the buildkite connector layout — verify the package
       imports (`python -c "from balt.connectors.navan import
       NavanConnector"`).
-- [ ] 1.2 Declare `TRANSACTIONS_SPEC` and `AUDIT_LOGS_SPEC` in
+- [x] 1.2 Declare `TRANSACTIONS_SPEC` and `AUDIT_LOGS_SPEC` in
       `schemas.py` (module-level frozen `StreamSpec` constants: fixed
       `pa.Schema` with `transaction_date` as `pa.date32()` partition key
       on `transactions`, `event_timestamp` as `pa.timestamp(...,
@@ -20,7 +20,7 @@
 
 ## 2. Connector implementation
 
-- [ ] 2.1 Implement config resolution and the token exchange:
+- [x] 2.1 Implement config resolution and the token exchange:
       `NavanSettings` (`BALT_NAVAN_CLIENT_ID`, `BALT_NAVAN_CLIENT_SECRET`,
       `BALT_NAVAN_REGION` with `US`/`EU` defaulting to `US`),
       constructor-first precedence, region-derived token host
@@ -36,7 +36,7 @@
       `grant_type`, and no `scope`, token response without
       `access_token` raises, invalid region names the env var,
       unreachable host preserves the original failure.
-- [ ] 2.2 Implement the shared windowed paging pipeline per design.md:
+- [x] 2.2 Implement the shared windowed paging pipeline per design.md:
       deterministic half-open slicing (≤90-day slices for `transactions`
       with ±1-day-padded `transaction_date.from`/`.to`, ≤30-day slices
       for `audit_logs` with verbatim RFC-3339 `from`/`to`), keyset
@@ -50,7 +50,7 @@
       records kept/dropped including day-midnight semantics, slices
       across the 90-/30-day thresholds emit every record exactly once,
       cursor termination, and batching at `_BATCH_ROWS=2`.
-- [ ] 2.3 Write `tests/test_navan_connector.py` with a canned transport
+- [x] 2.3 Write `tests/test_navan_connector.py` with a canned transport
       covering the five required cases (populated window for both
       streams via `assert_connector_contract`, empty window yielding
       zero batches with `spec.schema`, idempotent rerun producing
@@ -64,13 +64,13 @@
 
 ## 3. Contract gate and docs
 
-- [ ] 3.1 Register a `NavanConnector` factory in `tests/contract_cases/navan.py`, setting the three
+- [x] 3.1 Register a `NavanConnector` factory in `tests/contract_cases/navan.py`, setting the three
       `BALT_NAVAN_*` variables and monkeypatching the transport seam
       with a populated fake for both streams (a `transaction_date` of
       `2026-01-01` and an `event_timestamp` inside the canonical hour)
       — verify the gate collects `NavanConnector` and its
       canonical-window contract passes.
-- [ ] 3.2 Expand `src/balt/connectors/navan/README.md` (install note —
+- [x] 3.2 Expand `src/balt/connectors/navan/README.md` (install note —
       no extra required, plain `pip install balt-etl`; the three
       `BALT_NAVAN_*` variables and the EU header behavior; credential
       self-provisioning via Navan Admin → Settings → Integrations; the
@@ -84,9 +84,9 @@
 
 ## 4. Verification gates
 
-- [ ] 4.1 `ruff check src tests` passes.
-- [ ] 4.2 `pyrefly check src tests` passes.
-- [ ] 4.3 `pytest -m "not integration"` passes.
+- [x] 4.1 `ruff check src tests` passes.
+- [x] 4.2 `pyrefly check src tests` passes.
+- [x] 4.3 `pytest -m "not integration"` passes.
 
 ## Workflow follow-up
 
