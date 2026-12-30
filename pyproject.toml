@@ -37,11 +37,13 @@ sqlserver = ["python-tds>=1.15"]
 neo4j = ["neo4j>=5.20"]
 valkey = ["valkey>=6.2.0"]
 sftp = ["paramiko>=5.1.0"]
+algolia = ["algoliasearch>=4.56.0"]
+aws-glue = ["boto3>=1.44"]
 duckdb = ["duckdb>=1.1"]
 snowflake = ["snowflake-connector-python>=3.0"]
 app-store-connect = ["pyjwt[crypto]>=2.8"]
 clickhouse = ["clickhouse-connect>=1.14.0"]
-all = ["balt-etl[iceberg,delta,postgres,redshift,bigquery,mysql,sqlserver,neo4j,valkey,sftp,duckdb,snowflake,app-store-connect,clickhouse]"]
+all = ["balt-etl[iceberg,delta,postgres,redshift,bigquery,mysql,sqlserver,neo4j,valkey,sftp,algolia,aws-glue,duckdb,snowflake,app-store-connect,clickhouse]"]
 dev = [
     "pytest",
     "ruff",
@@ -54,6 +56,8 @@ dev = [
     "neo4j>=5.20",
     "valkey>=6.2.0",
     "paramiko>=5.1.0",
+    "algoliasearch>=4.56.0",
+    "boto3>=1.44",
     "pyjwt[crypto]>=2.8",
     "clickhouse-connect>=1.14.0",
     "types-PyMySQL",
