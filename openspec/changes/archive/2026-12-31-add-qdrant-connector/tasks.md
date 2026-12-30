@@ -2,13 +2,13 @@
 
 ## 1. Package scaffolding
 
-- [ ] 1.1 Create `src/balt/connectors/qdrant/` with `__init__.py`
+- [x] 1.1 Create `src/balt/connectors/qdrant/` with `__init__.py`
       re-exporting `QdrantConnector`, `QdrantStream`, plus
       `README.md`/`CHANGELOG.md` matching the valkey connector layout (no
       `schemas.py` — streams are caller-declared bindings, the schemaless
       pattern) — verify the package imports (`python -c "from
       balt.connectors.qdrant import QdrantConnector, QdrantStream"`).
-- [ ] 1.2 Declare `QdrantStream(spec, collection, time_field,
+- [x] 1.2 Declare `QdrantStream(spec, collection, time_field,
       time_encoding)` validating `time_encoding` against
       `{"epoch_seconds", "epoch_millis", "iso8601"}` and the constructor
       `QdrantConnector(*, streams: tuple[QdrantStream, ...])` with
@@ -18,7 +18,7 @@
 
 ## 2. Connector implementation
 
-- [ ] 2.1 Implement config resolution and the lazy client: `QdrantSettings`
+- [x] 2.1 Implement config resolution and the lazy client: `QdrantSettings`
       (`BALT_QDRANT_URL`, default `http://localhost:6333`;
       `BALT_QDRANT_API_KEY`, optional), constructor `url`/`api_key`
       overrides, lazy `qdrant_client` import raising `ImportError` naming
@@ -31,7 +31,7 @@
       default URL used when neither is set, missing extra names
       `balt-etl[qdrant]`, unreachable server and rejected command preserve
       the original failure via exception chaining.
-- [ ] 2.2 Implement the scroll pipeline per design.md: paginate
+- [x] 2.2 Implement the scroll pipeline per design.md: paginate
       `scroll(collection, limit=..., offset=..., with_payload=True,
       with_vectors=False)` to `next_page_offset is None` in point-id order,
       `time_field` conversion per `time_encoding` with half-open
@@ -43,7 +43,7 @@
       select the same window, multi-page windows emit each point once in
       id order, vectors never reach an emitted batch, batching at
       `_BATCH_ROWS=2` flushes multiple batches.
-- [ ] 2.3 Write `tests/test_qdrant_connector.py` with a fake client
+- [x] 2.3 Write `tests/test_qdrant_connector.py` with a fake client
       implementing `scroll`/`close` covering the five required cases
       (populated window via `assert_connector_contract`, empty window,
       idempotent rerun, error handling for missing extra/bad URL/connection
@@ -55,17 +55,17 @@
 
 ## 3. Contract gate and dependencies
 
-- [ ] 3.1 Register a `QdrantConnector` factory in `tests/contract_cases/qdrant.py`, monkeypatching the client
+- [x] 3.1 Register a `QdrantConnector` factory in `tests/contract_cases/qdrant.py`, monkeypatching the client
       seam with a populated fake — verify the gate collects
       `QdrantConnector` and its canonical-window contract passes.
-- [ ] 3.2 Add `qdrant = ["qdrant-client>=1.21.0"]` to
+- [x] 3.2 Add `qdrant = ["qdrant-client>=1.21.0"]` to
       `[project.optional-dependencies]`, add the extra to `all`, and add
       `"qdrant-client>=1.21.0"` to `dev` in `pyproject.toml` — verify the
       file parses and the extra name matches the missing-extra error.
 
 ## 4. Docs
 
-- [ ] 4.1 Expand `src/balt/connectors/qdrant/README.md` (install
+- [x] 4.1 Expand `src/balt/connectors/qdrant/README.md` (install
       `pip install "balt-etl[qdrant]"`, `BALT_QDRANT_URL` /
       `BALT_QDRANT_API_KEY`, stream binding with `collection` /
       `time_field` / `time_encoding`, payload-only and read-only
@@ -76,9 +76,9 @@
 
 ## 5. Verification gates
 
-- [ ] 5.1 `ruff check src tests` passes.
-- [ ] 5.2 `pyrefly check src tests` passes.
-- [ ] 5.3 `pytest -m "not integration"` passes.
+- [x] 5.1 `ruff check src tests` passes.
+- [x] 5.2 `pyrefly check src tests` passes.
+- [x] 5.3 `pytest -m "not integration"` passes.
 
 ## Workflow follow-up
 
