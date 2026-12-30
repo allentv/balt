@@ -2,7 +2,7 @@
 
 ## 1. Package scaffolding
 
-- [ ] 1.1 Create `src/balt/connectors/pardot/` with `__init__.py`
+- [x] 1.1 Create `src/balt/connectors/pardot/` with `__init__.py`
       re-exporting `PardotConnector` and the `StreamSpec` factory, plus
       `README.md`/`CHANGELOG.md` matching the salesforce connector layout
       (per design.md Decision 8) — `schemas.py` holds the module-level
@@ -15,7 +15,7 @@
       exist, `python -c "from balt.connectors.pardot import PardotConnector"`
       succeeds, and `StreamSpec` construction raises on non-UTC timestamps
       or an empty primary key.
-- [ ] 1.2 Implement config resolution and stream binding per design.md
+- [x] 1.2 Implement config resolution and stream binding per design.md
       Decisions 2 and 7: `PardotSettings` (`pydantic-settings`;
       `BALT_PARDOT_ACCESS_TOKEN`, `BALT_PARDOT_BUSINESS_UNIT_ID`, field
       descriptions naming each variable), constructor
@@ -31,7 +31,7 @@
 
 ## 2. Windowed extraction
 
-- [ ] 2.1 Implement the injectable transport seam (stdlib `urllib`
+- [x] 2.1 Implement the injectable transport seam (stdlib `urllib`
       default, `transport=` constructor arg) and request construction per
       design.md Decisions 3 and 6: `GET
       https://pi.pardot.com/api/v5/objects/<collection>` with
@@ -42,7 +42,7 @@
       verify with a test asserting the fake transport receives the
       expected URL, encoded window literals (floored start, ceiled end),
       sort/limit parameters, and both headers.
-- [ ] 2.2 Implement page-token pagination per design.md Decision 4:
+- [x] 2.2 Implement page-token pagination per design.md Decision 4:
       follow `nextPageToken` with **only** `fields` and the token
       (asserting no filter/limit/sort accompanies it), end when no token
       returns, and raise an actionable error naming the 100,000-record
@@ -50,7 +50,7 @@
       verify with tests: a multi-page window emits every record, the
       token request shape is token+fields only, and the cap error raises
       with zero batches.
-- [ ] 2.3 Implement boundary filtering, ordering, and spec-driven
+- [x] 2.3 Implement boundary filtering, ordering, and spec-driven
       projection per design.md Decisions 5–6: convert offset timestamps to
       UTC, re-check exact `[start, end)` (keep `== start`, drop `== end`),
       derive `event_date` from the configured date field, raise naming
@@ -63,7 +63,7 @@
       raises with zero batches, drift (extra response field leaves the
       stream unchanged), tied timestamps are ordered by `id`, and batching
       at `_BATCH_ROWS = 2`.
-- [ ] 2.4 Write `tests/test_pardot_connector.py` with sanitized inline
+- [x] 2.4 Write `tests/test_pardot_connector.py` with sanitized inline
       JSON fixtures and a fake transport covering the five mandated cases
       (populated window via
       `assert_connector_contract(PardotConnector(...), window)`, empty
@@ -75,13 +75,13 @@
 
 ## 3. Contract gate
 
-- [ ] 3.1 Register a `PardotConnector` factory in `tests/contract_cases/pardot.py`, injecting the fake
+- [x] 3.1 Register a `PardotConnector` factory in `tests/contract_cases/pardot.py`, injecting the fake
       transport with a populated fixture — verify the gate collects
       `PardotConnector` and its canonical-window contract passes.
 
 ## 4. Docs
 
-- [ ] 4.1 Expand `src/balt/connectors/pardot/README.md` (install note —
+- [x] 4.1 Expand `src/balt/connectors/pardot/README.md` (install note —
       no extra required, `BALT_PARDOT_ACCESS_TOKEN` /
       `BALT_PARDOT_BUSINESS_UNIT_ID` environment variables with
       constructor overrides, the external Salesforce OAuth note, the
@@ -95,9 +95,9 @@
 
 ## 5. Verification gates
 
-- [ ] 5.1 `ruff check src tests` passes.
-- [ ] 5.2 `pyrefly check src tests` passes.
-- [ ] 5.3 `pytest -m "not integration"` passes.
+- [x] 5.1 `ruff check src tests` passes.
+- [x] 5.2 `pyrefly check src tests` passes.
+- [x] 5.3 `pytest -m "not integration"` passes.
 
 ## Workflow follow-up
 
