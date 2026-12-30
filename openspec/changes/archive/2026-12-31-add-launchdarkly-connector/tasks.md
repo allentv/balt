@@ -2,12 +2,12 @@
 
 ## 1. Package scaffolding
 
-- [ ] 1.1 Create `src/balt/connectors/launchdarkly/` with `__init__.py`
+- [x] 1.1 Create `src/balt/connectors/launchdarkly/` with `__init__.py`
       re-exporting `LaunchDarklyConnector`, plus `README.md`/`CHANGELOG.md`
       matching the buildkite/auth0/cursor connector layout — verify the
       package imports (`python -c "from balt.connectors.launchdarkly import
       LaunchDarklyConnector"`).
-- [ ] 1.2 Declare `FLAGS_SPEC`, `ENVIRONMENTS_SPEC`, and `AUDIT_LOGS_SPEC`
+- [x] 1.2 Declare `FLAGS_SPEC`, `ENVIRONMENTS_SPEC`, and `AUDIT_LOGS_SPEC`
       in `schemas.py` (module-level frozen `StreamSpec` constants, fixed
       `pa.Schema` with `tz="UTC"` on `creation_date`/`changed_at`/`date`,
       derived `event_date` in `partition_by` for all three streams,
@@ -21,7 +21,7 @@
 
 ## 2. Connector implementation
 
-- [ ] 2.1 Implement config resolution and the request layer per design.md
+- [x] 2.1 Implement config resolution and the request layer per design.md
       Decisions 3 and 8–9: `LaunchDarklySettings` (`pydantic-settings`;
       `api_token` ↔ `BALT_LAUNCHDARKLY_API_TOKEN`, `project_key` ↔
       `BALT_LAUNCHDARKLY_PROJECT_KEY`, each field description naming its
@@ -37,7 +37,7 @@
       overrides env, missing config names the specific
       `BALT_LAUNCHDARKLY_*` variable, header shapes, 401/429 wording,
       unreachable host preserves the original failure.
-- [ ] 2.2 Implement the `flags` extract per design.md Decisions 4–5:
+- [x] 2.2 Implement the `flags` extract per design.md Decisions 4–5:
       `GET /api/v2/flags/{projectKey}` with `limit=100` and increasing
       `offset`, termination on empty `items` or `offset >= totalCount`,
       client-side exact `[start, end)` filter on `creationDate` (epoch-ms,
@@ -47,7 +47,7 @@
       flags kept/dropped at both window edges, multi-page termination in
       both modes, undeclared fields (`_version`,
       `clientSideAvailability`) dropped, batching at `_BATCH_ROWS = 2`.
-- [ ] 2.3 Implement the `audit_events` extract per design.md Decision 4:
+- [x] 2.3 Implement the `audit_events` extract per design.md Decision 4:
       `GET /api/v2/auditlog` with `after = start − 1`, `before = end`
       (epoch ms, derived only from the window), `limit=20`,
       `_links.next` pagination until absent, exact client-side half-open
@@ -57,7 +57,7 @@
       `(date, id)` — verify with tests: request bounds construction
       (`after = start − 1`), boundary entries kept/dropped, multi-page
       following, records whose `target`/`member` is absent emit NULL.
-- [ ] 2.4 Implement the `environments` extract per design.md Decisions
+- [x] 2.4 Implement the `environments` extract per design.md Decisions
       2 and 6: audit fetch with `spec=proj/<projectKey>:env/*` and the
       same window bounds, marking rule (a `target.resources` specifier
       whose terminal segment is `env/<key>`; deeper
@@ -73,7 +73,7 @@
       environment with no in-window event is absent, SDK keys absent
       from output, zero marked keys yields zero batches with the
       declared schema.
-- [ ] 2.5 Write `tests/test_launchdarkly_connector.py` with a canned
+- [x] 2.5 Write `tests/test_launchdarkly_connector.py` with a canned
       transport covering the five required cases (populated window for
       all three streams via `assert_connector_contract`, empty window
       yielding zero batches with `spec.schema`, idempotent rerun
@@ -87,12 +87,12 @@
 
 ## 3. Contract gate and docs
 
-- [ ] 3.1 Register a `LaunchDarklyConnector` factory in `tests/contract_cases/launchdarkly.py`, setting
+- [x] 3.1 Register a `LaunchDarklyConnector` factory in `tests/contract_cases/launchdarkly.py`, setting
       `BALT_LAUNCHDARKLY_API_TOKEN`/`BALT_LAUNCHDARKLY_PROJECT_KEY` and
       monkeypatching the transport seam with populated fakes for all
       three streams — verify the gate collects `LaunchDarklyConnector`
       and its canonical-window contract passes.
-- [ ] 3.2 Expand `src/balt/connectors/launchdarkly/README.md` (install
+- [x] 3.2 Expand `src/balt/connectors/launchdarkly/README.md` (install
       note — no extra required, plain `pip install balt-etl`; a table of
       the `BALT_LAUNCHDARKLY_API_TOKEN`/`BALT_LAUNCHDARKLY_PROJECT_KEY`
       variables with constructor overrides; the three streams with their
@@ -106,6 +106,6 @@
 
 ## 4. Verification gates
 
-- [ ] 4.1 `ruff check src tests` passes.
-- [ ] 4.2 `pyrefly check src tests` passes.
-- [ ] 4.3 `pytest -m "not integration"` passes.
+- [x] 4.1 `ruff check src tests` passes.
+- [x] 4.2 `pyrefly check src tests` passes.
+- [x] 4.3 `pytest -m "not integration"` passes.
