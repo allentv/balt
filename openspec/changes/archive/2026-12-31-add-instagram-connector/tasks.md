@@ -2,7 +2,7 @@
 
 ## 1. Package scaffolding
 
-- [ ] 1.1 Create `src/balt/connectors/instagram/` with the required layout —
+- [x] 1.1 Create `src/balt/connectors/instagram/` with the required layout —
       `__init__.py` (public re-exports only), `schemas.py`, `connector.py`,
       `README.md`, `CHANGELOG.md`: `schemas.py` holds the module-level
       fixed `pa.Schema`/`StreamSpec` for `account_insights` (`metric`,
@@ -15,7 +15,7 @@
       all five files exist, `python -c "from balt.connectors.instagram import
       InstagramConnector"` succeeds, and `StreamSpec` construction raises on
       non-UTC timestamps
-- [ ] 1.2 Map environment configuration to a `pydantic-settings`
+- [x] 1.2 Map environment configuration to a `pydantic-settings`
       `BaseSettings` class (`InstagramSettings`: `access_token` ↔
       `BALT_INSTAGRAM_ACCESS_TOKEN`, `account_id` ↔
       `BALT_INSTAGRAM_ACCOUNT_ID`, every field description naming its
@@ -28,7 +28,7 @@
 
 ## 2. Windowed extraction
 
-- [ ] 2.1 Implement the injectable transport seam (stdlib `urllib` default,
+- [x] 2.1 Implement the injectable transport seam (stdlib `urllib` default,
       `transport=` constructor arg) and the `account_insights` request per
       design.md Decisions 3–4: `GET /v27.0/<account_id>/insights` with
       `period=day`, `metric_type=time_series`, the fixed metric list
@@ -38,7 +38,7 @@
       transport receives the expected URL, metrics, period, metric_type, and
       window-derived `since`/`until`; a historical window's query carries
       historical timestamps
-- [ ] 2.2 Implement long-format reshaping per design.md Decision 5: one row
+- [x] 2.2 Implement long-format reshaping per design.md Decision 5: one row
       per (`name`, `values[].value`, `values[].end_time`) in tz-aware UTC,
       exact client-side `[start, end)` filter on `period_end` (inclusive API
       bounds re-checked), a metric absent from `data` or with an empty
@@ -49,7 +49,7 @@
       rule, empty `data` and per-metric absence both succeed with zero
       rows, malformed entry raises with zero batches, cross-day reshaping
       emits one row per metric per period
-- [ ] 2.3 Implement the `media` request and scan per design.md Decision 3:
+- [x] 2.3 Implement the `media` request and scan per design.md Decision 3:
       `GET /v27.0/<account_id>/media` with
       `fields=id,caption,media_type,permalink,timestamp`, window-derived
       `since`/`until`, `limit`, `paging.next` followed until absent, exact
@@ -59,14 +59,14 @@
       (`timestamp`, id) — verify with tests: boundary timestamps kept/
       dropped, multi-page scans emit every matching post once, a failure on
       a later page raises with zero batches, null caption emits NULL
-- [ ] 2.4 Implement deterministic ordering and 10,000-row batching for both
+- [x] 2.4 Implement deterministic ordering and 10,000-row batching for both
       streams (`period_end`/`metric` and `timestamp`/`id` sorts) — verify
       with tests: identical batches under shuffled response order and
       batching at `_BATCH_ROWS = 2`
 
 ## 3. Error handling
 
-- [ ] 3.1 Raise actionable errors for Graph `error` objects (including
+- [x] 3.1 Raise actionable errors for Graph `error` objects (including
       `OAuthException` code 190, permission errors, and unsupported-metric
       errors) with type/code/message, HTTP-level failures (status, endpoint,
       body snippet), and malformed JSON / a body without a `data` array —
@@ -75,30 +75,30 @@
 
 ## 4. Contract acceptance tests
 
-- [ ] 4.1 Add `tests/test_instagram_connector.py` with sanitized inline
+- [x] 4.1 Add `tests/test_instagram_connector.py` with sanitized inline
       JSON fixtures and a fake transport covering the populated-window case
       via `assert_connector_contract(InstagramConnector(...), window)` —
       verify: the contract test passes and returns the expected row counts
       per stream
-- [ ] 4.2 Cover the empty-window case — verify: zero-row extract completes
+- [x] 4.2 Cover the empty-window case — verify: zero-row extract completes
       with schema equal to `spec.schema` for both an empty `data` array and
       a media edge with no posts in range
-- [ ] 4.3 Cover idempotent rerun — verify: two extracts of the same window
+- [x] 4.3 Cover idempotent rerun — verify: two extracts of the same window
       emit identical batches in identical order
-- [ ] 4.4 Cover error handling — verify: an `OAuthException` 190 response
+- [x] 4.4 Cover error handling — verify: an `OAuthException` 190 response
       and a malformed payload both raise and emit zero batches
-- [ ] 4.5 Cover schema drift: an undeclared field added to a response row
+- [x] 4.5 Cover schema drift: an undeclared field added to a response row
       leaves the stream unchanged, and a declared field missing from a
       returned row raises with zero batches emitted — verify: both drift
       tests pass
 
 ## 5. Contract gate and docs
 
-- [ ] 5.1 Register an `InstagramConnector` factory in `tests/contract_cases/instagram.py`, monkeypatching the transport
+- [x] 5.1 Register an `InstagramConnector` factory in `tests/contract_cases/instagram.py`, monkeypatching the transport
       seam with a populated fake for the canonical window — verify the gate
       collects `InstagramConnector` and its canonical-window contract
       passes
-- [ ] 5.2 Write `src/balt/connectors/instagram/README.md` documenting the
+- [x] 5.2 Write `src/balt/connectors/instagram/README.md` documenting the
       two edges and window mapping (inclusive `since`/`until` plus exact
       client-side `[start, end)` filter, period-close anchoring of insight
       rows with an account-time-zone example, long-format insight rows,
@@ -117,6 +117,6 @@
 
 ## 6. Verification gates
 
-- [ ] 6.1 `ruff check src tests` passes.
-- [ ] 6.2 `pyrefly check src tests` passes.
-- [ ] 6.3 `pytest -m "not integration"` passes.
+- [x] 6.1 `ruff check src tests` passes.
+- [x] 6.2 `pyrefly check src tests` passes.
+- [x] 6.3 `pytest -m "not integration"` passes.
