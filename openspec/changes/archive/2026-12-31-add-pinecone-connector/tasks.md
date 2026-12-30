@@ -2,14 +2,14 @@
 
 ## 1. Package scaffolding
 
-- [ ] 1.1 Create `src/balt/connectors/pinecone/` with `__init__.py`
+- [x] 1.1 Create `src/balt/connectors/pinecone/` with `__init__.py`
       re-exporting `PineconeConnector`, `PineconeStream`,
       `PineconeSettings`, plus `README.md`/`CHANGELOG.md` matching the
       valkey connector layout (no `schemas.py` — streams are
       caller-declared bindings) — verify the package imports
       (`python -c "from balt.connectors.pinecone import PineconeConnector,
       PineconeStream, PineconeSettings"`).
-- [ ] 1.2 Declare `PineconeStream(spec, time_field, time_encoding,
+- [x] 1.2 Declare `PineconeStream(spec, time_field, time_encoding,
       prefix=None)` validating `time_encoding` against
       `{"epoch_seconds", "epoch_millis", "iso8601"}` and the schema
       (string `id` column, tz-aware timestamp `time_field` column), plus
@@ -22,7 +22,7 @@
 
 ## 2. Connector implementation
 
-- [ ] 2.1 Implement config resolution and the lazy client: `PineconeSettings`
+- [x] 2.1 Implement config resolution and the lazy client: `PineconeSettings`
       (`BALT_PINECONE_API_KEY` and `BALT_PINECONE_INDEX` required,
       `BALT_PINECONE_ENVIRONMENT` optional control-plane host,
       `BALT_PINECONE_NAMESPACE` defaulting to the default namespace) with
@@ -37,7 +37,7 @@
       missing index each name their env var, missing extra names
       `balt-etl[pinecone]`, unreachable service preserves the original
       failure.
-- [ ] 2.2 Implement the extraction pipeline per design.md: server-side
+- [x] 2.2 Implement the extraction pipeline per design.md: server-side
       window filter per encoding (`$and` of widened `$gte`/`$lt` range for
       `epoch_seconds`/`epoch_millis`, `$exists` for `iso8601`) passed to
       `fetch_by_metadata` with `namespace` and `limit=10_000`, pagination
@@ -53,7 +53,7 @@
       design for each encoding, prefix excludes non-matching ids, page
       overlap dedupes, batching at `_BATCH_ROWS=2` flushes multiple
       batches.
-- [ ] 2.3 Write `tests/test_pinecone_connector.py` with a fake
+- [x] 2.3 Write `tests/test_pinecone_connector.py` with a fake
       `pinecone.Pinecone` whose fake index implements
       `fetch_by_metadata`/`close` and raises on any mutating call, covering
       the five required cases (populated window via
@@ -67,11 +67,11 @@
 
 ## 3. Contract gate and dependencies
 
-- [ ] 3.1 Register a `PineconeConnector` factory in `tests/contract_cases/pinecone.py`, monkeypatching the
+- [x] 3.1 Register a `PineconeConnector` factory in `tests/contract_cases/pinecone.py`, monkeypatching the
       `pinecone.Pinecone` seam with a populated fake — verify the gate
       collects `PineconeConnector` and its canonical-window contract
       passes.
-- [ ] 3.2 Add `pinecone = ["pinecone>=11.1.0"]` to
+- [x] 3.2 Add `pinecone = ["pinecone>=11.1.0"]` to
       `[project.optional-dependencies]`, add the extra to `all`, and add
       `"pinecone>=11.1.0"` to `dev` in `pyproject.toml` (the only pyproject
       edit, performed at implementation time) — verify the file parses, the
@@ -80,7 +80,7 @@
 
 ## 4. Docs
 
-- [ ] 4.1 Expand `src/balt/connectors/pinecone/README.md` (install
+- [x] 4.1 Expand `src/balt/connectors/pinecone/README.md` (install
       `pip install "balt-etl[pinecone]"`, the `BALT_PINECONE_API_KEY` /
       `BALT_PINECONE_INDEX` / `BALT_PINECONE_ENVIRONMENT` /
       `BALT_PINECONE_NAMESPACE` variables, stream binding with
@@ -92,6 +92,6 @@
 
 ## 5. Verification gates
 
-- [ ] 5.1 `ruff check src tests` passes.
-- [ ] 5.2 `pyrefly check src tests` passes.
-- [ ] 5.3 `pytest -m "not integration"` passes.
+- [x] 5.1 `ruff check src tests` passes.
+- [x] 5.2 `pyrefly check src tests` passes.
+- [x] 5.3 `pytest -m "not integration"` passes.
