@@ -370,19 +370,26 @@ cover lives in [AGENTS.md](AGENTS.md).
 
 ## Integration stack
 
-`compose.integration.yaml` runs what the unit tests cannot:
+`integration.compose.yaml` runs what the unit tests cannot:
 
-- **Postgres 17** — a source database for connector tests and Lakekeeper's
-  metadata store;
+- **Postgres 17** — a source database and writer target for connector and
+  writer tests, and Lakekeeper's metadata store;
 - **Silo** (a maintained MinIO fork) — S3-compatible object store with bucket
   init, on a static IP so one endpoint works from both containers and the host;
 - **Lakekeeper** — Iceberg REST catalog, started as migrate → server →
-  bootstrap → warehouse init (the warehouse listing is the readiness signal).
+  bootstrap → warehouse init (the warehouse listing is the readiness signal);
+- **Apache Polaris** — a second Iceberg REST catalog (in-memory metastore) so
+  the Iceberg write and read paths are proven against more than one
+  implementation; the tests bootstrap their own catalog via the management API;
+- **MySQL 8.4** and **ClickHouse** — live relational destinations for the
+  writer and source-connector roundtrips.
 
-The integration tests map onto it one-to-one: a Postgres extraction roundtrip,
-file writers, Delta append/partition-overwrite/merge on S3, and Iceberg
-partition-overwrite/merge on Lakekeeper. Commands are in the
-[README](README.md#integration-stack); `mise run integration` wraps them.
+The integration tests map onto it one-to-one: a Postgres extraction roundtrip
+and live `write_postgres` load, file writers, Delta
+append/partition-overwrite/merge on S3, Iceberg
+append/partition-overwrite/merge plus `IcebergConnector` extraction on both
+catalogs, and MySQL/ClickHouse writer + connector roundtrips. Commands are in
+the [README](README.md#integration-stack); `mise run integration` wraps them.
 
 ## Releasing
 

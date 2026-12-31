@@ -16,7 +16,7 @@ Environment
 
 What it needs (no cloud account)
 --------------------------------
-    docker compose -f compose.integration.yaml up -d
+    docker compose -f integration.compose.yaml up -d
     # seed the demo table once — the SQL is in examples/README.md
 
 Run

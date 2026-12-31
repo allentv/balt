@@ -1,18 +1,22 @@
 # Local/CI integration stack for balt:
 #
-#   docker compose -f compose.integration.yaml up -d
+#   docker compose -f integration.compose.yaml up -d
 #   until curl -fsS http://localhost:8181/management/v1/warehouse | grep -q '"name":"balt"'; do sleep 2; done
 #   pytest -m integration
-#   docker compose -f compose.integration.yaml down -v
+#   docker compose -f integration.compose.yaml down -v
 #
 # Postgres 17 serves both as Lakekeeper's metadata store and as a source
 # database for connector tests. Silo (a maintained MinIO fork; the minio/minio
 # images are no longer publicly pullable) is the S3-compatible object store with
 # bucket init; Lakekeeper runs migrate + server + bootstrap + warehouse init.
+# MySQL 8.4 and ClickHouse back the live writer/connector tests. Apache Polaris
+# is a second Iceberg REST catalog; the tests create their own catalog against
+# Silo through the management API, so Polaris needs no one-shot init service.
 #
 # Silo gets a static IP on the compose network so ONE endpoint
 # (http://172.30.50.10:9000) works from every vantage point: the Lakekeeper
-# container (metadata file IO, URL signing/STS), and pytest running on the Linux
+# container (metadata file IO, URL signing/STS), the Polaris container (S3
+# endpoint for the catalog's storage config), and pytest running on the Linux
 # host (Docker routes bridge subnets locally; CI runs on ubuntu-latest).
 
 name: balt-integration
@@ -105,38 +109,47 @@ services:
         condition: service_completed_successfully
 
   # Bootstrap: one-time POST that creates the initial superuser + project.
+  # Idempotent: with persisted volumes the catalog is already bootstrapped and
+  # the POST answers 400 CatalogAlreadyBootstrapped, which counts as done —
+  # anything else still fails the chain loudly.
   lakekeeper-bootstrap:
     image: curlimages/curl:latest
     restart: "no"
+    entrypoint: ["/bin/sh", "-c"]
     depends_on:
       lakekeeper:
         condition: service_healthy
     command:
-      - -fS
-      - -X
-      - POST
-      - http://lakekeeper:8181/management/v1/bootstrap
-      - -H
-      - "Content-Type: application/json"
-      - --data
-      - '{"accept-terms-of-use": true}'
+      - |
+        set -e
+        code=$$(curl -sS -o /tmp/bootstrap.json -w '%{http_code}' -X POST \
+          http://lakekeeper:8181/management/v1/bootstrap \
+          -H 'Content-Type: application/json' \
+          -d '{"accept-terms-of-use": true}')
+        if [ "$$code" -ge 200 ] && [ "$$code" -lt 300 ]; then
+          echo "bootstrap: created (HTTP $$code)"
+        elif [ "$$code" = 400 ] && grep -q CatalogAlreadyBootstrapped /tmp/bootstrap.json; then
+          echo "bootstrap: already bootstrapped, nothing to do"
+        else
+          echo "bootstrap: unexpected HTTP $$code" >&2
+          cat /tmp/bootstrap.json >&2
+          exit 1
+        fi
 
   # Warehouse init: creates the "balt" warehouse on the S3 bucket.
+  # Idempotent the same way: with persisted volumes the warehouse already
+  # exists and the POST answers 400 CreateWarehouseStorageProfileOverlap.
   lakekeeper-init-warehouse:
     image: curlimages/curl:latest
     restart: "no"
+    entrypoint: ["/bin/sh", "-c"]
     depends_on:
       lakekeeper-bootstrap:
         condition: service_completed_successfully
     command:
-      - -fS
-      - -X
-      - POST
-      - http://lakekeeper:8181/management/v1/warehouse
-      - -H
-      - "Content-Type: application/json"
-      - --data
       - |
+        set -e
+        payload=$$(cat <<'JSON'
         {
           "warehouse-name": "balt",
           "project-id": "00000000-0000-0000-0000-000000000000",
@@ -159,6 +172,87 @@ services:
             "secret-access-key": "balt-secret-password"
           }
         }
+        JSON
+        )
+        code=$$(curl -sS -o /tmp/warehouse.json -w '%{http_code}' -X POST \
+          http://lakekeeper:8181/management/v1/warehouse \
+          -H 'Content-Type: application/json' \
+          -d "$$payload")
+        if [ "$$code" -ge 200 ] && [ "$$code" -lt 300 ]; then
+          echo "warehouse: created (HTTP $$code)"
+        elif [ "$$code" = 400 ] && grep -q CreateWarehouseStorageProfileOverlap /tmp/warehouse.json; then
+          echo "warehouse: already exists, nothing to do"
+        else
+          echo "warehouse: unexpected HTTP $$code" >&2
+          cat /tmp/warehouse.json >&2
+          exit 1
+        fi
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: mysql-root
+      MYSQL_DATABASE: balt
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-pmysql-root"]
+      interval: 2s
+      timeout: 10s
+      retries: 30
+      start_period: 20s
+    volumes:
+      - mysqldata:/var/lib/mysql
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.8
+    environment:
+      CLICKHOUSE_USER: balt
+      CLICKHOUSE_PASSWORD: balt
+      CLICKHOUSE_DB: balt
+    ports:
+      # Native 9000 is already Silo's host port; the tests speak HTTP (8123).
+      - "8123:8123"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "clickhouse-client",
+          "--user",
+          "balt",
+          "--password",
+          "balt",
+          "--query",
+          "SELECT 1",
+        ]
+      interval: 2s
+      timeout: 10s
+      retries: 30
+      start_period: 10s
+    volumes:
+      - chdata:/var/lib/clickhouse
+
+  polaris:
+    image: apache/polaris:1.10.0
+    ports:
+      - "8281:8181"  # Iceberg REST API (8181 is Lakekeeper's host port)
+      - "8282:8182"  # management API + health
+    environment:
+      AWS_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: balt-admin
+      AWS_SECRET_ACCESS_KEY: balt-secret-password
+      AWS_ENDPOINT_URL: http://172.30.50.10:9000
+      POLARIS_BOOTSTRAP_CREDENTIALS: POLARIS,root,balt-root-secret
+      quarkus.otel.sdk.disabled: "true"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8182/q/health"]
+      interval: 2s
+      timeout: 10s
+      retries: 30
+      start_period: 15s
+    depends_on:
+      silo:
+        condition: service_healthy
 
 networks:
   default:
@@ -169,3 +263,5 @@ networks:
 volumes:
   pgdata:
   silodata:
+  mysqldata:
+  chdata:

@@ -94,11 +94,15 @@ integration stack.
 ## Integration stack
 
 ```bash
-docker compose -f compose.integration.yaml up -d
-# ready once migrate + bootstrap + warehouse init completed:
+docker compose -f integration.compose.yaml up -d
+# ready once migrate + bootstrap + warehouse init completed (this also covers
+# bucket creation), then once every new service answers its health endpoint:
 until curl -fsS http://localhost:8181/management/v1/warehouse | grep -q '"name":"balt"'; do sleep 2; done
+until curl -fsS http://localhost:8282/q/health >/dev/null 2>&1; do sleep 2; done      # Polaris
+until curl -fsS http://localhost:8123/ping >/dev/null 2>&1; do sleep 2; done          # ClickHouse
+until python3 -c "import socket; socket.create_connection(('127.0.0.1', 3306), 2).close()" 2>/dev/null; do sleep 2; done  # MySQL
 pytest -m integration
-docker compose -f compose.integration.yaml down -v
+docker compose -f integration.compose.yaml down -v
 ```
 
 Or `mise run integration`. What the stack runs is described in

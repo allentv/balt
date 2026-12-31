@@ -21,7 +21,7 @@ Every example reads the same Postgres source from the local integration stack â€
 no cloud accounts, no API keys:
 
 ```bash
-docker compose -f compose.integration.yaml up -d
+docker compose -f integration.compose.yaml up -d
 export BALT_POSTGRES_DSN="host=localhost port=5432 user=postgres password=postgres dbname=postgres"
 ```
 

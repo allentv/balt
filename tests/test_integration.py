@@ -1,20 +1,22 @@
-"""Integration tests against compose.integration.yaml.
+"""Integration tests against integration.compose.yaml.
 
-Stack under test: Postgres 17 (source), Silo (S3-compatible object store with
-bucket init), Lakekeeper (Iceberg REST: migrate, server, bootstrap, warehouse).
+ Stack under test: Postgres 17 (source and writer target), Silo (S3-compatible
+ object store with bucket init), Lakekeeper and Apache Polaris (two Iceberg
+ REST catalogs), MySQL 8.4 and ClickHouse (live writer/connector targets).
+ Readiness polling lives in mise.toml / ci.yml — bring the stack up, wait for
+ every poll, then:
 
-    docker compose -f compose.integration.yaml up -d
-    # ready once the "balt" warehouse exists (migrate + bootstrap + init done):
-    until curl -fsS localhost:8181/management/v1/warehouse | grep -q balt; do sleep 2; done
-    pytest -m integration
+     pytest -m integration
 """
 
 import json
 import os
 from datetime import UTC, date, datetime
+from functools import cache
 from pathlib import Path
 from typing import Any
-from urllib.request import urlopen
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
 
 import pyarrow as pa
 import pyarrow.fs
@@ -35,12 +37,25 @@ pytestmark = pytest.mark.integration
 os.environ.setdefault("AWS_EC2_METADATA_DISABLED", "true")
 
 
-# One endpoint for every vantage point (see compose.integration.yaml).
+# One endpoint for every vantage point (see integration.compose.yaml).
 S3_ENDPOINT = "http://172.30.50.10:9000"
 S3_BUCKET_URI = "s3://balt"
 LAKEKEEPER_CATALOG = "http://localhost:8181/catalog"
 LAKEKEEPER_MGMT = "http://localhost:8181/management/v1"
 PG_CONNECTION = "host=localhost port=5432 user=postgres password=postgres dbname=postgres"
+PG_DSN = "postgresql://postgres:postgres@localhost:5432/postgres"
+MYSQL_DSN = "mysql://root:mysql-root@localhost:3306/balt"
+MYSQL_ADMIN: dict[str, Any] = {
+    "host": "localhost",
+    "user": "root",
+    "password": "mysql-root",
+    "database": "balt",
+}
+CLICKHOUSE_DSN = "clickhouse://balt:balt@localhost:8123/balt"
+POLARIS_CATALOG_URI = "http://localhost:8281/api/catalog"
+POLARIS_MGMT = "http://localhost:8281/api/management/v1"
+POLARIS_WAREHOUSE = "balt_polaris"
+POLARIS_CATALOG_ROLE = "balt_test_role"
 
 SCHEMA = pa.schema(
     [
@@ -256,6 +271,78 @@ def test_postgres_connector_live_extraction(tmp_path: Path) -> None:
     assert pyarrow.parquet.read_table(out).num_rows == 3
 
 
+def test_postgres_writer_live_load() -> None:
+    """write_postgres against the real compose source: all three write modes."""
+    psycopg = pytest.importorskip("psycopg")
+    from balt.writers.postgres import write_postgres
+
+    def _rows(relation: str) -> list[tuple[Any, ...]]:
+        with psycopg.connect(PG_DSN, autocommit=True) as connection:
+            with connection.cursor() as cursor:
+                cursor.execute(f"SELECT id, event_date, event_ts, payload FROM {relation} ORDER BY id")
+                return list(cursor.fetchall())
+
+    with psycopg.connect(PG_DSN, autocommit=True) as connection:
+        connection.execute("CREATE SCHEMA IF NOT EXISTS balt_data")
+        connection.execute("DROP TABLE IF EXISTS balt_data.writer_events")
+        connection.execute("DROP TABLE IF EXISTS balt_data.writer_events_merge")
+
+    append_spec = StreamSpec(name="events", schema=SCHEMA, write_mode="append")
+    overwrite_spec = StreamSpec(
+        name="events", schema=SCHEMA, write_mode="overwrite_partition", partition_by=("event_date",)
+    )
+    merge_spec = StreamSpec(name="events", schema=SCHEMA, write_mode="merge", primary_key=("id",))
+
+    # (a) unpartitioned append creates the table from the declared schema
+    write_postgres(
+        append_spec,
+        _RowsConnector(SEED_ROWS).extract("events", WIDE_WINDOW),
+        dsn=PG_DSN,
+        table="balt_data.writer_events",
+    )
+    seeded = _rows("balt_data.writer_events")
+    assert [(row[0], row[3]) for row in seeded] == [(1, "one"), (2, "two"), (3, "three")]
+
+    # (b) partitioned overwrite: day-01 replaced, day-02 untouched
+    write_postgres(
+        overwrite_spec,
+        _RowsConnector(DAY1_RELOAD_ROWS).extract("events", WIDE_WINDOW),
+        dsn=PG_DSN,
+        table="balt_data.writer_events",
+    )
+    rows = _rows("balt_data.writer_events")
+    assert rows == [
+        (1, date(2026, 1, 1), datetime(2026, 1, 1, 10, 30, tzinfo=UTC), "one-updated"),
+        (3, date(2026, 1, 2), datetime(2026, 1, 2, 10, 0, tzinfo=UTC), "three"),
+        (4, date(2026, 1, 1), datetime(2026, 1, 1, 11, 30, tzinfo=UTC), "four"),
+    ]
+
+    # (c) idempotent rerun of the same window/load
+    write_postgres(
+        overwrite_spec,
+        _RowsConnector(DAY1_RELOAD_ROWS).extract("events", WIDE_WINDOW),
+        dsn=PG_DSN,
+        table="balt_data.writer_events",
+    )
+    assert _rows("balt_data.writer_events") == rows
+
+    # (d) merge on a PRIMARY KEY table (the constraint is emitted iff merge)
+    write_postgres(
+        merge_spec,
+        _RowsConnector(SEED_ROWS).extract("events", WIDE_WINDOW),
+        dsn=PG_DSN,
+        table="balt_data.writer_events_merge",
+    )
+    write_postgres(
+        merge_spec,
+        _RowsConnector(MERGE_ROWS).extract("events", WIDE_WINDOW),
+        dsn=PG_DSN,
+        table="balt_data.writer_events_merge",
+    )
+    merged = {row[0]: row[3] for row in _rows("balt_data.writer_events_merge")}
+    assert merged == {1: "one-merged", 2: "two", 3: "three", 5: "five"}
+
+
 def test_file_writers_roundtrip(tmp_path: Path) -> None:
     duckdb = pytest.importorskip("duckdb")
     connector = _RowsConnector(SEED_ROWS)
@@ -359,16 +446,126 @@ def _lakekeeper_config() -> dict[str, str]:
     }
 
 
-def test_iceberg_lakekeeper_append_partition_overwrite_and_merge() -> None:
+def _polaris_token() -> str:
+    """OAuth token for Polaris's static bootstrap principal (root)."""
+    request = Request(
+        f"{POLARIS_CATALOG_URI}/v1/oauth/tokens",
+        data=(
+            "grant_type=client_credentials&client_id=root"
+            "&client_secret=balt-root-secret&scope=PRINCIPAL_ROLE:ALL"
+        ).encode("ascii"),
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+        method="POST",
+    )
+    with urlopen(request, timeout=30) as response:
+        return str(json.loads(response.read().decode("utf-8"))["access_token"])
+
+
+def _polaris_mgmt(method: str, path: str, payload: dict[str, Any] | None, token: str) -> int:
+    """One Polaris management-API call; return the status instead of raising."""
+    request = Request(
+        f"{POLARIS_MGMT}{path}",
+        data=json.dumps(payload).encode("utf-8") if payload is not None else None,
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/json",
+            "Polaris-Realm": "POLARIS",
+        },
+        method=method,
+    )
+    try:
+        with urlopen(request, timeout=30) as response:
+            return response.status
+    except HTTPError as exc:
+        return exc.code
+
+
+@cache
+def _polaris_config() -> dict[str, str]:
+    """Create the Polaris catalog if needed and return its pyiceberg config.
+
+    Polaris runs an in-memory metastore, so each container starts empty and
+    this bootstraps once per test process. Repeats against a live container
+    stay safe: catalog existence is checked with GET first, and the role,
+    grant, and role-link calls answer 201 even when already in place.
+    """
+    token = _polaris_token()
+    status = _polaris_mgmt("GET", f"/catalogs/{POLARIS_WAREHOUSE}", None, token)
+    if status == 404:
+        status = _polaris_mgmt(
+            "POST",
+            "/catalogs",
+            {
+                "name": POLARIS_WAREHOUSE,
+                "type": "INTERNAL",
+                "properties": {"default-base-location": f"{S3_BUCKET_URI}/polaris"},
+                "storageConfigInfo": {
+                    "storageType": "S3",
+                    "allowedLocations": [S3_BUCKET_URI],
+                    "endpoint": S3_ENDPOINT,
+                    "endpointInternal": S3_ENDPOINT,
+                    "pathStyleAccess": True,
+                    "region": "us-east-1",
+                },
+            },
+            token,
+        )
+    assert status in (200, 201), f"Polaris catalog bootstrap failed: HTTP {status}"
+
+    # Root is a service principal, not a catalog principal: bind a catalog role
+    # holding CATALOG_MANAGE_CONTENT into its activated service_admin role —
+    # the same grant dance the upstream quickstart performs for its user.
+    role: dict[str, Any] = {"catalogRole": {"name": POLARIS_CATALOG_ROLE, "properties": {}}}
+    status = _polaris_mgmt("POST", f"/catalogs/{POLARIS_WAREHOUSE}/catalog-roles", role, token)
+    assert status in (201, 409), f"creating Polaris catalog role failed: HTTP {status}"
+    status = _polaris_mgmt(
+        "PUT",
+        f"/catalogs/{POLARIS_WAREHOUSE}/catalog-roles/{POLARIS_CATALOG_ROLE}/grants",
+        {"type": "catalog", "privilege": "CATALOG_MANAGE_CONTENT"},
+        token,
+    )
+    assert status in (200, 201), f"granting Polaris catalog privilege failed: HTTP {status}"
+    status = _polaris_mgmt(
+        "PUT",
+        f"/principal-roles/service_admin/catalog-roles/{POLARIS_WAREHOUSE}",
+        role,
+        token,
+    )
+    assert status in (200, 201), f"binding Polaris catalog role failed: HTTP {status}"
+    return {
+        "type": "rest",
+        "uri": POLARIS_CATALOG_URI,
+        "warehouse": POLARIS_WAREHOUSE,
+        "credential": "root:balt-root-secret",
+        "scope": "PRINCIPAL_ROLE:ALL",
+        "oauth2-server-uri": f"{POLARIS_CATALOG_URI}/v1/oauth/tokens",
+        "s3.endpoint": S3_ENDPOINT,
+        "s3.access-key-id": "balt-admin",
+        "s3.secret-access-key": "balt-secret-password",
+        "s3.region": "us-east-1",
+        "s3.path-style-access": "true",
+    }
+
+
+def _iceberg_catalog_config(catalog_key: str) -> tuple[str, dict[str, str]]:
+    """`(catalog_name, catalog_config)` for one of the stack's Iceberg REST catalogs."""
+    if catalog_key == "lakekeeper":
+        return "lakekeeper", _lakekeeper_config()
+    return "polaris", _polaris_config()
+
+
+@pytest.mark.parametrize("catalog_key", ["lakekeeper", "polaris"])
+def test_iceberg_append_partition_overwrite_and_merge(catalog_key: str) -> None:
+    """write_iceberg's append/partition-overwrite/merge contract on both catalogs."""
     pytest.importorskip("pyiceberg")
     from balt.writers.iceberg import write_iceberg
 
-    config = _lakekeeper_config()
+    catalog_name, config = _iceberg_catalog_config(catalog_key)
     namespace = "balt_test"
 
     from pyiceberg.catalog import load_catalog
 
-    catalog = load_catalog("lakekeeper", **config)
+    catalog = load_catalog(catalog_name, **config)
     if not catalog.namespace_exists(namespace):
         catalog.create_namespace(namespace)
 
@@ -395,7 +592,7 @@ def test_iceberg_lakekeeper_append_partition_overwrite_and_merge() -> None:
         overwrite_spec,
         _RowsConnector(SEED_ROWS).extract("events", WIDE_WINDOW),
         table=parts,
-        catalog_name="lakekeeper",
+        catalog_name=catalog_name,
         catalog_config=config,
     )
     assert [row["id"] for row in _scan(parts)] == [1, 2, 3]
@@ -404,7 +601,7 @@ def test_iceberg_lakekeeper_append_partition_overwrite_and_merge() -> None:
         overwrite_spec,
         _RowsConnector(DAY1_RELOAD_ROWS).extract("events", WIDE_WINDOW),
         table=parts,
-        catalog_name="lakekeeper",
+        catalog_name=catalog_name,
         catalog_config=config,
     )
     rows = _scan(parts)
@@ -415,7 +612,7 @@ def test_iceberg_lakekeeper_append_partition_overwrite_and_merge() -> None:
         overwrite_spec,
         _RowsConnector(DAY1_RELOAD_ROWS).extract("events", WIDE_WINDOW),
         table=parts,
-        catalog_name="lakekeeper",
+        catalog_name=catalog_name,
         catalog_config=config,
     )
     assert _scan(parts) == rows  # idempotent rerun
@@ -426,15 +623,311 @@ def test_iceberg_lakekeeper_append_partition_overwrite_and_merge() -> None:
         overwrite_spec,
         _RowsConnector(SEED_ROWS).extract("events", WIDE_WINDOW),
         table=merge_table,
-        catalog_name="lakekeeper",
+        catalog_name=catalog_name,
         catalog_config=config,
     )
     write_iceberg(
         merge_spec,
         _RowsConnector(MERGE_ROWS).extract("events", WIDE_WINDOW),
         table=merge_table,
-        catalog_name="lakekeeper",
+        catalog_name=catalog_name,
         catalog_config=config,
     )
     merged = {row["id"]: row["payload"] for row in _scan(merge_table)}
+    assert merged == {1: "one-merged", 2: "two", 3: "three", 5: "five"}
+
+
+@pytest.mark.parametrize("catalog_key", ["lakekeeper", "polaris"])
+def test_iceberg_connector_live_extraction(catalog_key: str) -> None:
+    """The shipped IcebergConnector reads back what write_iceberg wrote, on both catalogs."""
+    pytest.importorskip("pyiceberg")
+    from balt.connectors.iceberg import IcebergConnector, IcebergStream
+    from balt.writers.iceberg import write_iceberg
+
+    catalog_name, config = _iceberg_catalog_config(catalog_key)
+    namespace = "balt_test"
+
+    from pyiceberg.catalog import load_catalog
+
+    catalog = load_catalog(catalog_name, **config)
+    if not catalog.namespace_exists(namespace):
+        catalog.create_namespace(namespace)
+
+    ident = f"{namespace}.events_extract"
+    if catalog.table_exists(ident):
+        catalog.drop_table(ident)
+    write_iceberg(
+        StreamSpec(
+            name="events",
+            schema=SCHEMA,
+            write_mode="overwrite_partition",
+            partition_by=("event_date",),
+        ),
+        _RowsConnector(SEED_ROWS).extract("events", WIDE_WINDOW),
+        table=ident,
+        catalog_name=catalog_name,
+        catalog_config=config,
+    )
+
+    connector = IcebergConnector(
+        catalog_name,
+        config,
+        streams=(
+            IcebergStream(
+                spec=StreamSpec(name="events", schema=SCHEMA, partition_by=("event_date",)),
+                table=ident,
+                time_column="event_ts",
+            ),
+        ),
+    )
+    counts = assert_connector_contract(connector, WIDE_WINDOW)
+    assert counts == {"events": 3}
+
+    empty = ExtractWindow(
+        start=datetime(2026, 2, 1, tzinfo=UTC),
+        end=datetime(2026, 2, 2, tzinfo=UTC),
+        partition_column="event_date",
+    )
+    assert assert_connector_contract(connector, empty) == {"events": 0}
+
+    # re-extraction of an unchanged window is deterministic (same snapshot)
+    first = pa.Table.from_batches(list(connector.extract("events", WIDE_WINDOW)))
+    second = pa.Table.from_batches(list(connector.extract("events", WIDE_WINDOW)))
+    assert first.equals(second)
+
+
+def test_mysql_connector_live_extraction() -> None:
+    """The shipped MySQLConnector against the real compose server."""
+    pymysql = pytest.importorskip("pymysql")
+    from balt.connectors.mysql import MySQLConnector, MySQLStream
+
+    with pymysql.connect(**MYSQL_ADMIN, autocommit=True) as connection:
+        with connection.cursor() as cursor:
+            cursor.execute("DROP TABLE IF EXISTS balt_events")
+            cursor.execute(
+                "CREATE TABLE balt_events ("
+                "id BIGINT NOT NULL, event_date DATE NOT NULL, "
+                "event_ts DATETIME(6) NOT NULL, payload TEXT)"
+            )
+            cursor.executemany(
+                "INSERT INTO balt_events VALUES (%s, %s, %s, %s)",
+                [
+                    (1, date(2026, 1, 1), datetime(2026, 1, 1, 10, 15), "alpha"),
+                    (2, date(2026, 1, 1), datetime(2026, 1, 1, 10, 45), "beta"),
+                    (3, date(2026, 1, 1), datetime(2026, 1, 1, 11, 30), "gamma"),
+                    (4, date(2026, 1, 1), datetime(2026, 1, 1, 13, 0), "outside-window"),
+                ],
+            )
+
+    connector = MySQLConnector(
+        MYSQL_DSN,
+        streams=(
+            MySQLStream(
+                spec=StreamSpec(name="events", schema=SCHEMA, partition_by=("event_date",)),
+                relation="balt.balt_events",
+                time_column="event_ts",
+            ),
+        ),
+    )
+    counts = assert_connector_contract(connector, WINDOW)
+    assert counts == {"events": 3}  # the 13:00 row is outside [10:00, 12:00)
+
+    empty = ExtractWindow(
+        start=datetime(2026, 1, 1, 14, tzinfo=UTC),
+        end=datetime(2026, 1, 1, 15, tzinfo=UTC),
+        partition_column="event_date",
+    )
+    assert assert_connector_contract(connector, empty) == {"events": 0}
+
+
+def test_mysql_writer_live_load() -> None:
+    """write_mysql against the real compose server: all three write modes."""
+    pymysql = pytest.importorskip("pymysql")
+    from balt.writers.mysql import write_mysql
+
+    table = "writer_events"
+    merge_table = "writer_events_merge"
+
+    def _rows(relation: str) -> list[tuple[Any, ...]]:
+        with pymysql.connect(**MYSQL_ADMIN, autocommit=True) as connection:
+            with connection.cursor() as cursor:
+                cursor.execute(f"SELECT id, event_date, event_ts, payload FROM {relation} ORDER BY id")
+                return list(cursor.fetchall())
+
+    with pymysql.connect(**MYSQL_ADMIN, autocommit=True) as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(f"DROP TABLE IF EXISTS {table}")
+            cursor.execute(f"DROP TABLE IF EXISTS {merge_table}")
+
+    append_spec = StreamSpec(name="events", schema=SCHEMA, write_mode="append")
+    overwrite_spec = StreamSpec(
+        name="events", schema=SCHEMA, write_mode="overwrite_partition", partition_by=("event_date",)
+    )
+    merge_spec = StreamSpec(name="events", schema=SCHEMA, write_mode="merge", primary_key=("id",))
+
+    # (a) unpartitioned append creates the table from the declared schema
+    write_mysql(
+        append_spec,
+        _RowsConnector(SEED_ROWS).extract("events", WIDE_WINDOW),
+        dsn=MYSQL_DSN,
+        table=table,
+    )
+    assert [(row[0], row[3]) for row in _rows(table)] == [(1, "one"), (2, "two"), (3, "three")]
+
+    # (b) partitioned overwrite: day-01 replaced, day-02 untouched
+    write_mysql(
+        overwrite_spec,
+        _RowsConnector(DAY1_RELOAD_ROWS).extract("events", WIDE_WINDOW),
+        dsn=MYSQL_DSN,
+        table=table,
+    )
+    rows = _rows(table)
+    assert rows == [
+        (1, date(2026, 1, 1), datetime(2026, 1, 1, 10, 30), "one-updated"),
+        (3, date(2026, 1, 2), datetime(2026, 1, 2, 10, 0), "three"),
+        (4, date(2026, 1, 1), datetime(2026, 1, 1, 11, 30), "four"),
+    ]
+
+    # (c) idempotent rerun of the same window/load
+    write_mysql(
+        overwrite_spec,
+        _RowsConnector(DAY1_RELOAD_ROWS).extract("events", WIDE_WINDOW),
+        dsn=MYSQL_DSN,
+        table=table,
+    )
+    assert _rows(table) == rows
+
+    # (d) merge on a PRIMARY KEY table (the constraint is emitted iff merge)
+    write_mysql(
+        merge_spec,
+        _RowsConnector(SEED_ROWS).extract("events", WIDE_WINDOW),
+        dsn=MYSQL_DSN,
+        table=merge_table,
+    )
+    write_mysql(
+        merge_spec,
+        _RowsConnector(MERGE_ROWS).extract("events", WIDE_WINDOW),
+        dsn=MYSQL_DSN,
+        table=merge_table,
+    )
+    merged = {row[0]: row[3] for row in _rows(merge_table)}
+    assert merged == {1: "one-merged", 2: "two", 3: "three", 5: "five"}
+
+
+def test_clickhouse_connector_live_extraction() -> None:
+    """The shipped ClickHouseConnector against the real compose server."""
+    clickhouse_connect = pytest.importorskip("clickhouse_connect")
+    from balt.connectors.clickhouse import ClickHouseConnector, ClickHouseStream
+
+    client = clickhouse_connect.get_client(dsn=CLICKHOUSE_DSN)
+    client.command("DROP TABLE IF EXISTS balt_events")
+    client.command(
+        "CREATE TABLE balt_events ("
+        "id Int64, event_date Date, event_ts DateTime64(6, 'UTC'), payload String)"
+        " ENGINE = MergeTree ORDER BY id"
+    )
+    client.insert(
+        "balt_events",
+        [
+            [1, date(2026, 1, 1), datetime(2026, 1, 1, 10, 15, tzinfo=UTC), "alpha"],
+            [2, date(2026, 1, 1), datetime(2026, 1, 1, 10, 45, tzinfo=UTC), "beta"],
+            [3, date(2026, 1, 1), datetime(2026, 1, 1, 11, 30, tzinfo=UTC), "gamma"],
+            [4, date(2026, 1, 1), datetime(2026, 1, 1, 13, 0, tzinfo=UTC), "outside-window"],
+        ],
+        column_names=["id", "event_date", "event_ts", "payload"],
+    )
+
+    connector = ClickHouseConnector(
+        CLICKHOUSE_DSN,
+        streams=(
+            ClickHouseStream(
+                spec=StreamSpec(name="events", schema=SCHEMA, partition_by=("event_date",)),
+                relation="balt_events",
+                time_column="event_ts",
+            ),
+        ),
+    )
+    counts = assert_connector_contract(connector, WINDOW)
+    assert counts == {"events": 3}  # the 13:00 row is outside [10:00, 12:00)
+
+    empty = ExtractWindow(
+        start=datetime(2026, 1, 1, 14, tzinfo=UTC),
+        end=datetime(2026, 1, 1, 15, tzinfo=UTC),
+        partition_column="event_date",
+    )
+    assert assert_connector_contract(connector, empty) == {"events": 0}
+
+
+def test_clickhouse_writer_live_load() -> None:
+    """write_clickhouse against the real compose server: partition overwrite and merge."""
+    clickhouse_connect = pytest.importorskip("clickhouse_connect")
+    from balt.writers.clickhouse import write_clickhouse
+
+    parts = "writer_events_parts"
+    merge_table = "writer_events_merge"
+
+    def _rows(relation: str, *, final: bool = False) -> list[tuple[Any, ...]]:
+        client = clickhouse_connect.get_client(dsn=CLICKHOUSE_DSN)
+        suffix = " FINAL" if final else ""
+        result = client.query(
+            f"SELECT id, event_date, event_ts, payload FROM {relation}{suffix} ORDER BY id"
+        )
+        return [tuple(row) for row in result.result_rows]
+
+    client = clickhouse_connect.get_client(dsn=CLICKHOUSE_DSN)
+    client.command(f"DROP TABLE IF EXISTS {parts}")
+    client.command(f"DROP TABLE IF EXISTS {merge_table}")
+
+    overwrite_spec = StreamSpec(
+        name="events", schema=SCHEMA, write_mode="overwrite_partition", partition_by=("event_date",)
+    )
+    merge_spec = StreamSpec(name="events", schema=SCHEMA, write_mode="merge", primary_key=("id",))
+
+    # (a) partitioned overwrite creates the partitioned MergeTree table
+    write_clickhouse(
+        overwrite_spec,
+        _RowsConnector(SEED_ROWS).extract("events", WIDE_WINDOW),
+        dsn=CLICKHOUSE_DSN,
+        table=parts,
+    )
+    assert [(row[0], row[3]) for row in _rows(parts)] == [(1, "one"), (2, "two"), (3, "three")]
+
+    # (b) day-01 replaced via DROP PARTITION, day-02 untouched
+    write_clickhouse(
+        overwrite_spec,
+        _RowsConnector(DAY1_RELOAD_ROWS).extract("events", WIDE_WINDOW),
+        dsn=CLICKHOUSE_DSN,
+        table=parts,
+    )
+    rows = _rows(parts)
+    assert rows == [
+        (1, date(2026, 1, 1), datetime(2026, 1, 1, 10, 30), "one-updated"),
+        (3, date(2026, 1, 2), datetime(2026, 1, 2, 10, 0), "three"),
+        (4, date(2026, 1, 1), datetime(2026, 1, 1, 11, 30), "four"),
+    ]
+
+    # (c) idempotent rerun of the same window/load
+    write_clickhouse(
+        overwrite_spec,
+        _RowsConnector(DAY1_RELOAD_ROWS).extract("events", WIDE_WINDOW),
+        dsn=CLICKHOUSE_DSN,
+        table=parts,
+    )
+    assert _rows(parts) == rows
+
+    # (d) merge into ReplacingMergeTree (engine is fixed at creation); dedup is
+    # eventual, so the converged read uses FINAL
+    write_clickhouse(
+        merge_spec,
+        _RowsConnector(SEED_ROWS).extract("events", WIDE_WINDOW),
+        dsn=CLICKHOUSE_DSN,
+        table=merge_table,
+    )
+    write_clickhouse(
+        merge_spec,
+        _RowsConnector(MERGE_ROWS).extract("events", WIDE_WINDOW),
+        dsn=CLICKHOUSE_DSN,
+        table=merge_table,
+    )
+    merged = {row[0]: row[3] for row in _rows(merge_table, final=True)}
     assert merged == {1: "one-merged", 2: "two", 3: "three", 5: "five"}

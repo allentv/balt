@@ -96,7 +96,9 @@ there automatically.
   5. Schema drift: a source column added after the spec was declared leaves the
      stream unchanged; a declared column missing from the source raises with
      zero batches emitted (never NULL-filled).
-- Mark Docker Compose tests (Postgres 17, S3-compatible object store, and Lakekeeper) with @pytest.mark.integration so fast unit tests run standalone.
+- Mark Docker Compose tests (Postgres 17, an S3-compatible object store,
+  Lakekeeper, Apache Polaris, MySQL 8.4, and ClickHouse) with
+  @pytest.mark.integration so fast unit tests run standalone.
 - Before finishing any change, run and report exact results for:
 
   ```bash

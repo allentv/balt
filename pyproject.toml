@@ -107,5 +107,5 @@ project-includes = ["src/**/*.py", "tests/**/*.py"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 markers = [
-    "integration: requires the compose stack (docker compose -f compose.integration.yaml up -d)",
+    "integration: requires the compose stack (docker compose -f integration.compose.yaml up -d)",
 ]

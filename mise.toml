@@ -23,11 +23,15 @@ pytest -m "not integration"
 """
 
 [tasks.integration]
-description = "compose stack up, wait for the warehouse, run integration tests"
+description = "compose stack up, wait for every service, run integration tests"
 run = """
 set -e
-docker compose -f compose.integration.yaml up -d
+docker compose -f integration.compose.yaml up -d
+# warehouse exists (migrate + bootstrap + init) -> Lakekeeper and the bucket are ready
 until curl -fsS localhost:8181/management/v1/warehouse | grep -q balt; do sleep 2; done
+until curl -fsS localhost:8282/q/health >/dev/null 2>&1; do sleep 2; done
+until curl -fsS localhost:8123/ping >/dev/null 2>&1; do sleep 2; done
+until python3 -c "import socket; socket.create_connection(('127.0.0.1', 3306), 2).close()" 2>/dev/null; do sleep 2; done
 pytest -m integration
 """
 

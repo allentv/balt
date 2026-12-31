@@ -30,18 +30,24 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2
       - name: Install (core + optional writers + dev tools)
         run: uv sync --all-extras
-      - name: Start compose stack (Postgres 17 + S3 store + Lakekeeper)
+      - name: Start compose stack (Postgres, S3 store, two Iceberg catalogs, MySQL, ClickHouse)
         # --wait is unusable here: the one-shot init services exit 0, which
-        # compose reports as failure. Poll the real deliverable instead: the
-        # "balt" warehouse only exists once migrate + bootstrap + init finished.
+        # compose reports as failure. Poll the real deliverables instead: the
+        # "balt" warehouse exists once migrate + bootstrap + init finished, and
+        # Polaris/MySQL/ClickHouse answer on their own health endpoints.
         run: |
-          docker compose -f compose.integration.yaml up -d
-          timeout 300 bash -c 'until curl -fsS http://localhost:8181/management/v1/warehouse 2>/dev/null | grep -q "\"name\":\"balt\""; do sleep 2; done'
+          docker compose -f integration.compose.yaml up -d
+          timeout 300 bash -c '
+            until curl -fsS http://localhost:8181/management/v1/warehouse 2>/dev/null | grep -q "\"name\":\"balt\""; do sleep 2; done
+            until curl -fsS http://localhost:8282/q/health >/dev/null 2>&1; do sleep 2; done
+            until curl -fsS http://localhost:8123/ping >/dev/null 2>&1; do sleep 2; done
+            until python3 -c "import socket; socket.create_connection((\"127.0.0.1\", 3306), 2).close()" 2>/dev/null; do sleep 2; done
+          '
       - name: Integration tests
         run: uv run pytest -m integration
       - name: Dump compose logs
         if: failure()
-        run: docker compose -f compose.integration.yaml logs
+        run: docker compose -f integration.compose.yaml logs
       - name: Tear down compose stack
         if: always()
-        run: docker compose -f compose.integration.yaml down -v
+        run: docker compose -f integration.compose.yaml down -v
