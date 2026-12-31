@@ -12,7 +12,7 @@ a small Python package that your existing orchestrator already runs.
 
 :::warning Work in progress
 balt is under active pre-1.0 development and is not production-ready. The API
-and the BALT 0.2 specification may change without notice.
+and the BALT 0.4 specification may change without notice.
 :::
 
 ## How it works

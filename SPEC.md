@@ -22,10 +22,10 @@ be interpreted as described in RFC 2119.
 
 1.4 An `ExtractResult` MUST be either:
 
-    - an `Iterator[pa.RecordBatch]`, or
-    - an `ArrowStreamExportable`: an object exposing
-      `__arrow_c_stream__(requested_schema: object | None = None) -> object`
-      (the Arrow PyCapsule Interface).
+- an `Iterator[pa.RecordBatch]`, or
+- an `ArrowStreamExportable`: an object exposing
+  `__arrow_c_stream__(requested_schema: object | None = None) -> object`
+  (the Arrow PyCapsule Interface).
 
 1.5 Consumers MUST accept both forms through `as_batch_reader(spec, result)`,
     which adapts PyCapsule exporters with `pa.RecordBatchReader.from_stream`
@@ -43,12 +43,12 @@ be interpreted as described in RFC 2119.
 
 2.1 A connector MUST structurally implement the `Connector` protocol:
 
-    - `name: str`
-    - `streams() -> tuple[StreamSpec, ...]`
-    - `extract(stream: str, window: ExtractWindow) -> ExtractResult`
+- `name: str`
+- `streams() -> tuple[StreamSpec, ...]`
+- `extract(stream: str, window: ExtractWindow) -> ExtractResult`
 
-    No base class and no global plugin registry are defined; conformance is
-    structural.
+No base class and no global plugin registry are defined; conformance is
+structural.
 
 2.2 `streams()` MUST return at least one stream, and stream names MUST be
     unique within a connector.

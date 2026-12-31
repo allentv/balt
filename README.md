@@ -6,7 +6,7 @@
 [![License](https://img.shields.io/github/license/allentv/balt)](https://github.com/allentv/balt/blob/main/LICENSE)
 
 > ⚠️ **Work in progress** — balt is under active pre-1.0 development and is
-> not production-ready. The API and the BALT 0.2 specification may change
+> not production-ready. The API and the BALT 0.4 specification may change
 > without notice.
 
 **Bounded Arrow Loading Transport — a thin Apache 2.0 connector contract for loading external sources into Iceberg and Delta from Airflow, with no Fivetran or Airbyte server required.**
@@ -143,7 +143,7 @@ integration stack.
 - [ARCHITECTURE.md](ARCHITECTURE.md) — data flow, connector guide, writer
   internals, Airflow on Kubernetes, connector testing, integration stack,
   release process
-- [SPEC.md](SPEC.md) — normative BALT 0.2 specification (RFC 2119)
+- [SPEC.md](SPEC.md) — normative BALT 0.4 specification (RFC 2119)
 - [AGENTS.md](AGENTS.md) — contributor and AI-agent rules: verification gates,
   the five-case connector checklist, the OpenSpec change workflow
 
