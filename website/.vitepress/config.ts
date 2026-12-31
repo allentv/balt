@@ -32,6 +32,20 @@ export default withMermaid(
   lastUpdated: true,
   // The world is light-only (see theme/style.css); drop the appearance toggle.
   appearance: false,
+  // The default theme's fonts.css emits an Inter @font-face set; this world
+  // loads IBM Plex Sans/Mono and Source Serif 4 from the head links, so drop
+  // the file from the bundle — nothing may resolve to Inter.
+  vite: {
+    plugins: [
+      {
+        name: 'balt:drop-default-webfonts',
+        enforce: 'pre',
+        transform(_code: string, id: string) {
+          if (/[\\/]fonts\.css(?:\?|$)/.test(id)) return ''
+        },
+      },
+    ],
+  },
   head: [
     ['link', {rel: 'preconnect', href: 'https://fonts.googleapis.com'}],
     [
@@ -114,6 +128,12 @@ export default withMermaid(
       ],
     },
     search: {provider: 'local'},
+    notFound: {
+      title: 'Page not found',
+      quote: 'No card is filed under this address.',
+      linkLabel: 'back to the lobby',
+      linkText: 'Back to the lobby',
+    },
     editLink: {pattern: `${REPO}/edit/main/:path`, text: 'Edit this page on GitHub'},
     outline: {level: [2, 3], label: 'On this page'},
     lastUpdatedText: 'Updated',

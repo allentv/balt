@@ -5,6 +5,8 @@ description: Install balt, extract GitHub issues to Parquet, then load the same 
 
 # Quickstart
 
+<section class="step">
+
 ## Install
 
 ```bash
@@ -13,6 +15,10 @@ pip install "balt-etl"
 
 The core install covers the 64 standard-library HTTP connectors plus the
 Parquet, CSV, JSONL, and SQLite writers — no destination SDKs required.
+
+</section>
+
+<section class="step">
 
 ## GitHub to Parquet
 
@@ -53,6 +59,10 @@ Because the `issues` stream declares `partition_by=("event_date",)`, the
 output under `out/issues/` is hive-partitioned by date. The same signature
 applies to `write_csv(spec, result, path)` and `write_jsonl(spec, result,
 path)`.
+
+</section>
+
+<section class="step">
 
 ## Iceberg
 
@@ -100,6 +110,8 @@ write_iceberg(
 
 Load modes (append, `overwrite_partition`, `merge`), partitioning, and other
 catalog configs are documented per writer.
+
+</section>
 
 ## Next steps
 

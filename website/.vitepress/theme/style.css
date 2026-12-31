@@ -99,7 +99,9 @@
   --vp-shadow-4: none;
   --vp-shadow-5: none;
 
-  --vp-font-family-base: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  /* Chrome face = the world's sans; .vp-doc redeclares Source Serif 4 for the
+     reading column, so nothing resolves to VitePress's default Inter. */
+  --vp-font-family-base: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
   --vp-font-family-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace;
 }
 
@@ -218,7 +220,8 @@ html.dark {
   border-bottom: none;
   border-radius: 3px 3px 0 0;
   padding: 5px 9px;
-  margin: 10px 10px 0;
+  /* tab box lands on the item-text column (link border 1px + this 1px) */
+  margin: 10px 10px 0 1px;
 }
 
 .VPSidebarItem.level-0 > .item .text {
@@ -226,7 +229,8 @@ html.dark {
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #6B6154;
+  /* ink, not muted: an 11px label sits below the muted token's >=14px floor */
+  color: #1E1A14;
 }
 
 .VPSidebarItem.level-0.is-active > .item .text {
@@ -240,6 +244,11 @@ html.dark {
   border: 1px solid transparent;
   border-radius: 3px;
   transition: transform 0.15s ease-out, background-color 0.15s ease-out;
+}
+
+/* item text hangs at the same x as the group tab's text */
+.VPSidebar .link .text {
+  padding-left: 10px;
 }
 
 .VPSidebar .link:hover {
@@ -352,10 +361,17 @@ html.dark {
   border: none;
   border-bottom: 1px solid #D8CDB6;
   padding: 0.55em 0.75em;
+  /* DESIGN.md: tables are IBM Plex Mono (tabular-nums inherits from table) */
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
 }
 
 .vp-doc tbody tr:nth-child(even) td {
   background: rgba(30, 26, 20, 0.03);
+}
+
+/* Extra cells hold one install token — never split it mid-token */
+table.catalog code.pkg {
+  white-space: nowrap;
 }
 
 /* ---------- code: typed cards ---------- */
@@ -401,50 +417,19 @@ div[class*='language-'] .copy:hover {
   color: #1E1A14;
 }
 
-/* monochrome + oxblood syntax: manuscript ink on warm paper */
-.vp-code .token.comment,
-.vp-code .token.prolog,
-.vp-code .token.doctype,
-.vp-code .token.cdata {
+/* manuscript ink on warm paper: shiki colors tokens with inline --shiki-light
+   vars, so the three github-light values that miss 4.5:1 on the code ground
+   (#F4EDDD) are remapped to the palette — keyword/variable reds to oxblood
+   (7.1:1), comment gray to muted ink (5.2:1). The rest already clear the bar
+   (>=5.4:1). */
+div[class*='language-'] .vp-code span[style*='#D73A49'],
+div[class*='language-'] .vp-code span[style*='#E36209'] {
+  color: #8C2F26;
+}
+
+div[class*='language-'] .vp-code span[style*='#6A737D'] {
   color: #6B6154;
   font-style: italic;
-}
-
-.vp-code .token.keyword,
-.vp-code .token.atrule,
-.vp-code .token.selector,
-.vp-code .token.tag,
-.vp-code .token.attr-name {
-  color: #8C2F26;
-}
-
-.vp-code .token.string,
-.vp-code .token.char,
-.vp-code .token.attr-value,
-.vp-code .token.regex {
-  color: #6B6154;
-}
-
-.vp-code .token.number,
-.vp-code .token.boolean,
-.vp-code .token.constant,
-.vp-code .token.symbol,
-.vp-code .token.function,
-.vp-code .token.class-name {
-  color: #1E1A14;
-  font-weight: 500;
-}
-
-.vp-code .token.operator,
-.vp-code .token.punctuation,
-.vp-code .token.entity,
-.vp-code .token.url {
-  color: #1E1A14;
-}
-
-.vp-code .token.important,
-.vp-code .token.variable {
-  color: #8C2F26;
 }
 
 /* ---------- custom containers: index cards ---------- */
@@ -477,6 +462,21 @@ div[class*='language-'] .copy:hover {
 .custom-block.caution .custom-block-title,
 .custom-block.important .custom-block-title {
   color: #8C2F26;
+}
+
+/* ---------- persistent pre-1.0 stamp (rendered once by the theme) ---------- */
+
+/* Fixed to the page corner: present on every public surface without
+   shifting layout. Suppressed where the page stamps itself (lobby, intro). */
+.wip-corner {
+  position: fixed;
+  right: 16px;
+  bottom: 14px;
+  z-index: 50;
+}
+
+.wip-corner .stamp-wip {
+  background: #EFE7D6;
 }
 
 /* ---------- rubber stamp (used by content authors) ---------- */
@@ -585,6 +585,17 @@ div[class*='language-'] .copy:hover {
   color: #8C2F26;
 }
 
+/* ---------- 404: the misfiled card ---------- */
+
+.NotFound .action .link {
+  border-radius: 3px;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+.NotFound .quote {
+  max-width: 34ch;
+}
+
 /* ---------- local search: the lookup tray ---------- */
 
 .VPLocalSearchBox {
@@ -608,6 +619,15 @@ div[class*='language-'] .copy:hover {
 .VPLocalSearchBox mark,
 .VPLocalSearchBox .excerpt b {
   background: rgba(140, 47, 38, 0.18);
+  color: #1E1A14;
+}
+
+/* empty state: a hairline-ruled slip, ink on code ground */
+.VPLocalSearchBox .results .no-results {
+  border: 1px solid #D8CDB6;
+  border-radius: 3px;
+  background: #F4EDDD;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
   color: #1E1A14;
 }
 
@@ -647,6 +667,12 @@ div[class*='language-'] .copy:hover {
 
 /* ---------- lobby (homepage, layout: page) ---------- */
 
+/* the landing sits on the manila frame; the reading surface is the card */
+.VPPage,
+.VPContent:has(> .VPPage) {
+  background: #EFE7D6;
+}
+
 .lobby {
   max-width: 720px;
   margin: 0 auto;
@@ -678,12 +704,27 @@ div[class*='language-'] .copy:hover {
   margin: 0;
 }
 
+/* one honest paragraph on a ruled card, WIP stamp in the corner */
+.lobby__card {
+  position: relative;
+  background: #FBF7EE;
+  border: 1px solid #D8CDB6;
+  border-radius: 3px;
+  padding: 28px 30px 64px;
+}
+
+.lobby__stamp {
+  position: absolute;
+  right: 24px;
+  bottom: 18px;
+}
+
 .lobby__lede {
   font-family: 'Source Serif 4', Georgia, serif;
   font-size: 18px;
   line-height: 1.65;
   color: #1E1A14;
-  margin: 0 0 1.75rem;
+  margin: 0;
   max-width: 65ch;
 }
 
@@ -744,6 +785,29 @@ div[class*='language-'] .copy:hover {
   color: #8C2F26;
 }
 
+/* ---------- numbered steps: mono numerals in the margin column ---------- */
+
+.vp-doc .step {
+  position: relative;
+  counter-increment: balt-step;
+}
+
+.vp-doc .step::before {
+  content: counter(balt-step);
+  position: absolute;
+  left: -30px;
+  top: 10px;
+  width: 22px;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  color: #8C2F26;
+  text-align: right;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #D8CDB6;
+}
+
 /* ---------- motion preferences ---------- */
 
 @media (prefers-reduced-motion: reduce) {
@@ -761,6 +825,15 @@ div[class*='language-'] .copy:hover {
     padding: 2.5rem 1.1rem 2rem;
   }
 
+  .lobby__card {
+    padding: 22px 18px 58px;
+  }
+
+  .lobby__stamp {
+    right: 14px;
+    bottom: 14px;
+  }
+
   .lobby__actions {
     flex-direction: column;
   }
@@ -771,5 +844,91 @@ div[class*='language-'] .copy:hover {
 
   .vp-doc h1 {
     font-size: 1.9rem;
+  }
+
+  /* the margin column drops above the step */
+  .vp-doc .step::before {
+    position: static;
+    display: block;
+    width: auto;
+    text-align: left;
+    margin-bottom: 4px;
+  }
+
+  .vp-doc .step > h2 {
+    margin-top: 0;
+  }
+
+  /* catalog rows restack as per-connector cards (scoped to table.catalog —
+     SPEC/intro tables keep their horizontal scroll) */
+  table.catalog,
+  table.catalog tbody,
+  table.catalog tr,
+  table.catalog td {
+    display: block;
+  }
+
+  table.catalog thead {
+    display: none;
+  }
+
+  table.catalog tbody tr {
+    background: #FBF7EE;
+    border: 1px solid #D8CDB6;
+    border-radius: 3px;
+    margin-bottom: 12px;
+  }
+
+  table.catalog tbody tr:nth-child(even),
+  table.catalog tbody tr:nth-child(even) td {
+    background: #FBF7EE;
+  }
+
+  table.catalog tbody td {
+    width: auto;
+    padding: 8px 14px;
+    text-align: left;
+  }
+
+  table.catalog tbody td::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #6B6154;
+  }
+
+  /* the connector name is the card head — no label above it */
+  table.catalog tbody td:first-child {
+    padding-top: 12px;
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: #1E1A14;
+  }
+
+  table.catalog tbody td:first-child::before {
+    display: none;
+  }
+
+  table.catalog tbody td:last-child {
+    border-bottom: none;
+    padding-bottom: 12px;
+  }
+
+  /* the corner stamp shrinks with the page */
+  .wip-corner {
+    right: 10px;
+    bottom: 10px;
+  }
+
+  .wip-corner .stamp-wip {
+    font-size: 10px;
+    padding: 3px 8px;
   }
 }
