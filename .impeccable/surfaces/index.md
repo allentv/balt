@@ -36,7 +36,7 @@ spec is reference material, not the front door.
 ## Proof
 
 89 shipped connectors with per-connector READMEs;
-runnable quickstart; ARCHITECTURE.md; SPEC.md (BALT 0.2, RFC 2119); 3 ADRs;
+runnable quickstart; ARCHITECTURE.md; SPEC.md (BALT 0.4, RFC 2119); 3 ADRs;
 examples for six orchestrators; CI gate (ruff + pyrefly + pytest); 156 runtime
 stream specs across 89 connectors (133 source-level literals + 23 supplied by
 contract-case configuration).
