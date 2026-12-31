@@ -28,6 +28,7 @@ import re
 import sys
 import tomllib
 from dataclasses import dataclass
+from html import escape
 from pathlib import Path
 
 import pytest
@@ -284,15 +285,29 @@ def main() -> None:
         lines += [
             f"## {category}",
             "",
-            "| Connector | Streams | Extra | README |",
-            "| --- | --- | --- | --- |",
+            '<table class="catalog">',
+            "<thead><tr><th>Connector</th><th>Streams</th><th>Extra</th>"
+            "<th>README</th></tr></thead>",
+            "<tbody>",
         ]
         for row in by_category[category]:
-            streams = ", ".join(row.streams)
-            extra = f"balt-etl[{row.extra}]" if row.extra else "—"
-            readme = f"[{row.directory} README]({README_BASE}/{row.directory}/README.md)"
-            lines.append(f"| {row.title} | {streams} | {extra} | {readme} |")
-        lines.append("")
+            streams = escape(", ".join(row.streams))
+            extra = (
+                f'<code class="pkg">balt-etl[{row.extra}]</code>'
+                if row.extra
+                else "—"
+            )
+            readme = (
+                f'<a href="{README_BASE}/{row.directory}/README.md">'
+                f"{row.directory} README</a>"
+            )
+            lines.append(
+                f'<tr><td data-label="Connector">{escape(row.title)}</td>'
+                f'<td data-label="Streams">{streams}</td>'
+                f'<td data-label="Extra">{extra}</td>'
+                f'<td data-label="README">{readme}</td></tr>'
+            )
+        lines += ["</tbody>", "</table>", ""]
 
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT_PATH.write_text("\n".join(lines).rstrip("\n") + "\n", encoding="utf-8")
