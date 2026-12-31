@@ -1,0 +1,71 @@
+# Deploys the balt documentation site (pnpm + VitePress) to GitHub Pages.
+#
+# srcDir is '..' in website/.vitepress/config.ts, so the build consumes the
+# repo root: docs/** plus root files (ARCHITECTURE, SPEC, AGENTS, README,
+# CONTRIBUTING, DESIGN, examples/README, index.md) — not just website/.
+# Static output lands in website/.vitepress/dist; that directory is uploaded
+# as the Pages artifact.
+name: docs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/**'
+      - 'website/**'
+      - 'README.md'
+      - 'ARCHITECTURE.md'
+      - 'SPEC.md'
+      - 'AGENTS.md'
+      - 'CONTRIBUTING.md'
+      - 'DESIGN.md'
+      - 'examples/README.md'
+      - 'index.md'
+      - '.github/workflows/docs.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy-pages.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+          cache-dependency-path: website/pnpm-lock.yaml
+
+      - uses: actions/configure-pages@v5
+
+      - name: Install dependencies
+        working-directory: website
+        run: pnpm install --frozen-lockfile
+
+      - name: Build site
+        working-directory: website
+        run: pnpm build
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: website/.vitepress/dist
+
+      - name: Deploy to GitHub Pages
+        id: deploy-pages
+        uses: actions/deploy-pages@v4
