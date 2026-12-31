@@ -49,7 +49,16 @@ duckdb = ["duckdb>=1.1"]
 snowflake = ["snowflake-connector-python>=3.0"]
 app-store-connect = ["pyjwt[crypto]>=2.8"]
 clickhouse = ["clickhouse-connect>=1.14.0"]
-all = ["balt-etl[iceberg,delta,postgres,redshift,bigquery,mysql,sqlserver,neo4j,valkey,sftp,algolia,aws-glue,redis,rabbitmq,qdrant,pinecone,kafka,google-pubsub,duckdb,snowflake,app-store-connect,clickhouse]"]
+aws-sqs = ["boto3>=1.44"]
+elasticsearch = ["elasticsearch>=9.6.2"]
+chromadb = [
+    # onnxruntime (chromadb>=1.5.9's unconditional dep) ships no cp315 wheels;
+    # on Python 3.15 the extra resolves empty until onnxruntime catches up.
+    "chromadb>=1.5.9; python_version < '3.15'",
+]
+azure-blob-storage = ["azure-storage-blob>=12.31.1"]
+google-cloud-storage = ["google-cloud-storage>=3.18.2"]
+all = ["balt-etl[iceberg,delta,postgres,redshift,bigquery,mysql,sqlserver,neo4j,valkey,sftp,algolia,aws-glue,redis,rabbitmq,qdrant,pinecone,kafka,google-pubsub,duckdb,snowflake,app-store-connect,clickhouse,aws-sqs,elasticsearch,chromadb,azure-blob-storage,google-cloud-storage]"]
 dev = [
     "pytest",
     "ruff",
@@ -73,6 +82,10 @@ dev = [
     "pyjwt[crypto]>=2.8",
     "clickhouse-connect>=1.14.0",
     "types-PyMySQL",
+    "elasticsearch>=9.6.2",
+    "chromadb>=1.5.9; python_version < '3.15'",
+    "azure-storage-blob>=12.31.1",
+    "google-cloud-storage>=3.18.2",
 ]
 
 [tool.hatch.build.targets.wheel]
