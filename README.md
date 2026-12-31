@@ -1,6 +1,9 @@
 # balt
 
+[![CI](https://github.com/allentv/balt/actions/workflows/ci.yml/badge.svg)](https://github.com/allentv/balt/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/balt-etl.svg)](https://pypi.org/project/balt-etl/)
+[![Python](https://img.shields.io/pypi/pyversions/balt-etl.svg)](https://pypi.org/project/balt-etl/)
+[![License](https://img.shields.io/github/license/allentv/balt)](https://github.com/allentv/balt/blob/main/LICENSE)
 
 > ⚠️ **Work in progress** — balt is under active pre-1.0 development and is
 > not production-ready. The API and the BALT 0.2 specification may change
@@ -26,22 +29,75 @@ your existing orchestrator already runs:
 - **Tiny surface**: core depends only on `pyarrow>=17.0.0`; destination SDKs are
   optional extras.
 
+## Supported sources
+
+**89 connectors** ship today — all fixed-schema, window-bounded, and
+destination-agnostic. 64 of them run on the standard-library HTTP transport
+with no extra dependencies; the 25 with native drivers install through their
+extra (see [Install](#install)). Every connector package carries its own README
+documenting the endpoint mapping, environment variables, and exact stream
+schemas.
+
+| Category | Connectors |
+| --- | --- |
+| Databases, warehouses & catalogs | Postgres, MySQL, SQL Server, Redshift, BigQuery, Snowflake, ClickHouse, Elasticsearch, Neo4j, AWS Glue, Iceberg |
+| Files & object storage | SFTP, Azure Blob Storage, Google Cloud Storage |
+| Messaging & queues | Kafka, RabbitMQ, Amazon SQS, Google Pub/Sub |
+| Search, caches & vector | Algolia, Redis, Valkey, Qdrant, Pinecone, Chromadb |
+| Advertising & app stores | Apple Ads, Google Ads, Facebook Ads, Facebook Marketing, LinkedIn Ads, X Ads, Instagram, YouTube Analytics, AppsFlyer, App Store Connect, Google Play Console |
+| Analytics & product | Amplitude, Mixpanel, PostHog, Segment, Google Analytics, Statsig |
+| AI platforms | Fireworks, Cursor |
+| Marketing & SEO | Marketo, Iterable, ConvertKit (Kit), Mailgun, SendGrid, OneSignal, Bitly, Twilio, Google Search Console |
+| CRM & sales | Salesforce, HubSpot, Pardot, Zoho, Gong |
+| E-commerce & finance | Shopify, Square, Commercetools, Xero, Zuora Billing, RevenueCat, Navan |
+| HR & people | Ashby, Deputy, Employment Hero, HiBob, Workday |
+| Dev tools & CI/CD | GitHub, Jira, Buildkite, Jenkins, dbt, LaunchDarkly, Vercel |
+| Support & collaboration | Zendesk, Intercom, ServiceNow, Slack, Zoom, Confluence, Productboard |
+| Identity, security & compliance | Okta, Auth0, Kisi, SafetyCulture |
+| Forms & web | Typeform, Webflow |
+
+## Supported writers
+
+| Writer | Loads into | Extra |
+| --- | --- | --- |
+| `balt.writers.iceberg` | Apache Iceberg — Databricks Unity Catalog, AWS Glue Iceberg REST, Lakekeeper, Amazon S3 Tables | `iceberg` |
+| `balt.writers.delta` | Delta Lake (delta-rs) | `delta` |
+| `balt.writers.files` | Parquet, CSV, JSONL files | — |
+| `balt.writers.postgres` | PostgreSQL | `postgres` |
+| `balt.writers.mysql` | MySQL | `mysql` |
+| `balt.writers.sqlserver` | SQL Server | `sqlserver` |
+| `balt.writers.sqlite` | SQLite | — |
+| `balt.writers.duckdb` | DuckDB | `duckdb` |
+| `balt.writers.bigquery` | Google BigQuery | `bigquery` |
+| `balt.writers.clickhouse` | ClickHouse | `clickhouse` |
+| `balt.writers.snowflake` | Snowflake | `snowflake` |
+
+Details per writer — load modes, partitioning, catalog configs — are in
+[ARCHITECTURE.md](ARCHITECTURE.md#writers).
+
 ## Install
 
 ```bash
-pip install "balt-etl[iceberg]"   # + pyiceberg (also: S3 Tables via REST catalog)
-pip install "balt-etl[delta]"     # + deltalake (delta-rs)
-pip install "balt-etl[postgres]"  # + psycopg (Postgres source + writer)
-pip install "balt-etl[bigquery]"   # + google-cloud-bigquery (BigQuery source + writer)
-pip install "balt-etl[mysql]"     # + PyMySQL (MySQL source + writer)
-pip install "balt-etl[sqlserver]" # + python-tds (SQL Server source + writer)
-pip install "balt-etl[neo4j]"     # + neo4j (Neo4j source)
-pip install "balt-etl[duckdb]"    # + duckdb (DuckDB writer; SQLite needs nothing)
-pip install "balt-etl[clickhouse]" # + clickhouse-connect (ClickHouse source + writer)
-pip install "balt-etl[snowflake]" # + snowflake-connector-python (Snowflake source + writer)
-pip install "balt-etl[app-store-connect]" # + pyjwt[crypto] (App Store Connect source)
-pip install "balt-etl[all]"       # every extra
+pip install "balt-etl"       # core: 64 stdlib-HTTP connectors + Parquet/CSV/JSONL and SQLite writers
+pip install "balt-etl[all]"  # every extra below
+
+# destinations
+pip install "balt-etl[iceberg]"   # pyiceberg — Iceberg writer (Unity Catalog, Glue REST, Lakekeeper, S3 Tables) + Iceberg source
+pip install "balt-etl[delta]"     # deltalake (delta-rs)
+pip install "balt-etl[duckdb]"    # duckdb writer (SQLite writer needs nothing)
+
+# sources with native drivers — databases & warehouses
+pip install "balt-etl[postgres,redshift,mysql,sqlserver,bigquery,snowflake,clickhouse,neo4j]"
+
+# sources with native drivers — messaging, caches, search & vector
+pip install "balt-etl[kafka,rabbitmq,aws-sqs,google-pubsub,redis,valkey,elasticsearch,algolia,qdrant,pinecone,chromadb]"
+
+# sources with native drivers — storage & misc
+pip install "balt-etl[sftp,azure-blob-storage,google-cloud-storage,aws-glue,app-store-connect]"
 ```
+
+A source extra doubles as the writer extra of the same name (`postgres`,
+`mysql`, `sqlserver`, `bigquery`, `snowflake`, `clickhouse`).
 
 ## Quickstart
 
@@ -110,7 +166,7 @@ Or `mise run integration`. What the stack runs is described in
 
 ## Development
 
-The toolchain is pinned by [mise.toml](mise.toml) (mise) and the Python
+The toolchain is pinned by [mise.toml](https://github.com/allentv/balt/blob/main/mise.toml) (mise) and the Python
 environment is owned by uv (`pyproject.toml` + `uv.lock`):
 
 ```bash
@@ -133,6 +189,11 @@ Spec-driven development: this repo uses
 [OpenSpec](https://github.com/Fission-AI/OpenSpec) (`openspec/`); AI agents
 should follow the change workflow in [AGENTS.md](AGENTS.md).
 
+## Contributing
+
+Human or agent, start with [CONTRIBUTING.md](CONTRIBUTING.md) — dev setup, the
+verification gate, the OpenSpec workflow, and the connector checklist.
+
 ## License
 
-Apache License 2.0 — see [LICENSE](LICENSE).
+Apache License 2.0 — see [LICENSE](https://github.com/allentv/balt/blob/main/LICENSE).

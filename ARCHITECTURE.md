@@ -408,7 +408,7 @@ Each release:
    [SPEC.md](SPEC.md) when the contract changed) and push it to `main`.
 2. GitHub → **Releases → Draft a new release** → create tag `vX.Y.Z`
    targeting `main` → publish. Creating the tag fires
-   [release.yml](.github/workflows/release.yml), which re-runs the check
+   [release.yml](https://github.com/allentv/balt/blob/main/.github/workflows/release.yml), which re-runs the check
    gate, refuses a tag that disagrees with `project.version`, builds and
    smoke-installs the artifacts, and publishes to PyPI through trusted
    publishing — no stored credentials.

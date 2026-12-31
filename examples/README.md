@@ -8,12 +8,12 @@ ExtractWindow -> connector.extract(stream, window) -> as_batch_reader(spec, resu
 
 | Example | What it proves | Install | Run |
 | --- | --- | --- | --- |
-| [`plain_python.py`](plain_python.py) | The whole contract with no orchestrator: bounded window → extract → batches → local Parquet written with pyarrow | `pip install "balt-etl[postgres]"` | `python examples/plain_python.py` |
-| [`airflow/dags/balt_example.py`](airflow/dags/balt_example.py) | The window comes from `data_interval_start` / `data_interval_end` (never wall-clock time), split into extract + writer tasks on a `@daily` schedule | `pip install apache-airflow "balt-etl[postgres]"` | `AIRFLOW__CORE__DAGS_FOLDER=$PWD/examples/airflow/dags airflow dags test balt_postgres_daily 2026-01-01` |
-| [`prefect/flow.py`](prefect/flow.py) | Same pipeline as a Prefect flow with a parameterized window | `pip install prefect "balt-etl[postgres]"` | `python examples/prefect/flow.py` |
-| [`dagster/job.py`](dagster/job.py) | Same pipeline as a Dagster job: extract op wired into a writer op | `pip install dagster "balt-etl[postgres]"` | `dagster job execute -f examples/dagster/job.py -j balt_postgres_daily` |
-| [`luigi/task.py`](luigi/task.py) | Same pipeline as two Luigi tasks chained by `requires()`: window from task parameters with fixed ISO-8601 defaults, atomic `LocalTarget` outputs | `pip install luigi "balt-etl[postgres]"` | `python examples/luigi/task.py` |
-| [`temporal/workflow.py`](temporal/workflow.py) | The workflow/activity split: a deterministic Workflow taking the window as ISO-8601 string inputs (no I/O, no clock) scheduling one retry-safe Activity | `pip install temporalio "balt-etl[postgres]"` | `temporal server start-dev`, then `python examples/temporal/workflow.py` |
+| [`plain_python.py`](https://github.com/allentv/balt/blob/main/examples/plain_python.py) | The whole contract with no orchestrator: bounded window → extract → batches → local Parquet written with pyarrow | `pip install "balt-etl[postgres]"` | `python examples/plain_python.py` |
+| [`airflow/dags/balt_example.py`](https://github.com/allentv/balt/blob/main/examples/airflow/dags/balt_example.py) | The window comes from `data_interval_start` / `data_interval_end` (never wall-clock time), split into extract + writer tasks on a `@daily` schedule | `pip install apache-airflow "balt-etl[postgres]"` | `AIRFLOW__CORE__DAGS_FOLDER=$PWD/examples/airflow/dags airflow dags test balt_postgres_daily 2026-01-01` |
+| [`prefect/flow.py`](https://github.com/allentv/balt/blob/main/examples/prefect/flow.py) | Same pipeline as a Prefect flow with a parameterized window | `pip install prefect "balt-etl[postgres]"` | `python examples/prefect/flow.py` |
+| [`dagster/job.py`](https://github.com/allentv/balt/blob/main/examples/dagster/job.py) | Same pipeline as a Dagster job: extract op wired into a writer op | `pip install dagster "balt-etl[postgres]"` | `dagster job execute -f examples/dagster/job.py -j balt_postgres_daily` |
+| [`luigi/task.py`](https://github.com/allentv/balt/blob/main/examples/luigi/task.py) | Same pipeline as two Luigi tasks chained by `requires()`: window from task parameters with fixed ISO-8601 defaults, atomic `LocalTarget` outputs | `pip install luigi "balt-etl[postgres]"` | `python examples/luigi/task.py` |
+| [`temporal/workflow.py`](https://github.com/allentv/balt/blob/main/examples/temporal/workflow.py) | The workflow/activity split: a deterministic Workflow taking the window as ISO-8601 string inputs (no I/O, no clock) scheduling one retry-safe Activity | `pip install temporalio "balt-etl[postgres]"` | `temporal server start-dev`, then `python examples/temporal/workflow.py` |
 
 ## Common setup
 
@@ -89,7 +89,7 @@ pip install "balt-etl[delta]"     # balt.writers.delta.write_delta (delta-rs)
 
 There is no separate example for the hosted Airflow platforms: they run the
 same DAG —
-[`airflow/dags/balt_example.py`](airflow/dags/balt_example.py) deploys as-is.
+[`airflow/dags/balt_example.py`](https://github.com/allentv/balt/blob/main/examples/airflow/dags/balt_example.py) deploys as-is.
 Only the plumbing around it differs:
 
 - **Astronomer (Astro)** — Python packages (the same install line as above)
