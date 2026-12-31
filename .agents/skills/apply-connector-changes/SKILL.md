@@ -65,10 +65,9 @@ half-built sibling connector fails the whole gate run. Duplicate
 ## 4. Fan-out protocol (2+ changes)
 
 One subagent per change, in a single `tasks[]` batch. Each task must state:
-its change dir and the four artifacts to read; the house exemplars to read
-(`google_play_console/` or `gong/` for HTTP, `bigquery/` for SDK, one
-`tests/test_*_connector.py`, one `tests/contract_cases/*.py` — read-only); the
-forbidden shared files; and the report format:
+its change dir and the four artifacts to read; ONE pinned house exemplar (per
+the Context discipline rules below); the forbidden shared files; and the
+report format:
 
 1. tasks completed (checkbox count),
 2. scoped verification results verbatim:
@@ -87,6 +86,39 @@ Subagents must leave unchecked (coordinator finishes them): any
 `pyrefly check src tests`, `pytest -m "not integration"`). Contract-case
 registration IS the subagent's own task (it is a new file). Subagents never run
 the full suite or the gate test mid-flight.
+
+### Context discipline (task-template rules)
+
+Read-phase bloat is the batch's main tail risk: in the 2026-12-31 batch one
+implementer reached 428K context with a mid-flight compaction and finished 5x
+slower than the median, ~all of it from over-reading exemplars and repeated
+probing. Every fan-out task brief MUST:
+
+1. **Pre-distill the house pattern into the shared `context`** instead of
+   making each implementer re-derive it from sources. Include verbatim: the
+   transport-seam shapes in use (`(url, headers) -> (status, body)` HTTP;
+   `(method, url, headers, body) -> bytes`; `(method, url, headers, body) ->
+   TransportResponse(status, body, headers)`; `connect=` for SDK-kind), the
+   five-case test structure around `assert_connector_contract`, the
+   `_BATCH_ROWS = 10_000` batching/slicing pattern, and the `sys.modules`
+   (or `module=None`) trick for faking lazy optional SDK imports.
+2. **Pin exactly one exemplar** by connector kind, read as line ranges, never
+   whole-file: HTTP → `gong/`; SDK → `bigquery/`; file-format connectors
+   (object stores decoding CSV/JSONL/Parquet) → `sftp/`. Add ONE
+   `tests/test_*_connector.py` and ONE `tests/contract_cases/*.py` only when
+   the pinned exemplar's folder does not already show the pattern. Forbid
+   reading sibling connectors beyond the pinned one.
+3. **Cap the probe loop.** Experiments (eval cells) only for behaviors
+   design.md leaves unspecified; all questions for one concern batched into a
+   single cell; never re-probe what the pinned exemplar already answers.
+4. **Do not re-read scaffold output.** The scaffold is deterministic — grep
+   the generated files for `TODO`/`SCAFFOLD` markers (placeholder lines)
+   instead of reading all five end-to-end.
+5. **Scout escape hatch.** If an implementer's read phase exceeds ~10 file
+   reads or research is still running after its first minutes, it MUST
+   finish the inventory via a nested read-only `scout` subagent and consume
+   the summary — reading directly only the files it must edit or assert on.
+   Falls back to direct ranged reads if `scout` is unavailable to it.
 
 ## 5. Coordinator finish (after every implementer reports)
 
