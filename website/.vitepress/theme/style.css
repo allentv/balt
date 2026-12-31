@@ -1,0 +1,775 @@
+/* balt docs — "library card catalog" design world.
+   Tokens and rules: repo-root DESIGN.md.
+   Elevation is declared ONCE: a single 1px hairline border. No shadows,
+   gradients, blur, one-sided bars, or emoji anywhere. */
+
+:root {
+  /* palette — the only colors allowed (plus rgba of them) */
+  --balt-manila: #EFE7D6;   /* frame: navbar, sidebar, ground */
+  --balt-card: #FBF7EE;     /* reading surface */
+  --balt-ink: #1E1A14;      /* warm near-black */
+  --balt-muted: #6B6154;    /* secondary text >=14px */
+  --balt-oxblood: #8C2F26;  /* accent: links, active, stamps, focus */
+  --balt-hairline: #D8CDB6; /* the one elevation */
+  --balt-tab: #E4D7BC;      /* tab dividers, active tints */
+  --balt-code: #F4EDDD;     /* code cards, callouts */
+
+  /* VitePress mapping */
+  --vp-c-bg: #FBF7EE;
+  --vp-c-bg-soft: #EFE7D6;
+  --vp-c-bg-alt: #F4EDDD;
+  --vp-c-bg-elv: #FBF7EE;
+  --vp-c-text-1: #1E1A14;
+  --vp-c-text-2: #6B6154;
+  --vp-c-text-3: #6B6154;
+  --vp-c-divider: #D8CDB6;
+  --vp-c-border: #D8CDB6;
+  --vp-c-gutter: #EFE7D6;
+  --vp-c-indicator: #8C2F26;
+  --vp-c-brand-1: #8C2F26;
+  --vp-c-brand-2: rgba(140, 47, 38, 0.85);
+  --vp-c-brand-3: #1E1A14;
+  --vp-c-brand-soft: rgba(140, 47, 38, 0.08);
+
+  --vp-nav-bg-color: #EFE7D6;
+  --vp-nav-height: 60px;
+  --vp-sidebar-bg-color: #EFE7D6;
+  --vp-local-nav-bg-color: #EFE7D6;
+  --vp-input-bg-color: #FBF7EE;
+  --vp-input-border-color: #D8CDB6;
+  --vp-backdrop-bg-color: rgba(30, 26, 20, 0.35);
+
+  /* code: typed cards */
+  --vp-code-block-bg: #F4EDDD;
+  --vp-code-block-color: #1E1A14;
+  --vp-code-block-divider-color: #D8CDB6;
+  --vp-code-bg: #F4EDDD;
+  --vp-code-color: #1E1A14;
+  --vp-code-link-color: #8C2F26;
+  --vp-code-link-hover-color: #8C2F26;
+  --vp-code-font-size: 14px;
+  --vp-code-copy-code-bg: transparent;
+  --vp-code-copy-code-border-color: #D8CDB6;
+  --vp-code-copy-code-text-color: #6B6154;
+  --vp-code-copy-code-hover-bg: #E4D7BC;
+  --vp-code-copy-code-hover-border-color: #D8CDB6;
+  --vp-code-copy-code-active-bg: #E4D7BC;
+  --vp-code-lang-color: #8C2F26;
+  --vp-code-tab-bg: transparent;
+  --vp-code-tab-text-color: #6B6154;
+  --vp-code-tab-active-text-color: #8C2F26;
+  --vp-code-tab-divider: #D8CDB6;
+
+  /* custom containers: index cards */
+  --vp-custom-block-info-bg: #F4EDDD;
+  --vp-custom-block-info-border: #D8CDB6;
+  --vp-custom-block-info-text: #1E1A14;
+  --vp-custom-block-tip-bg: #F4EDDD;
+  --vp-custom-block-tip-border: #D8CDB6;
+  --vp-custom-block-tip-text: #1E1A14;
+  --vp-custom-block-warning-bg: #F4EDDD;
+  --vp-custom-block-warning-border: #D8CDB6;
+  --vp-custom-block-warning-text: #1E1A14;
+  --vp-custom-block-danger-bg: #F4EDDD;
+  --vp-custom-block-danger-border: #8C2F26;
+  --vp-custom-block-danger-text: #1E1A14;
+  --vp-custom-block-note-bg: #F4EDDD;
+  --vp-custom-block-note-border: #D8CDB6;
+  --vp-custom-block-note-text: #1E1A14;
+  --vp-custom-block-important-bg: #F4EDDD;
+  --vp-custom-block-important-border: #D8CDB6;
+  --vp-custom-block-important-text: #1E1A14;
+  --vp-custom-block-details-bg: #F4EDDD;
+  --vp-custom-block-details-border: #D8CDB6;
+  --vp-custom-block-details-text: #1E1A14;
+
+  /* local search */
+  --vp-local-search-bg: #FBF7EE;
+  --vp-local-search-highlight-bg: rgba(140, 47, 38, 0.18);
+  --vp-local-search-highlight-text: #1E1A14;
+  --vp-local-search-result-bg: #FBF7EE;
+  --vp-local-search-result-border: #D8CDB6;
+  --vp-local-search-result-selected-bg: #E4D7BC;
+  --vp-local-search-result-selected-border: #8C2F26;
+
+  /* elevation: none — the hairline border does all the work */
+  --vp-shadow-1: none;
+  --vp-shadow-2: none;
+  --vp-shadow-3: none;
+  --vp-shadow-4: none;
+  --vp-shadow-5: none;
+
+  --vp-font-family-base: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --vp-font-family-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace;
+}
+
+/* Force light: this world is read on paper, not in the dark. */
+html,
+html.dark {
+  color-scheme: light;
+}
+
+html.dark {
+  --vp-c-bg: #FBF7EE;
+  --vp-c-bg-soft: #EFE7D6;
+  --vp-c-bg-alt: #F4EDDD;
+  --vp-c-bg-elv: #FBF7EE;
+  --vp-c-text-1: #1E1A14;
+  --vp-c-text-2: #6B6154;
+  --vp-c-text-3: #6B6154;
+  --vp-c-white: #FBF7EE;
+  --vp-c-black: #1E1A14;
+  --vp-nav-bg-color: #EFE7D6;
+  --vp-sidebar-bg-color: #EFE7D6;
+  --vp-local-nav-bg-color: #EFE7D6;
+  --vp-code-block-bg: #F4EDDD;
+  --vp-code-block-color: #1E1A14;
+}
+
+/* ---------- base ---------- */
+
+* {
+  scrollbar-color: #D8CDB6 #EFE7D6;
+}
+
+::selection {
+  background: rgba(140, 47, 38, 0.22);
+  color: #1E1A14;
+}
+
+*:focus-visible {
+  outline: 2px solid #8C2F26;
+  outline-offset: 2px;
+}
+
+/* ---------- navbar: the stamped masthead ---------- */
+
+.VPNavBar {
+  background: #EFE7D6;
+  border-bottom: 1px solid #D8CDB6;
+}
+
+.VPNavBarTitle > .title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #1E1A14;
+}
+
+.VPNavBarTitle > .title::before {
+  content: '';
+  flex: none;
+  width: 14px;
+  height: 14px;
+  background: #8C2F26;
+  border-radius: 2px;
+}
+
+.VPNavBarLink {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 13px;
+  font-weight: 400;
+  color: #1E1A14;
+}
+
+.VPNavBarLink:hover,
+.VPNavBarLink.active {
+  color: #8C2F26;
+}
+
+.VPNavBarSearchButton {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  border: 1px solid #D8CDB6;
+  border-radius: 3px;
+  background: #FBF7EE;
+  color: #6B6154;
+}
+
+.VPNavBarSearchButton:hover {
+  border-color: #8C2F26;
+  color: #8C2F26;
+}
+
+/* ---------- sidebar: the card drawer ---------- */
+
+.VPSidebar {
+  background: #EFE7D6;
+  border-right: 1px solid #D8CDB6;
+}
+
+/* kill the default left indicator bar — tint + border carry state */
+.VPSidebar .indicator {
+  display: none;
+}
+
+.VPSidebar .item .text,
+.VPSidebar .link {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+/* group labels: file-folder tab dividers */
+.VPSidebarItem.level-0 > .item {
+  background: #E4D7BC;
+  border: 1px solid #D8CDB6;
+  border-bottom: none;
+  border-radius: 3px 3px 0 0;
+  padding: 5px 9px;
+  margin: 10px 10px 0;
+}
+
+.VPSidebarItem.level-0 > .item .text {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6B6154;
+}
+
+.VPSidebarItem.level-0.is-active > .item .text {
+  color: #8C2F26;
+}
+
+/* links */
+.VPSidebar .link {
+  font-size: 13px;
+  color: #1E1A14;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  transition: transform 0.15s ease-out, background-color 0.15s ease-out;
+}
+
+.VPSidebar .link:hover {
+  color: #8C2F26;
+}
+
+/* the signature: the active card pulls forward out of the drawer */
+.VPSidebar .link.active,
+.VPSidebarItem.is-link.is-active .link {
+  color: #8C2F26;
+  font-weight: 500;
+  background: #E4D7BC;
+  border-color: #D8CDB6;
+  transform: translateX(3px);
+}
+
+/* ---------- document: the reading card ---------- */
+
+.vp-doc {
+  font-family: 'Source Serif 4', Georgia, serif;
+  font-size: 17px;
+  line-height: 1.65;
+  color: #1E1A14;
+}
+
+.vp-doc h1,
+.vp-doc h2,
+.vp-doc h3,
+.vp-doc h4 {
+  font-family: 'IBM Plex Sans', ui-sans-serif, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #1E1A14;
+}
+
+.vp-doc h1 {
+  font-size: 2.4rem;
+  line-height: 1.15;
+  margin: 2.4rem 0 1.2rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid #D8CDB6;
+}
+
+.vp-doc h2 {
+  font-size: 1.6rem;
+  margin: 2.4rem 0 0.9rem;
+}
+
+.vp-doc h3 {
+  font-size: 1.22rem;
+  margin: 2rem 0 0.7rem;
+}
+
+.vp-doc p,
+.vp-doc li {
+  color: #1E1A14;
+}
+
+.vp-doc a {
+  color: #8C2F26;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.vp-doc a:hover {
+  color: rgba(140, 47, 38, 0.85);
+}
+
+.vp-doc strong {
+  font-weight: 600;
+}
+
+.vp-doc blockquote {
+  background: #EFE7D6;
+  border: 1px solid #D8CDB6;
+  border-radius: 3px;
+  padding: 12px 16px;
+  color: #1E1A14;
+}
+
+.vp-doc blockquote > p {
+  color: #1E1A14;
+}
+
+/* ---------- tables: timetable ruling ---------- */
+
+.vp-doc table {
+  width: 100%;
+  border: none;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.vp-doc thead th {
+  background: transparent;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #6B6154;
+  border: none;
+  border-bottom: 1px solid #D8CDB6;
+  padding: 0.6em 0.75em;
+  text-align: left;
+}
+
+.vp-doc tbody td {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid #D8CDB6;
+  padding: 0.55em 0.75em;
+}
+
+.vp-doc tbody tr:nth-child(even) td {
+  background: rgba(30, 26, 20, 0.03);
+}
+
+/* ---------- code: typed cards ---------- */
+
+div[class*='language-'] {
+  background: #F4EDDD;
+  border: 1px solid #D8CDB6;
+  border-radius: 3px;
+}
+
+div[class*='language-']::before,
+div[class*='language-']::after {
+  border-color: #D8CDB6;
+}
+
+div[class*='language-'] pre,
+div[class*='language-'] .vp-code {
+  background: transparent;
+  color: #1E1A14;
+}
+
+.vp-doc code {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+.vp-doc :not(pre) > code {
+  background: #F4EDDD;
+  border: 1px solid #D8CDB6;
+  border-radius: 3px;
+  color: #1E1A14;
+  padding: 0.1em 0.35em;
+}
+
+div[class*='language-'] .copy {
+  border: 1px solid #D8CDB6;
+  border-radius: 3px;
+  background: transparent;
+  color: #6B6154;
+}
+
+div[class*='language-'] .copy:hover {
+  background: #E4D7BC;
+  color: #1E1A14;
+}
+
+/* monochrome + oxblood syntax: manuscript ink on warm paper */
+.vp-code .token.comment,
+.vp-code .token.prolog,
+.vp-code .token.doctype,
+.vp-code .token.cdata {
+  color: #6B6154;
+  font-style: italic;
+}
+
+.vp-code .token.keyword,
+.vp-code .token.atrule,
+.vp-code .token.selector,
+.vp-code .token.tag,
+.vp-code .token.attr-name {
+  color: #8C2F26;
+}
+
+.vp-code .token.string,
+.vp-code .token.char,
+.vp-code .token.attr-value,
+.vp-code .token.regex {
+  color: #6B6154;
+}
+
+.vp-code .token.number,
+.vp-code .token.boolean,
+.vp-code .token.constant,
+.vp-code .token.symbol,
+.vp-code .token.function,
+.vp-code .token.class-name {
+  color: #1E1A14;
+  font-weight: 500;
+}
+
+.vp-code .token.operator,
+.vp-code .token.punctuation,
+.vp-code .token.entity,
+.vp-code .token.url {
+  color: #1E1A14;
+}
+
+.vp-code .token.important,
+.vp-code .token.variable {
+  color: #8C2F26;
+}
+
+/* ---------- custom containers: index cards ---------- */
+
+.custom-block {
+  background: #F4EDDD;
+  border: 1px solid #D8CDB6;
+  border-radius: 3px;
+  padding: 12px 16px;
+}
+
+.custom-block-title {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #6B6154;
+}
+
+.custom-block.warning,
+.custom-block.danger,
+.custom-block.caution,
+.custom-block important {
+  color: #1E1A14;
+}
+
+.custom-block.warning .custom-block-title,
+.custom-block.danger .custom-block-title,
+.custom-block.caution .custom-block-title,
+.custom-block.important .custom-block-title {
+  color: #8C2F26;
+}
+
+/* ---------- rubber stamp (used by content authors) ---------- */
+
+.stamp-wip {
+  display: inline-block;
+  border: 2px solid #8C2F26;
+  border-radius: 3px;
+  padding: 4px 10px;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #8C2F26;
+  transform: rotate(-1.5deg);
+}
+
+/* ---------- right rail: on-this-page card ---------- */
+
+.VPDocAsideOutline {
+  border: 1px solid #D8CDB6;
+  border-radius: 3px;
+  padding: 14px;
+}
+
+.VPDocAsideOutline .outline-title {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6B6154;
+}
+
+.VPDocAsideOutline .outline-link {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 12.5px;
+  color: #6B6154;
+}
+
+.VPDocAsideOutline .outline-link:hover,
+.VPDocAsideOutline .outline-link.active {
+  color: #8C2F26;
+}
+
+.VPDocAsideOutline .outline-marker {
+  background: #8C2F26;
+}
+
+/* ---------- doc footer: prev/next cards ---------- */
+
+.VPDocFooter .pager {
+  border-top: 1px solid #D8CDB6;
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  gap: 12px;
+}
+
+.VPDocFooter .pager > * {
+  border: 1px solid #D8CDB6;
+  border-radius: 3px;
+  background: transparent;
+  transition: transform 0.15s ease-out, border-color 0.15s ease-out;
+}
+
+.VPDocFooter .pager > *:hover {
+  border-color: #8C2F26;
+  transform: translateY(-2px);
+}
+
+.VPDocFooter .edit-link-button {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+.VPDocFooter .last-updated {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 12px;
+  color: #6B6154;
+}
+
+/* ---------- buttons ---------- */
+
+.VPButton {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  border-radius: 3px;
+}
+
+.VPButton.brand {
+  background: #8C2F26;
+  border-color: #8C2F26;
+  color: #FBF7EE;
+}
+
+.VPButton.brand:hover {
+  background: rgba(140, 47, 38, 0.85);
+}
+
+.VPButton.alt {
+  background: transparent;
+  border: 1px solid #D8CDB6;
+  color: #1E1A14;
+}
+
+.VPButton.alt:hover {
+  border-color: #8C2F26;
+  color: #8C2F26;
+}
+
+/* ---------- local search: the lookup tray ---------- */
+
+.VPLocalSearchBox {
+  background: #FBF7EE;
+  border: 1px solid #D8CDB6;
+  border-radius: 3px;
+}
+
+.VPLocalSearchBox .result {
+  background: #FBF7EE;
+  border: 1px solid #D8CDB6;
+  border-radius: 3px;
+}
+
+.VPLocalSearchBox .result.is-selected,
+.VPLocalSearchBox .result:hover {
+  background: #E4D7BC;
+  border-color: #8C2F26;
+}
+
+.VPLocalSearchBox mark,
+.VPLocalSearchBox .excerpt b {
+  background: rgba(140, 47, 38, 0.18);
+  color: #1E1A14;
+}
+
+.VPNavScreen {
+  background: #EFE7D6;
+}
+
+.VPNavScreenLink {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  color: #1E1A14;
+}
+
+.VPNavScreenLink:hover {
+  color: #8C2F26;
+}
+
+/* ---------- footer ---------- */
+
+.VPFooter {
+  background: #EFE7D6;
+  border-top: 1px solid #D8CDB6;
+}
+
+.VPFooterItem {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+.VPFooterItem a,
+.VPFooter .message,
+.VPFooter .copyright {
+  color: #6B6154;
+}
+
+.VPFooterItem a:hover {
+  color: #8C2F26;
+}
+
+/* ---------- lobby (homepage, layout: page) ---------- */
+
+.lobby {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 4.5rem 1.5rem 3rem;
+}
+
+.lobby__head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 1.5rem;
+}
+
+.lobby__stamp-square {
+  width: 26px;
+  height: 26px;
+  background: #8C2F26;
+  border-radius: 3px;
+  flex: none;
+}
+
+.lobby__title {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 2rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #1E1A14;
+  margin: 0;
+}
+
+.lobby__lede {
+  font-family: 'Source Serif 4', Georgia, serif;
+  font-size: 18px;
+  line-height: 1.65;
+  color: #1E1A14;
+  margin: 0 0 1.75rem;
+  max-width: 65ch;
+}
+
+.lobby__lede code {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.9em;
+  background: #F4EDDD;
+  border: 1px solid #D8CDB6;
+  border-radius: 3px;
+  padding: 0.05em 0.3em;
+}
+
+.lobby__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 2.25rem 0 3rem;
+}
+
+.drawer-card {
+  display: inline-block;
+  border: 1px solid #D8CDB6;
+  border-radius: 3px;
+  padding: 14px 18px;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #1E1A14;
+  text-decoration: none;
+  background: transparent;
+  transition: transform 0.15s ease-out, border-color 0.15s ease-out;
+}
+
+.drawer-card:hover {
+  border-color: #8C2F26;
+  color: #8C2F26;
+  transform: translateY(-2px);
+}
+
+.lobby__meta {
+  border-top: 1px solid #D8CDB6;
+  padding-top: 1rem;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6B6154;
+}
+
+.lobby__meta a {
+  color: #6B6154;
+  text-decoration: none;
+}
+
+.lobby__meta a:hover {
+  color: #8C2F26;
+}
+
+/* ---------- motion preferences ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}
+
+/* ---------- responsive ---------- */
+
+@media (max-width: 768px) {
+  .lobby {
+    padding: 2.5rem 1.1rem 2rem;
+  }
+
+  .lobby__actions {
+    flex-direction: column;
+  }
+
+  .drawer-card {
+    text-align: center;
+  }
+
+  .vp-doc h1 {
+    font-size: 1.9rem;
+  }
+}
