@@ -58,6 +58,15 @@ jobs:
         working-directory: website
         run: pnpm install --frozen-lockfile
 
+      # srcDir is '..' so repo-root pages (AGENTS.md, README.md, …) are compiled
+      # from the repo root; their SSR graph imports `vue/server-renderer`, which
+      # Rollup resolves by walking node_modules up from the importer's directory.
+      # The root `node_modules -> website/node_modules` symlink is gitignored, so
+      # recreate it here to match local checkouts (local devs: create it manually
+      # once if `pnpm build` fails to resolve `vue/*` from a root page).
+      - name: Link root node_modules
+        run: ln -s website/node_modules node_modules
+
       - name: Build site
         working-directory: website
         run: pnpm build
