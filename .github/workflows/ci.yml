@@ -7,6 +7,11 @@ on:
     branches: [main]
   pull_request:
 
+# Least privilege: both jobs only check out the repo and run the test gate;
+# nothing writes, so the token needs read access to the working tree only.
+permissions:
+  contents: read
+
 jobs:
   unit:
     runs-on: ubuntu-latest
