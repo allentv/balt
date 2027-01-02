@@ -78,7 +78,7 @@ their own published pages, current as of January 2027.
     </tr>
     <tr>
       <td>Maturity</td>
-      <td data-label="balt">0.4.0 beta — <a href="/docs/support">support policy</a>, no SLA</td>
+      <td data-label="balt">0.5.0 beta — <a href="/docs/support">support policy</a>, no SLA</td>
       <td data-label="Fivetran">Commercial, generally available</td>
       <td data-label="Airbyte">Commercial offering + community</td>
     </tr>
@@ -119,7 +119,7 @@ Honest answer first: managed tools win in common situations.
 
 ## The honest tradeoff
 
-balt is version 0.4.0 and labeled beta: 89 connectors against 700+, best-effort
+balt is version 0.5.0 and labeled beta: 89 connectors against 700+, best-effort
 triage, and an API that may change in any minor release — all stated in the
 [support policy](/docs/support). Fivetran and Airbyte are mature commercial
 products with years of production mileage. Choose deliberately: balt trades

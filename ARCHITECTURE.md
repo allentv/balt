@@ -311,7 +311,7 @@ with DAG(
     KubernetesPodOperator(
         task_id="load_events",
         name="balt-load-events",
-        image="ghcr.io/allentv/balt-loader:0.4.0",
+        image="ghcr.io/allentv/balt-loader:0.5.0",
         get_logs=True,
         env_vars={
             "BALT_WINDOW_START": "{{ data_interval_start.isoformat() }}",
@@ -361,7 +361,7 @@ workflow from the repo
 and `:main` from the branch. Bake your entrypoint into a derivative:
 
 ```dockerfile
-FROM ghcr.io/allentv/balt-loader:0.4.0
+FROM ghcr.io/allentv/balt-loader:0.5.0
 COPY load.py /app/load.py
 ```
 
