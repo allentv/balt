@@ -354,7 +354,8 @@ write_iceberg(
 ```
 
 The published image is `ghcr.io/allentv/balt-loader`, built by the `image`
-workflow from the repo [Dockerfile](Dockerfile): Python 3.13 (the
+workflow from the repo
+[Dockerfile](https://github.com/allentv/balt/blob/main/Dockerfile): Python 3.13 (the
 `requires-python` floor) with `balt-etl[all]` installed, non-root, entrypoint
 `python /app/load.py`. Tags are `:X.Y.Z`, `:X.Y` and `:latest` from releases
 and `:main` from the branch. Bake your entrypoint into a derivative:
