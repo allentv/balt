@@ -55,6 +55,34 @@ OpenSpec change, not a drive-by edit:
 
 Docs-only or test-only changes that do not alter behavior skip this workflow.
 
+## SPEC clause test bindings
+
+Every numbered clause of [SPEC.md](SPEC.md) whose block contains a `MUST` or
+`SHALL` is gated by `tests/test_spec_coverage.py` in the default unit run.
+A gated clause must be **bound**: at least one test whose name carries the
+clause id —
+
+```python
+def test_spec_4_3_iceberg_writer_never_emits_equality_deletes() -> None: ...
+```
+
+(pattern: `test_spec_<section>_<clause>_…`, so `test_spec_4_3_…` binds
+clause 4.3) — or be listed in the `EXEMPT` table beside the registry with a
+reason prefixed `process:` or `policy:`.
+
+The check runs in both directions: adding or renumbering a SPEC clause with
+no binding fails the suite; so does deleting or renaming the test that
+carried a clause id; so does an exemption whose clause no longer exists or
+whose reason lacks a reserved prefix. Failure messages name the clause and
+restate the pattern above.
+
+Both halves exist to make the 1.0 exit criterion a build, not a review
+argument: the naming convention keeps every behavioral obligation one grep
+away from its evidence, and the exemptions table is where the few clauses a
+unit test cannot establish (release-time changelog discipline, §7.1) are
+recorded explicitly instead of silently skipped. See
+[docs/support.md](docs/support.md#versioning).
+
 ## Adding a connector
 
 Connectors live in `src/balt/connectors/<name>/` (package layout:

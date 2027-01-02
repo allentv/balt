@@ -23,6 +23,15 @@ Every release is `0.MINOR.PATCH`.
   work — bump `PATCH`.
 - A breaking change never implicitly forces `1.0`. `1.0` means the contract
   in [SPEC.md](/SPEC) is frozen and future breaks follow a stricter policy.
+- **`1.0` exit criterion**: `1.0 = SPEC.md frozen and the spec-coverage
+  registry green` — every MUST/SHALL clause of SPEC.md is bound to a test
+  named for it (`test_spec_<section>_<clause>_…`) or an explicit, reasoned
+  exemption, enforced by `tests/test_spec_coverage.py` in the default unit
+  gate. The freeze ships only when that gate is green.
+- The security policy's
+  [latest-release-line-only rule](https://github.com/allentv/balt/blob/main/SECURITY.md)
+  carries to `1.x` unchanged: pre-1.0 or not, only the newest release line
+  receives security fixes.
 - Every breaking change ships with migration notes in its
   [GitHub release](https://github.com/allentv/balt/releases).
 
