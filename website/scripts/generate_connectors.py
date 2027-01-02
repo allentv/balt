@@ -37,6 +37,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 GATE_PATH = REPO_ROOT / "tests" / "test_connector_contract_gate.py"
 CONNECTORS_DIR = REPO_ROOT / "src" / "balt" / "connectors"
 README_PATH = REPO_ROOT / "README.md"
+SUPPORT_PATH = REPO_ROOT / "docs" / "support.md"
 OUTPUT_PATH = REPO_ROOT / "docs" / "connectors" / "catalog.md"
 
 # Drift guards. EXPECTED_STREAMS is the sum of connector.streams() over every
@@ -47,6 +48,9 @@ EXPECTED_CONNECTORS = 89
 EXPECTED_STREAMS = 156
 EXPECTED_WITH_EXTRA = 25
 EXPECTED_STDLIB_ONLY = 64
+# Verified-tier sources parsed from docs/support.md — bump on every promotion
+# (support.md and this guard change in the same edit).
+EXPECTED_VERIFIED_SOURCES = 5
 
 # Top-module import markers -> install extra. Only consulted when the connector
 # directory itself does not name an extra (e.g. redshift imports psycopg but
@@ -201,6 +205,39 @@ def _category_table() -> tuple[list[str], dict[str, str]]:
     return order, mapping
 
 
+def _verified_source_dirs() -> set[str]:
+    """Connector directories listed under the Verified tier in docs/support.md.
+
+    The support policy is the single source of truth for the badge: a
+    promotion edits support.md, and regenerating the catalog picks it up.
+    """
+    lines = SUPPORT_PATH.read_text(encoding="utf-8").splitlines()
+    start = next(
+        (i for i, line in enumerate(lines) if line.startswith("- sources:")),
+        None,
+    )
+    assert start is not None, "docs/support.md has no '- sources:' line under Verified"
+    blob = lines[start].removeprefix("- sources:")
+    for line in lines[start + 1 :]:  # tolerate wrapped list items
+        if not line.strip() or line.lstrip().startswith("- "):
+            break
+        blob += " " + line.strip()
+    directories = {
+        name.strip().casefold().replace("-", "_").replace(" ", "_")
+        for name in blob.split(",")
+        if name.strip()
+    }
+    assert len(directories) == EXPECTED_VERIFIED_SOURCES, (
+        f"support.md lists {len(directories)} Verified sources, "
+        f"expected {EXPECTED_VERIFIED_SOURCES}: {sorted(directories)}"
+    )
+    for directory in directories:
+        assert (CONNECTORS_DIR / directory).is_dir(), (
+            f"Verified source {directory!r} has no connector directory"
+        )
+    return directories
+
+
 def _category_for(title: str, mapping: dict[str, str]) -> str:
     """Map a display title to its README category, or fail loudly."""
     key = title.casefold()
@@ -230,6 +267,7 @@ def main() -> None:
     gate = _load_gate()
     runtime_rows = _runtime_streams(gate)
     category_order, category_mapping = _category_table()
+    verified_dirs = _verified_source_dirs()
 
     rows: list[ConnectorRow] = []
     for directory, streams, _name in runtime_rows:
@@ -270,7 +308,7 @@ def main() -> None:
         "---",
         "title: Connector catalog",
         "sidebar_label: Catalog",
-        "description: Every shipped balt connector with its streams, install extra, and README.",
+        "description: Every shipped balt connector with its streams, install extra, tier, and README.",
         "---",
         "",
         "# Connector catalog",
@@ -280,6 +318,10 @@ def main() -> None:
         f"{connector_total} connectors expose {stream_total} streams; {with_extra} require an "
         f"install extra and {stdlib_only} run on the standard-library HTTP transport alone.",
         "",
+        "**Tier** — Verified: the load path runs end to end in CI's integration job; "
+        "Standard: contract gate plus unit suite. See the "
+        "[support & stability policy](/docs/support).",
+        "",
     ]
     for category in category_order:
         lines += [
@@ -287,7 +329,7 @@ def main() -> None:
             "",
             '<table class="catalog">',
             "<thead><tr><th>Connector</th><th>Streams</th><th>Extra</th>"
-            "<th>README</th></tr></thead>",
+            "<th>Tier</th><th>README</th></tr></thead>",
             "<tbody>",
         ]
         for row in by_category[category]:
@@ -297,6 +339,7 @@ def main() -> None:
                 if row.extra
                 else "—"
             )
+            tier = "Verified" if row.directory in verified_dirs else "Standard"
             readme = (
                 f'<a href="{README_BASE}/{row.directory}/README.md">'
                 f"{row.directory} README</a>"
@@ -305,6 +348,7 @@ def main() -> None:
                 f'<tr><td data-label="Connector">{escape(row.title)}</td>'
                 f'<td data-label="Streams">{streams}</td>'
                 f'<td data-label="Extra">{extra}</td>'
+                f'<td data-label="Tier">{tier}</td>'
                 f'<td data-label="README">{readme}</td></tr>'
             )
         lines += ["</tbody>", "</table>", ""]

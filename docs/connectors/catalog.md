@@ -1,7 +1,7 @@
 ---
 title: Connector catalog
 sidebar_label: Catalog
-description: Every shipped balt connector with its streams, install extra, and README.
+description: Every shipped balt connector with its streams, install extra, tier, and README.
 ---
 
 # Connector catalog
@@ -10,211 +10,213 @@ description: Every shipped balt connector with its streams, install extra, and R
 
 89 connectors expose 156 streams; 25 require an install extra and 64 run on the standard-library HTTP transport alone.
 
+**Tier** — Verified: the load path runs end to end in CI's integration job; Standard: contract gate plus unit suite. See the [support & stability policy](/docs/support).
+
 ## Databases, warehouses & catalogs
 
 <table class="catalog">
-<thead><tr><th>Connector</th><th>Streams</th><th>Extra</th><th>README</th></tr></thead>
+<thead><tr><th>Connector</th><th>Streams</th><th>Extra</th><th>Tier</th><th>README</th></tr></thead>
 <tbody>
-<tr><td data-label="Connector">AWS Glue</td><td data-label="Streams">databases, tables, columns, partitions</td><td data-label="Extra"><code class="pkg">balt-etl[aws-glue]</code></td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/aws_glue/README.md">aws_glue README</a></td></tr>
-<tr><td data-label="Connector">BigQuery</td><td data-label="Streams">events</td><td data-label="Extra"><code class="pkg">balt-etl[bigquery]</code></td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/bigquery/README.md">bigquery README</a></td></tr>
-<tr><td data-label="Connector">ClickHouse</td><td data-label="Streams">events</td><td data-label="Extra"><code class="pkg">balt-etl[clickhouse]</code></td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/clickhouse/README.md">clickhouse README</a></td></tr>
-<tr><td data-label="Connector">Elasticsearch</td><td data-label="Streams">events</td><td data-label="Extra"><code class="pkg">balt-etl[elasticsearch]</code></td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/elasticsearch/README.md">elasticsearch README</a></td></tr>
-<tr><td data-label="Connector">Iceberg</td><td data-label="Streams">events</td><td data-label="Extra"><code class="pkg">balt-etl[iceberg]</code></td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/iceberg/README.md">iceberg README</a></td></tr>
-<tr><td data-label="Connector">MySQL</td><td data-label="Streams">events</td><td data-label="Extra"><code class="pkg">balt-etl[mysql]</code></td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/mysql/README.md">mysql README</a></td></tr>
-<tr><td data-label="Connector">Neo4j</td><td data-label="Streams">events</td><td data-label="Extra"><code class="pkg">balt-etl[neo4j]</code></td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/neo4j/README.md">neo4j README</a></td></tr>
-<tr><td data-label="Connector">Postgres</td><td data-label="Streams">events</td><td data-label="Extra"><code class="pkg">balt-etl[postgres]</code></td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/postgres/README.md">postgres README</a></td></tr>
-<tr><td data-label="Connector">Redshift</td><td data-label="Streams">events</td><td data-label="Extra"><code class="pkg">balt-etl[redshift]</code></td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/redshift/README.md">redshift README</a></td></tr>
-<tr><td data-label="Connector">Snowflake</td><td data-label="Streams">events</td><td data-label="Extra"><code class="pkg">balt-etl[snowflake]</code></td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/snowflake/README.md">snowflake README</a></td></tr>
-<tr><td data-label="Connector">SQL Server</td><td data-label="Streams">events</td><td data-label="Extra"><code class="pkg">balt-etl[sqlserver]</code></td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/sqlserver/README.md">sqlserver README</a></td></tr>
+<tr><td data-label="Connector">AWS Glue</td><td data-label="Streams">databases, tables, columns, partitions</td><td data-label="Extra"><code class="pkg">balt-etl[aws-glue]</code></td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/aws_glue/README.md">aws_glue README</a></td></tr>
+<tr><td data-label="Connector">BigQuery</td><td data-label="Streams">events</td><td data-label="Extra"><code class="pkg">balt-etl[bigquery]</code></td><td data-label="Tier">Verified</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/bigquery/README.md">bigquery README</a></td></tr>
+<tr><td data-label="Connector">ClickHouse</td><td data-label="Streams">events</td><td data-label="Extra"><code class="pkg">balt-etl[clickhouse]</code></td><td data-label="Tier">Verified</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/clickhouse/README.md">clickhouse README</a></td></tr>
+<tr><td data-label="Connector">Elasticsearch</td><td data-label="Streams">events</td><td data-label="Extra"><code class="pkg">balt-etl[elasticsearch]</code></td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/elasticsearch/README.md">elasticsearch README</a></td></tr>
+<tr><td data-label="Connector">Iceberg</td><td data-label="Streams">events</td><td data-label="Extra"><code class="pkg">balt-etl[iceberg]</code></td><td data-label="Tier">Verified</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/iceberg/README.md">iceberg README</a></td></tr>
+<tr><td data-label="Connector">MySQL</td><td data-label="Streams">events</td><td data-label="Extra"><code class="pkg">balt-etl[mysql]</code></td><td data-label="Tier">Verified</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/mysql/README.md">mysql README</a></td></tr>
+<tr><td data-label="Connector">Neo4j</td><td data-label="Streams">events</td><td data-label="Extra"><code class="pkg">balt-etl[neo4j]</code></td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/neo4j/README.md">neo4j README</a></td></tr>
+<tr><td data-label="Connector">Postgres</td><td data-label="Streams">events</td><td data-label="Extra"><code class="pkg">balt-etl[postgres]</code></td><td data-label="Tier">Verified</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/postgres/README.md">postgres README</a></td></tr>
+<tr><td data-label="Connector">Redshift</td><td data-label="Streams">events</td><td data-label="Extra"><code class="pkg">balt-etl[redshift]</code></td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/redshift/README.md">redshift README</a></td></tr>
+<tr><td data-label="Connector">Snowflake</td><td data-label="Streams">events</td><td data-label="Extra"><code class="pkg">balt-etl[snowflake]</code></td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/snowflake/README.md">snowflake README</a></td></tr>
+<tr><td data-label="Connector">SQL Server</td><td data-label="Streams">events</td><td data-label="Extra"><code class="pkg">balt-etl[sqlserver]</code></td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/sqlserver/README.md">sqlserver README</a></td></tr>
 </tbody>
 </table>
 
 ## Files & object storage
 
 <table class="catalog">
-<thead><tr><th>Connector</th><th>Streams</th><th>Extra</th><th>README</th></tr></thead>
+<thead><tr><th>Connector</th><th>Streams</th><th>Extra</th><th>Tier</th><th>README</th></tr></thead>
 <tbody>
-<tr><td data-label="Connector">Azure Blob</td><td data-label="Streams">events</td><td data-label="Extra"><code class="pkg">balt-etl[azure-blob-storage]</code></td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/azure_blob_storage/README.md">azure_blob_storage README</a></td></tr>
-<tr><td data-label="Connector">Google Cloud Storage</td><td data-label="Streams">events</td><td data-label="Extra"><code class="pkg">balt-etl[google-cloud-storage]</code></td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/google_cloud_storage/README.md">google_cloud_storage README</a></td></tr>
-<tr><td data-label="Connector">Sftp</td><td data-label="Streams">events</td><td data-label="Extra"><code class="pkg">balt-etl[sftp]</code></td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/sftp/README.md">sftp README</a></td></tr>
+<tr><td data-label="Connector">Azure Blob</td><td data-label="Streams">events</td><td data-label="Extra"><code class="pkg">balt-etl[azure-blob-storage]</code></td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/azure_blob_storage/README.md">azure_blob_storage README</a></td></tr>
+<tr><td data-label="Connector">Google Cloud Storage</td><td data-label="Streams">events</td><td data-label="Extra"><code class="pkg">balt-etl[google-cloud-storage]</code></td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/google_cloud_storage/README.md">google_cloud_storage README</a></td></tr>
+<tr><td data-label="Connector">Sftp</td><td data-label="Streams">events</td><td data-label="Extra"><code class="pkg">balt-etl[sftp]</code></td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/sftp/README.md">sftp README</a></td></tr>
 </tbody>
 </table>
 
 ## Messaging & queues
 
 <table class="catalog">
-<thead><tr><th>Connector</th><th>Streams</th><th>Extra</th><th>README</th></tr></thead>
+<thead><tr><th>Connector</th><th>Streams</th><th>Extra</th><th>Tier</th><th>README</th></tr></thead>
 <tbody>
-<tr><td data-label="Connector">Amazon SQS</td><td data-label="Streams">events</td><td data-label="Extra"><code class="pkg">balt-etl[aws-sqs]</code></td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/aws_sqs/README.md">aws_sqs README</a></td></tr>
-<tr><td data-label="Connector">Google Pub/Sub</td><td data-label="Streams">events</td><td data-label="Extra"><code class="pkg">balt-etl[google-pubsub]</code></td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/google_pubsub/README.md">google_pubsub README</a></td></tr>
-<tr><td data-label="Connector">Kafka</td><td data-label="Streams">events</td><td data-label="Extra"><code class="pkg">balt-etl[kafka]</code></td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/kafka/README.md">kafka README</a></td></tr>
-<tr><td data-label="Connector">RabbitMQ</td><td data-label="Streams">events</td><td data-label="Extra"><code class="pkg">balt-etl[rabbitmq]</code></td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/rabbitmq/README.md">rabbitmq README</a></td></tr>
+<tr><td data-label="Connector">Amazon SQS</td><td data-label="Streams">events</td><td data-label="Extra"><code class="pkg">balt-etl[aws-sqs]</code></td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/aws_sqs/README.md">aws_sqs README</a></td></tr>
+<tr><td data-label="Connector">Google Pub/Sub</td><td data-label="Streams">events</td><td data-label="Extra"><code class="pkg">balt-etl[google-pubsub]</code></td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/google_pubsub/README.md">google_pubsub README</a></td></tr>
+<tr><td data-label="Connector">Kafka</td><td data-label="Streams">events</td><td data-label="Extra"><code class="pkg">balt-etl[kafka]</code></td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/kafka/README.md">kafka README</a></td></tr>
+<tr><td data-label="Connector">RabbitMQ</td><td data-label="Streams">events</td><td data-label="Extra"><code class="pkg">balt-etl[rabbitmq]</code></td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/rabbitmq/README.md">rabbitmq README</a></td></tr>
 </tbody>
 </table>
 
 ## Search, caches & vector
 
 <table class="catalog">
-<thead><tr><th>Connector</th><th>Streams</th><th>Extra</th><th>README</th></tr></thead>
+<thead><tr><th>Connector</th><th>Streams</th><th>Extra</th><th>Tier</th><th>README</th></tr></thead>
 <tbody>
-<tr><td data-label="Connector">Algolia</td><td data-label="Streams">events</td><td data-label="Extra"><code class="pkg">balt-etl[algolia]</code></td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/algolia/README.md">algolia README</a></td></tr>
-<tr><td data-label="Connector">Chromadb</td><td data-label="Streams">documents</td><td data-label="Extra"><code class="pkg">balt-etl[chromadb]</code></td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/chromadb/README.md">chromadb README</a></td></tr>
-<tr><td data-label="Connector">Pinecone</td><td data-label="Streams">events</td><td data-label="Extra"><code class="pkg">balt-etl[pinecone]</code></td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/pinecone/README.md">pinecone README</a></td></tr>
-<tr><td data-label="Connector">Qdrant</td><td data-label="Streams">events</td><td data-label="Extra"><code class="pkg">balt-etl[qdrant]</code></td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/qdrant/README.md">qdrant README</a></td></tr>
-<tr><td data-label="Connector">Redis</td><td data-label="Streams">events</td><td data-label="Extra"><code class="pkg">balt-etl[redis]</code></td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/redis/README.md">redis README</a></td></tr>
-<tr><td data-label="Connector">Valkey</td><td data-label="Streams">events</td><td data-label="Extra"><code class="pkg">balt-etl[valkey]</code></td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/valkey/README.md">valkey README</a></td></tr>
+<tr><td data-label="Connector">Algolia</td><td data-label="Streams">events</td><td data-label="Extra"><code class="pkg">balt-etl[algolia]</code></td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/algolia/README.md">algolia README</a></td></tr>
+<tr><td data-label="Connector">Chromadb</td><td data-label="Streams">documents</td><td data-label="Extra"><code class="pkg">balt-etl[chromadb]</code></td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/chromadb/README.md">chromadb README</a></td></tr>
+<tr><td data-label="Connector">Pinecone</td><td data-label="Streams">events</td><td data-label="Extra"><code class="pkg">balt-etl[pinecone]</code></td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/pinecone/README.md">pinecone README</a></td></tr>
+<tr><td data-label="Connector">Qdrant</td><td data-label="Streams">events</td><td data-label="Extra"><code class="pkg">balt-etl[qdrant]</code></td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/qdrant/README.md">qdrant README</a></td></tr>
+<tr><td data-label="Connector">Redis</td><td data-label="Streams">events</td><td data-label="Extra"><code class="pkg">balt-etl[redis]</code></td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/redis/README.md">redis README</a></td></tr>
+<tr><td data-label="Connector">Valkey</td><td data-label="Streams">events</td><td data-label="Extra"><code class="pkg">balt-etl[valkey]</code></td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/valkey/README.md">valkey README</a></td></tr>
 </tbody>
 </table>
 
 ## Advertising & app stores
 
 <table class="catalog">
-<thead><tr><th>Connector</th><th>Streams</th><th>Extra</th><th>README</th></tr></thead>
+<thead><tr><th>Connector</th><th>Streams</th><th>Extra</th><th>Tier</th><th>README</th></tr></thead>
 <tbody>
-<tr><td data-label="Connector">App Store Connect</td><td data-label="Streams">sales, subscriptions</td><td data-label="Extra"><code class="pkg">balt-etl[app-store-connect]</code></td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/app_store_connect/README.md">app_store_connect README</a></td></tr>
-<tr><td data-label="Connector">Apple Ads</td><td data-label="Streams">campaigns, ad_groups</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/apple_ads/README.md">apple_ads README</a></td></tr>
-<tr><td data-label="Connector">AppsFlyer</td><td data-label="Streams">aggregates, installs</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/appsflyer/README.md">appsflyer README</a></td></tr>
-<tr><td data-label="Connector">Facebook Ads</td><td data-label="Streams">campaigns, ads</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/facebook_ads/README.md">facebook_ads README</a></td></tr>
-<tr><td data-label="Connector">Facebook Marketing</td><td data-label="Streams">custom_audiences, ad_sets, creatives</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/facebook_marketing/README.md">facebook_marketing README</a></td></tr>
-<tr><td data-label="Connector">Google Ads</td><td data-label="Streams">campaigns</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/google_ads/README.md">google_ads README</a></td></tr>
-<tr><td data-label="Connector">Google Play Console</td><td data-label="Streams">crash_rate, anr_rate</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/google_play_console/README.md">google_play_console README</a></td></tr>
-<tr><td data-label="Connector">Instagram</td><td data-label="Streams">account_insights, media</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/instagram/README.md">instagram README</a></td></tr>
-<tr><td data-label="Connector">LinkedIn Ads</td><td data-label="Streams">campaigns, creatives</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/linkedin_ads/README.md">linkedin_ads README</a></td></tr>
-<tr><td data-label="Connector">X Ads</td><td data-label="Streams">campaigns, promoted_tweets</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/x_ads/README.md">x_ads README</a></td></tr>
-<tr><td data-label="Connector">YouTube Analytics</td><td data-label="Streams">daily, video_daily</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/youtube_analytics/README.md">youtube_analytics README</a></td></tr>
+<tr><td data-label="Connector">App Store Connect</td><td data-label="Streams">sales, subscriptions</td><td data-label="Extra"><code class="pkg">balt-etl[app-store-connect]</code></td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/app_store_connect/README.md">app_store_connect README</a></td></tr>
+<tr><td data-label="Connector">Apple Ads</td><td data-label="Streams">campaigns, ad_groups</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/apple_ads/README.md">apple_ads README</a></td></tr>
+<tr><td data-label="Connector">AppsFlyer</td><td data-label="Streams">aggregates, installs</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/appsflyer/README.md">appsflyer README</a></td></tr>
+<tr><td data-label="Connector">Facebook Ads</td><td data-label="Streams">campaigns, ads</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/facebook_ads/README.md">facebook_ads README</a></td></tr>
+<tr><td data-label="Connector">Facebook Marketing</td><td data-label="Streams">custom_audiences, ad_sets, creatives</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/facebook_marketing/README.md">facebook_marketing README</a></td></tr>
+<tr><td data-label="Connector">Google Ads</td><td data-label="Streams">campaigns</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/google_ads/README.md">google_ads README</a></td></tr>
+<tr><td data-label="Connector">Google Play Console</td><td data-label="Streams">crash_rate, anr_rate</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/google_play_console/README.md">google_play_console README</a></td></tr>
+<tr><td data-label="Connector">Instagram</td><td data-label="Streams">account_insights, media</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/instagram/README.md">instagram README</a></td></tr>
+<tr><td data-label="Connector">LinkedIn Ads</td><td data-label="Streams">campaigns, creatives</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/linkedin_ads/README.md">linkedin_ads README</a></td></tr>
+<tr><td data-label="Connector">X Ads</td><td data-label="Streams">campaigns, promoted_tweets</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/x_ads/README.md">x_ads README</a></td></tr>
+<tr><td data-label="Connector">YouTube Analytics</td><td data-label="Streams">daily, video_daily</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/youtube_analytics/README.md">youtube_analytics README</a></td></tr>
 </tbody>
 </table>
 
 ## Analytics & product
 
 <table class="catalog">
-<thead><tr><th>Connector</th><th>Streams</th><th>Extra</th><th>README</th></tr></thead>
+<thead><tr><th>Connector</th><th>Streams</th><th>Extra</th><th>Tier</th><th>README</th></tr></thead>
 <tbody>
-<tr><td data-label="Connector">Amplitude</td><td data-label="Streams">events</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/amplitude/README.md">amplitude README</a></td></tr>
-<tr><td data-label="Connector">Google Analytics</td><td data-label="Streams">events, sessions, active_users</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/google_analytics/README.md">google_analytics README</a></td></tr>
-<tr><td data-label="Connector">Mixpanel</td><td data-label="Streams">events</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/mixpanel/README.md">mixpanel README</a></td></tr>
-<tr><td data-label="Connector">PostHog</td><td data-label="Streams">events, active_users</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/posthog/README.md">posthog README</a></td></tr>
-<tr><td data-label="Connector">Segment</td><td data-label="Streams">tracking_plans, gate_rules</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/segment/README.md">segment README</a></td></tr>
-<tr><td data-label="Connector">Statsig</td><td data-label="Streams">gates, configs, audit_logs</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/statsig/README.md">statsig README</a></td></tr>
+<tr><td data-label="Connector">Amplitude</td><td data-label="Streams">events</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/amplitude/README.md">amplitude README</a></td></tr>
+<tr><td data-label="Connector">Google Analytics</td><td data-label="Streams">events, sessions, active_users</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/google_analytics/README.md">google_analytics README</a></td></tr>
+<tr><td data-label="Connector">Mixpanel</td><td data-label="Streams">events</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/mixpanel/README.md">mixpanel README</a></td></tr>
+<tr><td data-label="Connector">PostHog</td><td data-label="Streams">events, active_users</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/posthog/README.md">posthog README</a></td></tr>
+<tr><td data-label="Connector">Segment</td><td data-label="Streams">tracking_plans, gate_rules</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/segment/README.md">segment README</a></td></tr>
+<tr><td data-label="Connector">Statsig</td><td data-label="Streams">gates, configs, audit_logs</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/statsig/README.md">statsig README</a></td></tr>
 </tbody>
 </table>
 
 ## AI platforms
 
 <table class="catalog">
-<thead><tr><th>Connector</th><th>Streams</th><th>Extra</th><th>README</th></tr></thead>
+<thead><tr><th>Connector</th><th>Streams</th><th>Extra</th><th>Tier</th><th>README</th></tr></thead>
 <tbody>
-<tr><td data-label="Connector">Cursor</td><td data-label="Streams">daily_usage, audit_logs</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/cursor/README.md">cursor README</a></td></tr>
-<tr><td data-label="Connector">Fireworks</td><td data-label="Streams">serverless_usage, dedicated_usage, training_usage</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/fireworks/README.md">fireworks README</a></td></tr>
+<tr><td data-label="Connector">Cursor</td><td data-label="Streams">daily_usage, audit_logs</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/cursor/README.md">cursor README</a></td></tr>
+<tr><td data-label="Connector">Fireworks</td><td data-label="Streams">serverless_usage, dedicated_usage, training_usage</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/fireworks/README.md">fireworks README</a></td></tr>
 </tbody>
 </table>
 
 ## Marketing & SEO
 
 <table class="catalog">
-<thead><tr><th>Connector</th><th>Streams</th><th>Extra</th><th>README</th></tr></thead>
+<thead><tr><th>Connector</th><th>Streams</th><th>Extra</th><th>Tier</th><th>README</th></tr></thead>
 <tbody>
-<tr><td data-label="Connector">Bitly</td><td data-label="Streams">clicks, links</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/bitly/README.md">bitly README</a></td></tr>
-<tr><td data-label="Connector">ConvertKit (Kit)</td><td data-label="Streams">subscribers, campaigns</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/convertkit/README.md">convertkit README</a></td></tr>
-<tr><td data-label="Connector">Google Search Console</td><td data-label="Streams">search_analytics</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/google_search_console/README.md">google_search_console README</a></td></tr>
-<tr><td data-label="Connector">Iterable</td><td data-label="Streams">campaigns, product_items</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/iterable/README.md">iterable README</a></td></tr>
-<tr><td data-label="Connector">Mailgun</td><td data-label="Streams">events, messages</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/mailgun/README.md">mailgun README</a></td></tr>
-<tr><td data-label="Connector">Marketo</td><td data-label="Streams">activities, leads</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/marketo/README.md">marketo README</a></td></tr>
-<tr><td data-label="Connector">OneSignal</td><td data-label="Streams">devices, notifications</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/onesignal/README.md">onesignal README</a></td></tr>
-<tr><td data-label="Connector">SendGrid</td><td data-label="Streams">messages, stats, bounces</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/sendgrid/README.md">sendgrid README</a></td></tr>
-<tr><td data-label="Connector">Twilio</td><td data-label="Streams">usage_records, messages</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/twilio/README.md">twilio README</a></td></tr>
+<tr><td data-label="Connector">Bitly</td><td data-label="Streams">clicks, links</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/bitly/README.md">bitly README</a></td></tr>
+<tr><td data-label="Connector">ConvertKit (Kit)</td><td data-label="Streams">subscribers, campaigns</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/convertkit/README.md">convertkit README</a></td></tr>
+<tr><td data-label="Connector">Google Search Console</td><td data-label="Streams">search_analytics</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/google_search_console/README.md">google_search_console README</a></td></tr>
+<tr><td data-label="Connector">Iterable</td><td data-label="Streams">campaigns, product_items</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/iterable/README.md">iterable README</a></td></tr>
+<tr><td data-label="Connector">Mailgun</td><td data-label="Streams">events, messages</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/mailgun/README.md">mailgun README</a></td></tr>
+<tr><td data-label="Connector">Marketo</td><td data-label="Streams">activities, leads</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/marketo/README.md">marketo README</a></td></tr>
+<tr><td data-label="Connector">OneSignal</td><td data-label="Streams">devices, notifications</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/onesignal/README.md">onesignal README</a></td></tr>
+<tr><td data-label="Connector">SendGrid</td><td data-label="Streams">messages, stats, bounces</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/sendgrid/README.md">sendgrid README</a></td></tr>
+<tr><td data-label="Connector">Twilio</td><td data-label="Streams">usage_records, messages</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/twilio/README.md">twilio README</a></td></tr>
 </tbody>
 </table>
 
 ## CRM & sales
 
 <table class="catalog">
-<thead><tr><th>Connector</th><th>Streams</th><th>Extra</th><th>README</th></tr></thead>
+<thead><tr><th>Connector</th><th>Streams</th><th>Extra</th><th>Tier</th><th>README</th></tr></thead>
 <tbody>
-<tr><td data-label="Connector">Gong</td><td data-label="Streams">calls</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/gong/README.md">gong README</a></td></tr>
-<tr><td data-label="Connector">HubSpot</td><td data-label="Streams">contacts</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/hubspot/README.md">hubspot README</a></td></tr>
-<tr><td data-label="Connector">Pardot</td><td data-label="Streams">prospects</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/pardot/README.md">pardot README</a></td></tr>
-<tr><td data-label="Connector">Salesforce</td><td data-label="Streams">accounts</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/salesforce/README.md">salesforce README</a></td></tr>
-<tr><td data-label="Connector">Zoho</td><td data-label="Streams">leads</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/zoho/README.md">zoho README</a></td></tr>
+<tr><td data-label="Connector">Gong</td><td data-label="Streams">calls</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/gong/README.md">gong README</a></td></tr>
+<tr><td data-label="Connector">HubSpot</td><td data-label="Streams">contacts</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/hubspot/README.md">hubspot README</a></td></tr>
+<tr><td data-label="Connector">Pardot</td><td data-label="Streams">prospects</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/pardot/README.md">pardot README</a></td></tr>
+<tr><td data-label="Connector">Salesforce</td><td data-label="Streams">accounts</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/salesforce/README.md">salesforce README</a></td></tr>
+<tr><td data-label="Connector">Zoho</td><td data-label="Streams">leads</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/zoho/README.md">zoho README</a></td></tr>
 </tbody>
 </table>
 
 ## E-commerce & finance
 
 <table class="catalog">
-<thead><tr><th>Connector</th><th>Streams</th><th>Extra</th><th>README</th></tr></thead>
+<thead><tr><th>Connector</th><th>Streams</th><th>Extra</th><th>Tier</th><th>README</th></tr></thead>
 <tbody>
-<tr><td data-label="Connector">Commercetools</td><td data-label="Streams">products, orders, customers</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/commercetools/README.md">commercetools README</a></td></tr>
-<tr><td data-label="Connector">Navan</td><td data-label="Streams">transactions, audit_logs</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/navan/README.md">navan README</a></td></tr>
-<tr><td data-label="Connector">RevenueCat</td><td data-label="Streams">subscribers, transactions</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/revenuecat/README.md">revenuecat README</a></td></tr>
-<tr><td data-label="Connector">Shopify</td><td data-label="Streams">orders, products, customers</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/shopify/README.md">shopify README</a></td></tr>
-<tr><td data-label="Connector">Square</td><td data-label="Streams">payments, orders, customers, catalog</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/square/README.md">square README</a></td></tr>
-<tr><td data-label="Connector">Xero</td><td data-label="Streams">invoices, contacts, payments</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/xero/README.md">xero README</a></td></tr>
-<tr><td data-label="Connector">Zuora Billing</td><td data-label="Streams">invoices</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/zuora/README.md">zuora README</a></td></tr>
+<tr><td data-label="Connector">Commercetools</td><td data-label="Streams">products, orders, customers</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/commercetools/README.md">commercetools README</a></td></tr>
+<tr><td data-label="Connector">Navan</td><td data-label="Streams">transactions, audit_logs</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/navan/README.md">navan README</a></td></tr>
+<tr><td data-label="Connector">RevenueCat</td><td data-label="Streams">subscribers, transactions</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/revenuecat/README.md">revenuecat README</a></td></tr>
+<tr><td data-label="Connector">Shopify</td><td data-label="Streams">orders, products, customers</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/shopify/README.md">shopify README</a></td></tr>
+<tr><td data-label="Connector">Square</td><td data-label="Streams">payments, orders, customers, catalog</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/square/README.md">square README</a></td></tr>
+<tr><td data-label="Connector">Xero</td><td data-label="Streams">invoices, contacts, payments</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/xero/README.md">xero README</a></td></tr>
+<tr><td data-label="Connector">Zuora Billing</td><td data-label="Streams">invoices</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/zuora/README.md">zuora README</a></td></tr>
 </tbody>
 </table>
 
 ## HR & people
 
 <table class="catalog">
-<thead><tr><th>Connector</th><th>Streams</th><th>Extra</th><th>README</th></tr></thead>
+<thead><tr><th>Connector</th><th>Streams</th><th>Extra</th><th>Tier</th><th>README</th></tr></thead>
 <tbody>
-<tr><td data-label="Connector">Ashby</td><td data-label="Streams">applications, interview_schedules</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/ashby/README.md">ashby README</a></td></tr>
-<tr><td data-label="Connector">Deputy</td><td data-label="Streams">employees, timesheets, leave</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/deputy/README.md">deputy README</a></td></tr>
-<tr><td data-label="Connector">Employment Hero</td><td data-label="Streams">employees, leave_requests</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/employment_hero/README.md">employment_hero README</a></td></tr>
-<tr><td data-label="Connector">HiBob</td><td data-label="Streams">time_off_changes</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/hibob/README.md">hibob README</a></td></tr>
-<tr><td data-label="Connector">Workday</td><td data-label="Streams">workers</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/workday/README.md">workday README</a></td></tr>
+<tr><td data-label="Connector">Ashby</td><td data-label="Streams">applications, interview_schedules</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/ashby/README.md">ashby README</a></td></tr>
+<tr><td data-label="Connector">Deputy</td><td data-label="Streams">employees, timesheets, leave</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/deputy/README.md">deputy README</a></td></tr>
+<tr><td data-label="Connector">Employment Hero</td><td data-label="Streams">employees, leave_requests</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/employment_hero/README.md">employment_hero README</a></td></tr>
+<tr><td data-label="Connector">HiBob</td><td data-label="Streams">time_off_changes</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/hibob/README.md">hibob README</a></td></tr>
+<tr><td data-label="Connector">Workday</td><td data-label="Streams">workers</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/workday/README.md">workday README</a></td></tr>
 </tbody>
 </table>
 
 ## Dev tools & CI/CD
 
 <table class="catalog">
-<thead><tr><th>Connector</th><th>Streams</th><th>Extra</th><th>README</th></tr></thead>
+<thead><tr><th>Connector</th><th>Streams</th><th>Extra</th><th>Tier</th><th>README</th></tr></thead>
 <tbody>
-<tr><td data-label="Connector">Buildkite</td><td data-label="Streams">builds</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/buildkite/README.md">buildkite README</a></td></tr>
-<tr><td data-label="Connector">dbt</td><td data-label="Streams">runs, models</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/dbt/README.md">dbt README</a></td></tr>
-<tr><td data-label="Connector">GitHub</td><td data-label="Streams">issues</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/github/README.md">github README</a></td></tr>
-<tr><td data-label="Connector">Jenkins</td><td data-label="Streams">builds</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/jenkins/README.md">jenkins README</a></td></tr>
-<tr><td data-label="Connector">Jira</td><td data-label="Streams">issues</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/jira/README.md">jira README</a></td></tr>
-<tr><td data-label="Connector">LaunchDarkly</td><td data-label="Streams">flags, environments, audit_events</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/launchdarkly/README.md">launchdarkly README</a></td></tr>
-<tr><td data-label="Connector">Vercel</td><td data-label="Streams">deployments, projects</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/vercel/README.md">vercel README</a></td></tr>
+<tr><td data-label="Connector">Buildkite</td><td data-label="Streams">builds</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/buildkite/README.md">buildkite README</a></td></tr>
+<tr><td data-label="Connector">dbt</td><td data-label="Streams">runs, models</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/dbt/README.md">dbt README</a></td></tr>
+<tr><td data-label="Connector">GitHub</td><td data-label="Streams">issues</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/github/README.md">github README</a></td></tr>
+<tr><td data-label="Connector">Jenkins</td><td data-label="Streams">builds</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/jenkins/README.md">jenkins README</a></td></tr>
+<tr><td data-label="Connector">Jira</td><td data-label="Streams">issues</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/jira/README.md">jira README</a></td></tr>
+<tr><td data-label="Connector">LaunchDarkly</td><td data-label="Streams">flags, environments, audit_events</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/launchdarkly/README.md">launchdarkly README</a></td></tr>
+<tr><td data-label="Connector">Vercel</td><td data-label="Streams">deployments, projects</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/vercel/README.md">vercel README</a></td></tr>
 </tbody>
 </table>
 
 ## Support & collaboration
 
 <table class="catalog">
-<thead><tr><th>Connector</th><th>Streams</th><th>Extra</th><th>README</th></tr></thead>
+<thead><tr><th>Connector</th><th>Streams</th><th>Extra</th><th>Tier</th><th>README</th></tr></thead>
 <tbody>
-<tr><td data-label="Connector">Confluence</td><td data-label="Streams">pages, blogposts, spaces</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/confluence/README.md">confluence README</a></td></tr>
-<tr><td data-label="Connector">Intercom</td><td data-label="Streams">conversations</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/intercom/README.md">intercom README</a></td></tr>
-<tr><td data-label="Connector">Productboard</td><td data-label="Streams">features, items, notes</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/productboard/README.md">productboard README</a></td></tr>
-<tr><td data-label="Connector">ServiceNow</td><td data-label="Streams">incident, change_request, sys_user</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/servicenow/README.md">servicenow README</a></td></tr>
-<tr><td data-label="Connector">Slack</td><td data-label="Streams">events</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/slack/README.md">slack README</a></td></tr>
-<tr><td data-label="Connector">Zendesk</td><td data-label="Streams">tickets, users</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/zendesk/README.md">zendesk README</a></td></tr>
-<tr><td data-label="Connector">Zoom</td><td data-label="Streams">users, meetings, recordings</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/zoom/README.md">zoom README</a></td></tr>
+<tr><td data-label="Connector">Confluence</td><td data-label="Streams">pages, blogposts, spaces</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/confluence/README.md">confluence README</a></td></tr>
+<tr><td data-label="Connector">Intercom</td><td data-label="Streams">conversations</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/intercom/README.md">intercom README</a></td></tr>
+<tr><td data-label="Connector">Productboard</td><td data-label="Streams">features, items, notes</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/productboard/README.md">productboard README</a></td></tr>
+<tr><td data-label="Connector">ServiceNow</td><td data-label="Streams">incident, change_request, sys_user</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/servicenow/README.md">servicenow README</a></td></tr>
+<tr><td data-label="Connector">Slack</td><td data-label="Streams">events</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/slack/README.md">slack README</a></td></tr>
+<tr><td data-label="Connector">Zendesk</td><td data-label="Streams">tickets, users</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/zendesk/README.md">zendesk README</a></td></tr>
+<tr><td data-label="Connector">Zoom</td><td data-label="Streams">users, meetings, recordings</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/zoom/README.md">zoom README</a></td></tr>
 </tbody>
 </table>
 
 ## Identity, security & compliance
 
 <table class="catalog">
-<thead><tr><th>Connector</th><th>Streams</th><th>Extra</th><th>README</th></tr></thead>
+<thead><tr><th>Connector</th><th>Streams</th><th>Extra</th><th>Tier</th><th>README</th></tr></thead>
 <tbody>
-<tr><td data-label="Connector">Auth0</td><td data-label="Streams">users, logs</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/auth0/README.md">auth0 README</a></td></tr>
-<tr><td data-label="Connector">Kisi</td><td data-label="Streams">groups, users, locks, events</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/kisi/README.md">kisi README</a></td></tr>
-<tr><td data-label="Connector">Okta</td><td data-label="Streams">users, logs</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/okta/README.md">okta README</a></td></tr>
-<tr><td data-label="Connector">SafetyCulture</td><td data-label="Streams">inspections</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/safetyculture/README.md">safetyculture README</a></td></tr>
+<tr><td data-label="Connector">Auth0</td><td data-label="Streams">users, logs</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/auth0/README.md">auth0 README</a></td></tr>
+<tr><td data-label="Connector">Kisi</td><td data-label="Streams">groups, users, locks, events</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/kisi/README.md">kisi README</a></td></tr>
+<tr><td data-label="Connector">Okta</td><td data-label="Streams">users, logs</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/okta/README.md">okta README</a></td></tr>
+<tr><td data-label="Connector">SafetyCulture</td><td data-label="Streams">inspections</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/safetyculture/README.md">safetyculture README</a></td></tr>
 </tbody>
 </table>
 
 ## Forms & web
 
 <table class="catalog">
-<thead><tr><th>Connector</th><th>Streams</th><th>Extra</th><th>README</th></tr></thead>
+<thead><tr><th>Connector</th><th>Streams</th><th>Extra</th><th>Tier</th><th>README</th></tr></thead>
 <tbody>
-<tr><td data-label="Connector">Typeform</td><td data-label="Streams">responses</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/typeform/README.md">typeform README</a></td></tr>
-<tr><td data-label="Connector">Webflow</td><td data-label="Streams">sites, collections, items</td><td data-label="Extra">—</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/webflow/README.md">webflow README</a></td></tr>
+<tr><td data-label="Connector">Typeform</td><td data-label="Streams">responses</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/typeform/README.md">typeform README</a></td></tr>
+<tr><td data-label="Connector">Webflow</td><td data-label="Streams">sites, collections, items</td><td data-label="Extra">—</td><td data-label="Tier">Standard</td><td data-label="README"><a href="https://github.com/allentv/balt/tree/main/src/balt/connectors/webflow/README.md">webflow README</a></td></tr>
 </tbody>
 </table>
