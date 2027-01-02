@@ -8,7 +8,7 @@
   --balt-manila: #EFE7D6;   /* frame: navbar, sidebar, ground */
   --balt-card: #FBF7EE;     /* reading surface */
   --balt-ink: #1E1A14;      /* warm near-black */
-  --balt-muted: #6B6154;    /* secondary text >=14px */
+  --balt-muted: #6B6154;    /* secondary text: 5.6:1 on card, 4.9:1 on manila */
   --balt-oxblood: #8C2F26;  /* accent: links, active, stamps, focus */
   --balt-hairline: #D8CDB6; /* the one elevation */
   --balt-tab: #E4D7BC;      /* tab dividers, active tints */
@@ -229,7 +229,7 @@ html.dark {
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  /* ink, not muted: an 11px label sits below the muted token's >=14px floor */
+  /* ink, not muted: group labels are structure — max contrast at 11px */
   color: #1E1A14;
 }
 
@@ -297,6 +297,14 @@ html.dark {
   margin: 2.4rem 0 0.9rem;
 }
 
+/* an h2 that opens the section right under h1 inherits VitePress's default
+   border-top; with h1's own border-bottom that made an empty double-rule
+   band (Quickstart). Drop the rule where nothing sits between the two. */
+.vp-doc h1 + * > h2:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
 .vp-doc h3 {
   font-size: 1.22rem;
   margin: 2rem 0 0.7rem;
@@ -305,6 +313,11 @@ html.dark {
 .vp-doc p,
 .vp-doc li {
   color: #1E1A14;
+}
+
+/* reading measure: DESIGN.md caps body copy at 65-75ch (SPEC prose ran 86-88) */
+.vp-doc p {
+  max-width: 75ch;
 }
 
 .vp-doc a {
@@ -321,9 +334,11 @@ html.dark {
   font-weight: 600;
 }
 
+/* the README's beta warning joins the stamp family: 2px oxblood, manila
+   ground (GitHub renders the same blockquote as plain quote markup) */
 .vp-doc blockquote {
   background: #EFE7D6;
-  border: 1px solid #D8CDB6;
+  border: 2px solid #8C2F26;
   border-radius: 3px;
   padding: 12px 16px;
   color: #1E1A14;
@@ -515,6 +530,11 @@ div[class*='language-'] .vp-code span[style*='#6A737D'] {
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
   font-size: 12.5px;
   color: #6B6154;
+  /* wrap long headings instead of the default single-line ellipsis */
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  line-height: 1.5;
 }
 
 .VPDocAsideOutline .outline-link:hover,

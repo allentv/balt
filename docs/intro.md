@@ -10,11 +10,11 @@ loading external sources into Iceberg and Delta from Airflow, with no Fivetran
 or Airbyte server required. balt is not a server and not a control plane; it is
 a small Python package that your existing orchestrator already runs.
 
-:::warning Beta
+<span class="stamp-wip">Pre-1.0 — API may change</span>
+
 Usable, but pre-1.0: the API and the BALT 0.4 specification may change
 without notice. Pin a version, read the release notes before upgrading, and
 don't route your most critical pipelines through it yet.
-:::
 
 ## How it works
 

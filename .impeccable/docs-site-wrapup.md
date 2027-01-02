@@ -2,11 +2,11 @@
 
 Pick-up file for the docs-site critique fix pass. Repo: `/home/allen/workspace/github/balt`, branch `main`, tree clean, **everything pushed**. Read this BEFORE any docs-site work (project memory links here).
 
-## Status: fix pass COMPLETE and deployed
+## Status: fix pass COMPLETE and deployed — P3 backlog cleared (2027-01-02)
 
-- **Site live**: https://allentv.github.io/balt/ — last deploy run [52964438551](https://github.com/allentv/balt/actions/runs/52964438551) **success**.
-- **Critique**: finish review done (dual-agent, **32/40**, 24 findings), snapshot at `.impeccable/critique/2026-12-31T12-03-06Z__index-md.md` (open — `$impeccable polish` closes it).
-- **Scope decided**: P0–P2 + contract builds fixed; **P3 nitpicks deliberately skipped** (backlog below).
+- **Site live**: https://allentv.github.io/balt/ — last deploy run [52964438551](https://github.com/allentv/balt/actions/runs/52964438551) **success** (push the P3 commit to re-deploy).
+- **Critique**: finish review done (dual-agent, **32/40**, 24 findings), snapshot at `.impeccable/critique/2026-12-31T12-03-06Z__index-md.md` — **closed** via `critique-storage close 'index.md' <file>` (arg form that works: target = frontmatter `target`, snapshot = bare filename).
+- **P3 pass (2027-01-02)**: F10 nav label → "Spec" both rails · F13 ⚠️ dropped · F14 intro warning → `.stamp-wip`, README blockquote → 2px oxblood stamp border · F15 `h1 + * > h2:first-child` drops the double rule · F16 outline labels wrap · F17 muted-token comment fixed · F19 orphan reworded ("runnable pipelines") · F20 `.vp-doc p { max-width: 75ch }` · F23 **accepted** (both 3px hits are the mandated active-tab `translateX(3px)` signature) · F24 `gradient-text` absent from bundle (cleared by VitePress 2.0 upgrade).
 
 ## Session commit ledger (all on origin/main)
 
@@ -28,7 +28,7 @@ Pick-up file for the docs-site critique fix pass. Repo: `/home/allen/workspace/g
 
 ## Remaining (optional / later)
 
-1. **P3 backlog** (user: "skip the nit picks for now"), details in the critique snapshot's All Findings table: F10 label unify (Spec/Specification) · F14 converge 3 warning treatments · F15 empty double-rule band on quickstart · F16 outline label wrap · F17 `--balt-muted` ≥14px floor comment · F19 "Temporal." straggler · F20 SPEC 86–88ch measure · F23 3px align · F24 locate `gradient-text` hit in bundle · advisory: 187 em-dashes voice audit.
-2. **Re-run `$impeccable critique`** on `index.md` after any fix round to get the trend line; `$impeccable polish` closes the open snapshot.
-3. **Preview server**: `vitepress preview` on :4174 (FixTheme restarted it via `o2ctl services restart docs-preview`; restart it after any rebuild — preview caches the asset listing at startup, stale hashed CSS otherwise). Port :4173 belongs to ANOTHER project's preview (foundry) — do not touch.
+1. ~~P3 backlog~~ **done 2027-01-02** — see the P3 pass line above; F23 recorded as the accepted active-tab signature. Advisory only: 187 em-dashes voice audit.
+2. **Re-run `$impeccable critique`** on `index.md` for the trend line against the closed 32/40 snapshot (P3 count should drop from 12).
+3. **Preview server**: `vitepress preview` on :4174 (`o2ctl services restart docs-preview`); restart it after any rebuild — preview caches the asset listing at startup, stale hashed CSS otherwise. Port :4173 belongs to ANOTHER project's preview (foundry) — do not touch.
 4. **Depicted provocations from the critique worth answering someday**: no shareable row anchors in the catalog; no nav path to Fivetran/Airbyte comparison material.

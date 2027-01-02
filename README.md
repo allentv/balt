@@ -5,7 +5,7 @@
 [![Python](https://img.shields.io/pypi/pyversions/balt-etl.svg)](https://pypi.org/project/balt-etl/)
 [![License](https://img.shields.io/github/license/allentv/balt)](https://github.com/allentv/balt/blob/main/LICENSE)
 
-> ⚠️ **Beta** — usable, but pre-1.0: the API and the BALT 0.4 specification
+> **Beta** — usable, but pre-1.0: the API and the BALT 0.4 specification
 > may change without notice. Pin a version, read the release notes before
 > upgrading, and don't route your most critical pipelines through it yet.
 

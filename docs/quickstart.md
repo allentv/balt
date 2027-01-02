@@ -119,5 +119,5 @@ catalog configs are documented per writer.
   ships in the box.
 - [ARCHITECTURE: Writers](/ARCHITECTURE#writers) — load modes, partitioning,
   catalog configs per writer.
-- [Examples](/examples/README) — copy-pastable pipelines for Airflow,
-  Prefect, Dagster, Luigi, and Temporal.
+- [Examples](/examples/README) — runnable pipelines for Airflow, Prefect,
+  Dagster, Luigi, and Temporal.
