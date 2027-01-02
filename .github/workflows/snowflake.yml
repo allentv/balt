@@ -1,0 +1,47 @@
+name: snowflake
+
+# Snowflake needs a real account, so it can never gate a PR: manual dispatch
+# only. The secrets gate runs before pytest — an unconfigured dispatch fails
+# loudly (naming every missing secret) instead of turning the suite's local
+# skip-guard into a green run. Optional seventh secret: SNOWFLAKE_ROLE.
+on:
+  workflow_dispatch:
+
+# Least privilege: checkout + tests only, nothing writes to the repo.
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      BALT_SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
+      BALT_SNOWFLAKE_USER: ${{ secrets.SNOWFLAKE_USER }}
+      BALT_SNOWFLAKE_PASSWORD: ${{ secrets.SNOWFLAKE_PASSWORD }}
+      BALT_SNOWFLAKE_DATABASE: ${{ secrets.SNOWFLAKE_DATABASE }}
+      BALT_SNOWFLAKE_SCHEMA: ${{ secrets.SNOWFLAKE_SCHEMA }}
+      BALT_SNOWFLAKE_WAREHOUSE: ${{ secrets.SNOWFLAKE_WAREHOUSE }}
+      # Not gated: when absent this arrives as an empty string, which
+      # pydantic-settings passes through — so role is only read if set.
+      BALT_SNOWFLAKE_ROLE: ${{ secrets.SNOWFLAKE_ROLE }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Require Snowflake secrets
+        run: |
+          missing=""
+          for name in ACCOUNT USER PASSWORD DATABASE SCHEMA WAREHOUSE; do
+            var="BALT_SNOWFLAKE_$name"
+            if [ -z "${!var}" ]; then
+              missing="$missing SNOWFLAKE_$name"
+            fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::repository secrets not configured:$missing"
+            exit 1
+          fi
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Install (core + optional writers + dev tools)
+        run: uv sync --all-extras
+      - name: Snowflake integration tests
+        run: uv run pytest -v tests/test_integration_snowflake.py

@@ -70,6 +70,15 @@ pinned as a strict xfail in the integration suite.)*
 against mocked transports, so schema and window behavior are enforced, but
 live endpoint behavior is not exercised in CI.
 
+*Snowflake sits here while its live suite waits for credentials: unlike every
+Verified surface, it cannot run in the compose stack, so its real-account
+tests execute only through the manually dispatched
+[`snowflake` workflow](https://github.com/allentv/balt/blob/main/.github/workflows/snowflake.yml),
+gated on repository secrets (`SNOWFLAKE_{ACCOUNT,USER,PASSWORD,DATABASE,SCHEMA,WAREHOUSE}`)
+and skipped everywhere else. The first green run of that workflow promotes it
+to Verified — the criterion below stays structural, it just has to actually
+have run once.*
+
 The criterion is structural, not a curated list: a surface is **Verified**
 exactly when its live tests run in CI. Adding integration tests promotes a
 connector; there is no other way to change tier.

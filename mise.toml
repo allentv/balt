@@ -36,6 +36,10 @@ until curl -fsS localhost:9050/bigquery/v2/projects/balt_test/datasets/balt >/de
 pytest -m integration
 """
 
+[tasks.integration-snowflake]
+description = "Snowflake live suite (real account: export BALT_SNOWFLAKE_* first; skipped otherwise)"
+run = "pytest -v tests/test_integration_snowflake.py"
+
 [tasks.scaffold]
 description = "Scaffold a connector package: mise run scaffold -- <name> [--kind http|sdk] [--target DIR]"
 run = "python .agents/skills/scaffold-connector/scripts/scaffold_connector.py"

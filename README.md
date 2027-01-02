@@ -170,6 +170,17 @@ docker compose -f integration.compose.yaml down -v
 Or `mise run integration`. What the stack runs is described in
 [ARCHITECTURE.md](ARCHITECTURE.md#integration-stack).
 
+Snowflake can't run in compose — it needs a real account. Its live suite
+(`tests/test_integration_snowflake.py`) skips unless `BALT_SNOWFLAKE_*` is
+exported, then `mise run integration-snowflake` runs it. In CI it executes
+only through the manually dispatched
+[snowflake workflow](.github/workflows/snowflake.yml) (Actions → *snowflake*
+→ *Run workflow*), gated on repository secrets `SNOWFLAKE_ACCOUNT`,
+`SNOWFLAKE_USER`, `SNOWFLAKE_PASSWORD`, `SNOWFLAKE_DATABASE`,
+`SNOWFLAKE_SCHEMA`, `SNOWFLAKE_WAREHOUSE` (optional: `SNOWFLAKE_ROLE`) — a
+dispatch without them fails naming each missing secret, and the suite never
+runs on pushes or PRs.
+
 ## Development
 
 The toolchain is pinned by [mise.toml](https://github.com/allentv/balt/blob/main/mise.toml) (mise) and the Python

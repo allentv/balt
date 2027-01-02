@@ -401,6 +401,13 @@ append/merge/predicated/partition roundtrips plus `BigQueryConnector`
 extraction. Commands are in
 the [README](README.md#integration-stack); `mise run integration` wraps them.
 
+Snowflake is the one live suite outside the stack — no compose service can
+host a real account. `tests/test_integration_snowflake.py` writes and reads
+an actual Snowflake database, locally only when `BALT_SNOWFLAKE_*` is
+exported (`mise run integration-snowflake`), in CI only through the manually
+dispatched, secrets-gated `.github/workflows/snowflake.yml`; everywhere else
+it skips.
+
 ## Releasing
 
 Releases are cut through GitHub's **Releases UI**: publishing a release with
