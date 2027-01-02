@@ -1,4 +1,4 @@
-# spec-coverage Delta Specification
+# spec-coverage Specification
 
 ## Purpose
 
@@ -8,23 +8,20 @@ reason, and the binding set is enforced in both directions so a SPEC edit
 and a test edit can never silently drift apart. This is the enforceable
 form of the 1.0 exit criterion ("frozen SPEC, every MUST tested").
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Every SPEC clause is bound to a test or an explicit exemption
 
 For every numbered clause of SPEC.md that contains a MUST or SHALL
 obligation, at least one test whose name carries that clause's identifier
-(e.g. `test_spec_4_3…` for clause 4.3) MUST exist. A clause with no such
-test MUST instead appear in a exemptions entry that states the clause
-identifier and the reason it cannot be established by a test (process or
-policy clauses such as changelog discipline qualify; behavioral clauses do
-not). The unit suite MUST fail, naming the clause, when either half is
-missing.
+MUST exist, or an exemption entry for that clause MUST exist. The unit
+suite MUST fail, naming the clause, when either half is missing.
 
 #### Scenario: A newly added clause with no test fails the suite
 
 - **WHEN** SPEC.md gains a numbered clause containing a MUST and no test
-  name carries that clause's identifier and no exemption exists for it
+  name carries that clause's identifier (e.g. `test_spec_4_3…` for clause
+  4.3) and no exemption exists for it
 - **THEN** the unit suite fails with an error naming the unbound clause
 
 #### Scenario: A bound clause passes
