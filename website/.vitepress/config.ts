@@ -98,6 +98,7 @@ export default withMermaid(
           text: 'Reference',
           collapsed: false,
           items: [
+            {text: 'Support & stability policy', link: '/docs/support'},
             {text: 'ADRs', link: '/docs/adr/README'},
             {text: '0001 · Dependency policy', link: '/docs/adr/0001-core-dependency-policy'},
             {
@@ -119,6 +120,7 @@ export default withMermaid(
             {text: 'Architecture', link: '/ARCHITECTURE'},
             {text: 'Specification', link: '/SPEC'},
             {text: 'Contributing', link: '/CONTRIBUTING'},
+            {text: 'Security policy', link: '/SECURITY'},
             {text: 'Agent rules', link: '/AGENTS'},
             {text: 'README', link: '/README'},
             {text: 'Examples', link: '/examples/README'},

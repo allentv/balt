@@ -2,7 +2,9 @@
 
 Thanks for helping. This file is the human-facing entry point; the
 machine-facing rules for coding agents live in [AGENTS.md](AGENTS.md), and the
-full system design is in [ARCHITECTURE.md](ARCHITECTURE.md).
+full system design is in [ARCHITECTURE.md](ARCHITECTURE.md). The stability
+promises we keep to users — versioning, deprecation windows, connector
+support tiers — are in [docs/support.md](docs/support.md).
 
 ## Ground rules
 

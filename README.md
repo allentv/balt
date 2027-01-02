@@ -144,6 +144,9 @@ integration stack.
   internals, Airflow on Kubernetes, connector testing, integration stack,
   release process
 - [SPEC.md](SPEC.md) — normative BALT 0.4 specification (RFC 2119)
+- [docs/support.md](docs/support.md) — support & stability policy:
+  versioning, deprecation windows, connector support tiers, triage
+- [SECURITY.md](SECURITY.md) — vulnerability reporting and supported versions
 - [AGENTS.md](AGENTS.md) — contributor and AI-agent rules: verification gates,
   the five-case connector checklist, the OpenSpec change workflow
 
