@@ -343,7 +343,7 @@ def test_postgres_writer_live_load() -> None:
     assert merged == {1: "one-merged", 2: "two", 3: "three", 5: "five"}
 
 
-def test_file_writers_roundtrip(tmp_path: Path) -> None:
+def test_spec_5_4_file_writers_roundtrip(tmp_path: Path) -> None:
     duckdb = pytest.importorskip("duckdb")
     connector = _RowsConnector(SEED_ROWS)
     spec = connector.streams()[0]
@@ -373,7 +373,7 @@ def test_file_writers_roundtrip(tmp_path: Path) -> None:
     assert json.loads(lines[1])["payload"] == "two"
 
 
-def test_delta_append_partition_overwrite_and_merge() -> None:
+def test_spec_5_3_delta_append_partition_overwrite_and_merge() -> None:
     pytest.importorskip("deltalake")
     from balt.writers.delta import write_delta
 
@@ -555,7 +555,7 @@ def _iceberg_catalog_config(catalog_key: str) -> tuple[str, dict[str, str]]:
 
 
 @pytest.mark.parametrize("catalog_key", ["lakekeeper", "polaris"])
-def test_iceberg_append_partition_overwrite_and_merge(catalog_key: str) -> None:
+def test_spec_5_2_iceberg_append_partition_overwrite_and_merge(catalog_key: str) -> None:
     """write_iceberg's append/partition-overwrite/merge contract on both catalogs."""
     pytest.importorskip("pyiceberg")
     from balt.writers.iceberg import write_iceberg
@@ -635,6 +635,98 @@ def test_iceberg_append_partition_overwrite_and_merge(catalog_key: str) -> None:
     )
     merged = {row["id"]: row["payload"] for row in _scan(merge_table)}
     assert merged == {1: "one-merged", 2: "two", 3: "three", 5: "five"}
+
+
+@pytest.mark.parametrize("catalog_key", ["lakekeeper", "polaris"])
+def test_spec_4_3_iceberg_writer_never_emits_equality_deletes(catalog_key: str) -> None:
+    """SPEC 4.3: partition overwrite and merge commit copy-on-write snapshots
+    with zero v2 equality-delete content, on both catalogs."""
+    pytest.importorskip("pyiceberg")
+    from balt.writers.iceberg import write_iceberg
+
+    catalog_name, config = _iceberg_catalog_config(catalog_key)
+    namespace = "balt_test"
+
+    from pyiceberg.catalog import load_catalog
+
+    catalog = load_catalog(catalog_name, **config)
+    if not catalog.namespace_exists(namespace):
+        catalog.create_namespace(namespace)
+
+    overwrite_spec = StreamSpec(
+        name="events", schema=SCHEMA, write_mode="overwrite_partition", partition_by=("event_date",)
+    )
+    merge_spec = StreamSpec(
+        name="events", schema=SCHEMA, write_mode="merge", primary_key=("id",)
+    )
+
+    def _fresh(table_name: str) -> str:
+        ident = f"{namespace}.{table_name}"
+        if catalog.table_exists(ident):
+            catalog.drop_table(ident)
+        return ident
+
+    def _load(spec: StreamSpec, rows: list[Row], ident: str) -> None:
+        write_iceberg(
+            spec,
+            _RowsConnector(rows).extract("events", WIDE_WINDOW),
+            table=ident,
+            catalog_name=catalog_name,
+            catalog_config=config,
+        )
+
+    # Partitioned overwrite: seed, replace day-01, idempotent rerun.
+    parts = _fresh("events_cow_parts")
+    _load(overwrite_spec, SEED_ROWS, parts)
+    _load(overwrite_spec, DAY1_RELOAD_ROWS, parts)
+    _load(overwrite_spec, DAY1_RELOAD_ROWS, parts)
+
+    # Merge: seed, then upsert ids 1 (update) and 5 (insert).
+    merge_table = _fresh("events_cow_merge")
+    _load(overwrite_spec, SEED_ROWS, merge_table)
+    _load(merge_spec, MERGE_ROWS, merge_table)
+
+    # pyiceberg's overwrite = predicate delete + append. The delete commits as
+    # DELETE (whole files dropped metadata-only) or OVERWRITE (rows rewritten
+    # copy-on-write); the load itself commits as APPEND. None of the three
+    # writes a v2 delete file — equality or position — which is the observable
+    # form of §4.3's "never equality deletes": any delete-file content in a
+    # summary proves a non-copy-on-write write path.
+    cow_operations = ("append", "overwrite", "delete")
+    forbidden_keys = (
+        "added-delete-files",
+        "removed-delete-files",
+        "total-delete-files",
+        "added-equality-deletes",
+        "removed-equality-deletes",
+        "total-equality-deletes",
+        "added-equality-delete-files",
+        "removed-equality-delete-files",
+        "added-position-deletes",
+        "removed-position-deletes",
+        "total-position-deletes",
+        "added-position-delete-files",
+        "removed-position-delete-files",
+    )
+    for ident in (parts, merge_table):
+        snapshots = catalog.load_table(ident).snapshots()
+        assert snapshots, f"{ident}: expected at least one committed snapshot"
+        for snapshot in snapshots:
+            summary = snapshot.summary
+            operation = summary.operation if summary is not None else None
+            assert operation is not None, (
+                f"{ident} snapshot {snapshot.snapshot_id}: missing summary/operation"
+            )
+            assert operation.value in cow_operations, (
+                f"{ident} snapshot {snapshot.snapshot_id}: operation "
+                f"{operation.value!r} is not a copy-on-write operation"
+            )
+            for key in forbidden_keys:
+                value = summary.get(key) if summary is not None else None
+                assert value in (None, "0"), (
+                    f"{ident} snapshot {snapshot.snapshot_id}: {key}={value!r} "
+                    "— the writer must never emit v2 delete files"
+                )
 
 
 @pytest.mark.parametrize("catalog_key", ["lakekeeper", "polaris"])

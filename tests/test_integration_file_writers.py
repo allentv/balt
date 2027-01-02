@@ -97,7 +97,7 @@ def _modes(write: Any, path: str) -> None:
     write(MERGE_SPEC, MERGE_ROWS, path, "events_merge")
 
 
-def test_sqlite_writer_live_load(tmp_path: Path) -> None:
+def test_spec_4_1_sqlite_writer_live_load(tmp_path: Path) -> None:
     """write_sqlite against a real database file: all three write modes.
 
     Storage convention under test: date32 lands as 'YYYY-MM-DD' and the UTC
@@ -182,3 +182,34 @@ def test_duckdb_writer_live_load(tmp_path: Path) -> None:
 
     merged = {row[0]: row[3] for row in rows("events_merge")}
     assert merged == {1: "one-merged", 2: "two", 3: "three", 5: "five"}
+
+
+def test_spec_4_4_predicate_empty_load_clears_matches(tmp_path: Path) -> None:
+    """SPEC 4.4: an explicit predicate with an empty load clears exactly the
+    rows it matches; unrelated partitions stay untouched (real file read-back)."""
+    import sqlite3
+
+    from balt.writers.sqlite import write_sqlite
+
+    db = str(tmp_path / "balt.db")
+    # Seed both partition days through an unpartitioned append.
+    write_sqlite(
+        APPEND_SPEC,
+        _RowsConnector(SEED_ROWS).extract("events", WIDE_WINDOW),
+        path=db,
+        table="events",
+    )
+    # Empty load + explicit predicate: day-01 rows cleared, day-02 survives.
+    write_sqlite(
+        OVERWRITE_SPEC,
+        _RowsConnector([]).extract("events", WIDE_WINDOW),
+        path=db,
+        table="events",
+        predicate="event_date = '2026-01-01'",
+    )
+    connection = sqlite3.connect(db)
+    try:
+        survivors = connection.execute('SELECT id FROM "events" ORDER BY id').fetchall()
+    finally:
+        connection.close()
+    assert survivors == [(3,)]  # id 3 lives on day-02: unrelated, untouched

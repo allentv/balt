@@ -354,7 +354,7 @@ def test_clicks_malformed_ts_raises_with_zero_batches(bad_ts: Any) -> None:
     assert emitted == []
 
 
-def test_clicks_missing_count_raises_naming_field_with_zero_batches() -> None:
+def test_spec_2_7_clicks_missing_count_raises_naming_field_with_zero_batches() -> None:
     transport = _FakeTransport(
         clicks=[(200, _clicks_body([{"ts": "2026-01-01"}]))]
     )
@@ -428,12 +428,40 @@ def test_links_missing_declared_field_raises_with_zero_batches() -> None:
     assert emitted == []
 
 
-def test_links_added_response_field_leaves_stream_unchanged() -> None:
+def test_spec_2_6_links_added_response_field_leaves_stream_unchanged() -> None:
     transport = _FakeTransport(links=[(200, _links_body(LINK_DATA))])
     batches = list(_connector(transport).extract("links", WINDOW))
     rows = _emitted(batches)
     assert set(rows[0]) == set(LINKS_SPEC.schema.names)
     assert set(rows[0]) != set(LINK_DATA[0])  # undeclared keys dropped
+
+
+def test_spec_2_8_unrepresentable_value_raises(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # SPEC 2.8: a source value that cannot be represented in the declared
+    # Arrow type (text into int64) must make extract raise rather than emit
+    # batches whose column types differ from StreamSpec.schema. The row
+    # source is monkeypatched past the connector's parse-layer checks so the
+    # Arrow schema contract itself is the enforcement under test.
+    unrepresentable = [
+        {
+            "day": datetime(2026, 1, 1, tzinfo=UTC),
+            "clicks": "not-an-integer",  # declared int64
+            "event_date": date(2026, 1, 1),
+        }
+    ]
+
+    def _unrepresentable(*_args: object, **_kwargs: object) -> list[dict[str, Any]]:
+        return list(unrepresentable)
+
+    monkeypatch.setattr(
+        "balt.connectors.bitly.connector._fetch_clicks", _unrepresentable
+    )
+    emitted: list[pa.RecordBatch] = []
+    with pytest.raises(pa.ArrowInvalid, match="int64"):
+        emitted.extend(_connector().extract("clicks", WINDOW))
+    assert emitted == []
 
 
 # --- failure translation (3.1) ----------------------------------------------

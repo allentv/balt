@@ -197,7 +197,9 @@ def test_unpartitioned_overwrite_replaces_whole_table(tmp_path: Path) -> None:
     assert _fetch(path, "SELECT id FROM events ORDER BY id") == [(3,)]
 
 
-def test_explicit_predicate_with_empty_load_deletes_matching_rows(tmp_path: Path) -> None:
+def test_spec_4_4_predicate_empty_load_clears_matches(tmp_path: Path) -> None:
+    # SPEC 4.4: an explicit predicate with an empty load clears exactly the
+    # rows it matches; unrelated rows are untouched.
     path = str(tmp_path / "events.duckdb")
     write_duckdb(
         _spec(write_mode="append"),

@@ -108,7 +108,7 @@ def test_fresh_table_has_declared_schema(tmp_path: Path) -> None:
     assert all(row[5] == 0 for row in _table_info(path, "events"))
 
 
-def test_empty_load_still_creates_the_declared_table(tmp_path: Path) -> None:
+def test_spec_5_7_empty_load_still_creates_the_declared_table(tmp_path: Path) -> None:
     path = str(tmp_path / "events.db")
     write_sqlite(
         _spec(write_mode="append", partition_by=()),
@@ -123,7 +123,7 @@ def test_empty_load_still_creates_the_declared_table(tmp_path: Path) -> None:
 # --- Append -----------------------------------------------------------------
 
 
-def test_append_round_trips_values(tmp_path: Path) -> None:
+def test_spec_5_1_append_round_trips_values(tmp_path: Path) -> None:
     path = str(tmp_path / "events.db")
     spec = _spec(write_mode="append", partition_by=())
     write_sqlite(
@@ -152,7 +152,7 @@ def test_append_round_trips_values(tmp_path: Path) -> None:
 # --- overwrite_partition ----------------------------------------------------
 
 
-def test_partitioned_overwrite_deletes_only_loaded_partition(tmp_path: Path) -> None:
+def test_spec_5_6_partitioned_overwrite_deletes_only_loaded_partition(tmp_path: Path) -> None:
     path = str(tmp_path / "events.db")
     seed = _batch(
         [_row(1, date(2026, 1, 1), name="old-1"), _row(2, date(2026, 1, 2), name="old-2")]
@@ -181,7 +181,9 @@ def test_unpartitioned_overwrite_replaces_whole_table(tmp_path: Path) -> None:
     assert _fetch(path, "SELECT id FROM events ORDER BY id") == [(3,)]
 
 
-def test_explicit_predicate_with_empty_load_deletes_matching_rows(tmp_path: Path) -> None:
+def test_spec_4_4_predicate_empty_load_clears_matches(tmp_path: Path) -> None:
+    # SPEC 4.4: an explicit predicate with an empty load clears exactly the
+    # rows it matches; unrelated rows are untouched.
     path = str(tmp_path / "events.db")
     write_sqlite(
         _spec(write_mode="append"),
@@ -268,7 +270,7 @@ def test_merge_with_string_primary_key(tmp_path: Path) -> None:
 # --- Atomicity --------------------------------------------------------------
 
 
-def test_mid_load_failure_rolls_back_the_delete(
+def test_spec_5_8_mid_load_failure_rolls_back_the_delete(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     path = str(tmp_path / "events.db")

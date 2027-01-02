@@ -368,7 +368,7 @@ def test_empty_partitioned_load_issues_no_delete(
 # --- merge -------------------------------------------------------------------
 
 
-def test_merge_upserts_with_native_merge_into(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_spec_5_9_merge_upserts_with_native_merge_into(monkeypatch: pytest.MonkeyPatch) -> None:
     connection, _ = _install(monkeypatch)
     spec = _spec(write_mode="merge", primary_key=("id",))
     write_snowflake(

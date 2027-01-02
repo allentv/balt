@@ -312,7 +312,7 @@ def test_composite_partition_delete_binds_date_and_timestamp_literals(
     assert client.log[0] == ("query", delete)
 
 
-def test_predicated_overwrite_deletes_first_then_appends(
+def test_spec_5_10_predicated_overwrite_deletes_first_then_appends(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     client = _install(monkeypatch)

@@ -194,7 +194,7 @@ def test_partitioned_append_materializes_one_insert_without_deletes(
     assert _inserts(client)[0].num_rows == 2
 
 
-def test_predicate_overwrite_runs_synchronous_mutation_then_inserts(
+def test_spec_5_11_predicate_overwrite_runs_synchronous_mutation_then_inserts(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     client = _install(monkeypatch)

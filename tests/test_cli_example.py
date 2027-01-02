@@ -10,6 +10,7 @@ Plus harness rejection cases (duplicate/empty/mismatched streams).
 
 import json
 import subprocess
+import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -180,14 +181,46 @@ def test_idempotent_rerun_of_same_window(
 # --- 4. error handling ------------------------------------------------------
 
 
-def test_missing_binary_raises_at_call_time() -> None:
+def test_spec_6_1_missing_binary_raises_at_call_time() -> None:
     # no shutil.which patch: "vendorctl" genuinely does not exist anywhere
     connector = VendorCliConnector()
     with pytest.raises(FileNotFoundError, match="vendorctl"):
         connector.extract("events", POPULATED_WINDOW)
 
 
-def test_nonzero_exit_includes_stderr(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_spec_6_2_cli_dumps_live_in_a_temporary_directory(
+    fake_cli: list[tuple[list[str], dict[str, object]]],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    connector = VendorCliConnector()
+
+    # success: the vendor CLI's cwd is a balt-cli-* scratch dir in the system
+    # tempdir, and it is gone once the load returns
+    spec = connector.streams()[0]
+    as_batch_reader(spec, connector.extract("events", POPULATED_WINDOW)).read_all()
+    _, kwargs = fake_cli[0]
+    scratch = Path(str(kwargs["cwd"]))
+    assert scratch.parent == Path(tempfile.gettempdir())
+    assert scratch.name.startswith("balt-cli-")
+    assert not scratch.exists()
+
+    # failure: a non-zero exit removes the scratch dir as well
+    failed_cwd: list[str] = []
+
+    def _run(cmd: list[str], **kw: object) -> subprocess.CompletedProcess[bytes]:
+        failed_cwd.append(str(kw.get("cwd", "")))
+        return subprocess.CompletedProcess(cmd, 2, stderr=b"boom", stdout=b"")
+
+    monkeypatch.setattr("balt._cli.subprocess.run", _run)
+    monkeypatch.setattr("balt._cli.shutil.which", _fake_which)
+    with pytest.raises(CliExecutionError, match="exited with status 2"):
+        connector.extract("events", POPULATED_WINDOW)
+    scratch_on_failure = Path(failed_cwd[0])
+    assert scratch_on_failure.name.startswith("balt-cli-")
+    assert not scratch_on_failure.exists()
+
+
+def test_spec_6_3_nonzero_exit_includes_stderr(monkeypatch: pytest.MonkeyPatch) -> None:
     def _run(cmd: list[str], **kwargs: object) -> subprocess.CompletedProcess[bytes]:
         return subprocess.CompletedProcess(
             cmd, 2, stdout=b"", stderr=b"vendorctl: invalid token (HTTP 401)"
@@ -249,7 +282,7 @@ def test_harness_rejects_stream_with_wrong_schema() -> None:
         assert_connector_contract(_LyingConnector(), POPULATED_WINDOW)
 
 
-def test_harness_rejects_duplicate_stream_names() -> None:
+def test_spec_2_2_harness_rejects_duplicate_stream_names() -> None:
     class _DuplicateConnector:
         name = "dup"
 
