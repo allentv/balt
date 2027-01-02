@@ -63,7 +63,11 @@ export default withMermaid(
   ],
   themeConfig: {
     nav: [
-      {text: 'Get started', link: '/docs/intro', activeMatch: '/docs/intro|/docs/quickstart'},
+      {
+        text: 'Get started',
+        link: '/docs/intro',
+        activeMatch: '/docs/intro|/docs/quickstart|/docs/compare',
+      },
       {text: 'Connectors', link: '/docs/connectors/overview', activeMatch: '/docs/connectors/'},
       {text: 'Guides', link: '/docs/guides/orchestration', activeMatch: '/docs/guides/'},
       {text: 'Spec', link: '/SPEC'},
@@ -78,6 +82,7 @@ export default withMermaid(
           collapsed: false,
           items: [
             {text: 'What is balt?', link: '/docs/intro'},
+            {text: 'Compare', link: '/docs/compare'},
             {text: 'Quickstart', link: '/docs/quickstart'},
           ],
         },

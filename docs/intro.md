@@ -38,6 +38,8 @@ extra dependencies; the 25 with native drivers install through their extra.
 
 ## Where next
 
+- [Compare](/docs/compare) — balt vs Fivetran and Airbyte: where each runs,
+  how each is priced, and when the managed tools win.
 - [Quickstart](/docs/quickstart) — install, run GitHub to Parquet, then load
   the same stream into Iceberg.
 - [Connectors](/docs/connectors/catalog) — the full catalog of supported

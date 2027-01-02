@@ -143,6 +143,8 @@ integration stack.
 - [ARCHITECTURE.md](ARCHITECTURE.md) — data flow, connector guide, writer
   internals, Airflow on Kubernetes, connector testing, integration stack,
   release process
+- [docs/compare.md](docs/compare.md) — balt vs Fivetran and Airbyte: where
+  each runs, how each is priced, and when the managed tools win
 - [SPEC.md](SPEC.md) — normative BALT 0.4 specification (RFC 2119)
 - [docs/support.md](docs/support.md) — support & stability policy:
   versioning, deprecation windows, connector support tiers, triage
