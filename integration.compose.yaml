@@ -2,6 +2,7 @@
 #
 #   docker compose -f integration.compose.yaml up -d
 #   until curl -fsS http://localhost:8181/management/v1/warehouse | grep -q '"name":"balt"'; do sleep 2; done
+#   until curl -fsS http://localhost:9050/bigquery/v2/projects/balt_test/datasets/balt >/dev/null; do sleep 2; done
 #   pytest -m integration
 #   docker compose -f integration.compose.yaml down -v
 #
@@ -12,6 +13,13 @@
 # MySQL 8.4 and ClickHouse back the live writer/connector tests. Apache Polaris
 # is a second Iceberg REST catalog; the tests create their own catalog against
 # Silo through the management API, so Polaris needs no one-shot init service.
+# goccy/bigquery-emulator is the only BigQuery emulator: it serves the REST API
+# write_bigquery's load jobs and DML (DELETE/MERGE) and BigQueryConnector's
+# queries run against, so the BigQuery surfaces get a live CI path without GCP
+# credentials. --project/--dataset pre-seed the dataset the tests load into —
+# tests never create datasets (a duplicate dataset create answers 500, which
+# the SDK retries forever; a duplicate TABLE create answers 409, which
+# create_table(exists_ok=True) handles).
 #
 # Silo gets a static IP on the compose network so ONE endpoint
 # (http://172.30.50.10:9000) works from every vantage point: the Lakekeeper
@@ -253,6 +261,14 @@ services:
     depends_on:
       silo:
         condition: service_healthy
+
+  # BigQuery emulator: REST 9050 only (balt makes no gRPC Storage API calls).
+  # The readiness probe used by mise/CI is the seeded dataset endpoint.
+  bigquery-emulator:
+    image: ghcr.io/goccy/bigquery-emulator:0.8.1
+    command: ["--project=balt_test", "--dataset=balt"]
+    ports:
+      - "9050:9050"
 
 networks:
   default:

@@ -32,6 +32,7 @@ until curl -fsS localhost:8181/management/v1/warehouse | grep -q balt; do sleep 
 until curl -fsS localhost:8282/q/health >/dev/null 2>&1; do sleep 2; done
 until curl -fsS localhost:8123/ping >/dev/null 2>&1; do sleep 2; done
 until python3 -c "import socket; socket.create_connection(('127.0.0.1', 3306), 2).close()" 2>/dev/null; do sleep 2; done
+until curl -fsS localhost:9050/bigquery/v2/projects/balt_test/datasets/balt >/dev/null 2>&1; do sleep 2; done
 pytest -m integration
 """
 

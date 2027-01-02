@@ -162,6 +162,7 @@ until curl -fsS http://localhost:8181/management/v1/warehouse | grep -q '"name":
 until curl -fsS http://localhost:8282/q/health >/dev/null 2>&1; do sleep 2; done      # Polaris
 until curl -fsS http://localhost:8123/ping >/dev/null 2>&1; do sleep 2; done          # ClickHouse
 until python3 -c "import socket; socket.create_connection(('127.0.0.1', 3306), 2).close()" 2>/dev/null; do sleep 2; done  # MySQL
+until curl -fsS http://localhost:9050/bigquery/v2/projects/balt_test/datasets/balt >/dev/null 2>&1; do sleep 2; done  # BigQuery emulator
 pytest -m integration
 docker compose -f integration.compose.yaml down -v
 ```

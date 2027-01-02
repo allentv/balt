@@ -35,11 +35,12 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2
       - name: Install (core + optional writers + dev tools)
         run: uv sync --all-extras
-      - name: Start compose stack (Postgres, S3 store, two Iceberg catalogs, MySQL, ClickHouse)
+      - name: Start compose stack (Postgres, S3 store, two Iceberg catalogs, MySQL, ClickHouse, BigQuery emulator)
         # --wait is unusable here: the one-shot init services exit 0, which
         # compose reports as failure. Poll the real deliverables instead: the
-        # "balt" warehouse exists once migrate + bootstrap + init finished, and
-        # Polaris/MySQL/ClickHouse answer on their own health endpoints.
+        # "balt" warehouse exists once migrate + bootstrap + init finished,
+        # Polaris/MySQL/ClickHouse answer on their own health endpoints, and
+        # the BigQuery emulator serves its pre-seeded dataset.
         run: |
           docker compose -f integration.compose.yaml up -d
           timeout 300 bash -c '
@@ -47,6 +48,7 @@ jobs:
             until curl -fsS http://localhost:8282/q/health >/dev/null 2>&1; do sleep 2; done
             until curl -fsS http://localhost:8123/ping >/dev/null 2>&1; do sleep 2; done
             until python3 -c "import socket; socket.create_connection((\"127.0.0.1\", 3306), 2).close()" 2>/dev/null; do sleep 2; done
+            until curl -fsS http://localhost:9050/bigquery/v2/projects/balt_test/datasets/balt >/dev/null 2>&1; do sleep 2; done
           '
       - name: Integration tests
         run: uv run pytest -m integration

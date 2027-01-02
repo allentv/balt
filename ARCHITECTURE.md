@@ -382,13 +382,23 @@ cover lives in [AGENTS.md](AGENTS.md).
   the Iceberg write and read paths are proven against more than one
   implementation; the tests bootstrap their own catalog via the management API;
 - **MySQL 8.4** and **ClickHouse** — live relational destinations for the
-  writer and source-connector roundtrips.
+  writer and source-connector roundtrips;
+- **BigQuery emulator** ([goccy/bigquery-emulator](https://github.com/goccy/bigquery-emulator),
+  project `balt_test` / dataset `balt` pre-seeded by the compose flags) —
+  speaks the BigQuery REST API so `write_bigquery`'s Parquet load jobs, DML
+  (`DELETE`, `MERGE`, `TRUNCATE`) and `BigQueryConnector` extraction run live
+  with no GCP credentials. One fidelity gap is pinned as a strict xfail in
+  `tests/test_integration_bigquery.py`: loads to a `table$YYYYMMDD` partition
+  decorator land in a literal side-table instead of the target's partition, so
+  that one write branch stays unit-tested only.
 
 The integration tests map onto it one-to-one: a Postgres extraction roundtrip
 and live `write_postgres` load, file writers, Delta
 append/partition-overwrite/merge on S3, Iceberg
 append/partition-overwrite/merge plus `IcebergConnector` extraction on both
-catalogs, and MySQL/ClickHouse writer + connector roundtrips. Commands are in
+catalogs, MySQL/ClickHouse writer + connector roundtrips, and BigQuery
+append/merge/predicated/partition roundtrips plus `BigQueryConnector`
+extraction. Commands are in
 the [README](README.md#integration-stack); `mise run integration` wraps them.
 
 ## Releasing

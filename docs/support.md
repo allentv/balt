@@ -56,11 +56,15 @@ of the path is exercised against a live service.
 **Verified** — the load path runs end to end in CI's integration job
 (`pytest -m integration` against `integration.compose.yaml`):
 
-- sources: Postgres, MySQL, ClickHouse, Iceberg
+- sources: Postgres, MySQL, ClickHouse, Iceberg, BigQuery
 - writers: Parquet/CSV/JSONL, PostgreSQL, MySQL, ClickHouse, Iceberg,
-  Delta Lake
+  Delta Lake, BigQuery
 
-*(as of BALT 0.4 — the list grows with the integration suite.)*
+*(as of BALT 0.4 — the list grows with the integration suite. BigQuery runs
+against the [goccy BigQuery emulator](https://github.com/goccy/bigquery-emulator)
+in the compose stack rather than Google's service; one write branch — the
+day-partition decorator load — is not emulated and stays unit-tested only,
+pinned as a strict xfail in the integration suite.)*
 
 **Standard** — everything else: contract-gate plus the five-case unit suite
 against mocked transports, so schema and window behavior are enforced, but
