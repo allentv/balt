@@ -1,0 +1,22 @@
+# Build context only needs pyproject.toml, README.md, LICENSE, and src/ —
+# everything else is repo tooling, tests, or local state.
+.git
+.github
+.venv
+.agents
+.impeccable
+.gitattributes
+.gitignore
+.pytest_cache
+**/__pycache__
+docs
+website
+tests
+openspec
+integration.compose.yaml
+ARCHITECTURE.md
+CONTRIBUTING.md
+DESIGN.md
+PRODUCT.md
+SECURITY.md
+SPEC.md

@@ -311,7 +311,7 @@ with DAG(
     KubernetesPodOperator(
         task_id="load_events",
         name="balt-load-events",
-        image="registry.example.com/balt-loader:0.1.0",
+        image="ghcr.io/allentv/balt-loader:0.4.0",
         get_logs=True,
         env_vars={
             "BALT_WINDOW_START": "{{ data_interval_start.isoformat() }}",
@@ -352,6 +352,21 @@ write_iceberg(
     },
 )
 ```
+
+The published image is `ghcr.io/allentv/balt-loader`, built by the `image`
+workflow from the repo [Dockerfile](Dockerfile): Python 3.13 (the
+`requires-python` floor) with `balt-etl[all]` installed, non-root, entrypoint
+`python /app/load.py`. Tags are `:X.Y.Z`, `:X.Y` and `:latest` from releases
+and `:main` from the branch. Bake your entrypoint into a derivative:
+
+```dockerfile
+FROM ghcr.io/allentv/balt-loader:0.4.0
+COPY load.py /app/load.py
+```
+
+or mount it at `/app/load.py` and run the published image directly — either
+way the env contract above (`BALT_WINDOW_START`/`BALT_WINDOW_END`, target
+config) is unchanged.
 
 ## Testing your connector
 

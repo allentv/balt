@@ -35,6 +35,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
+      attestations: write # SLSA provenance for the built sdist/wheel
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: astral-sh/setup-uv@v10.4.2
@@ -54,5 +55,9 @@ jobs:
           uv venv /tmp/balt-smoke
           uv pip install --python /tmp/balt-smoke/bin/python dist/*.whl
           /tmp/balt-smoke/bin/python -c "import balt, importlib.metadata as m, os; v = os.environ['RELEASE_VERSION']; assert balt.__version__ == v and m.version('balt-etl') == v, (balt.__version__, v); print('smoke ok: balt', v)"
+      - name: Attest build provenance (SLSA, verifiable with gh attestation verify)
+        uses: actions/attest-build-provenance@v4.2.2
+        with:
+          subject-path: dist/*
       - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1

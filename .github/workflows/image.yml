@@ -1,0 +1,56 @@
+name: image
+
+# Builds the balt loader image from the repo Dockerfile: Python 3.13 +
+# balt-etl[all], entrypoint contract per ARCHITECTURE.md "Airflow on
+# Kubernetes". Pull requests build only (validates the Dockerfile); pushes to
+# main publish :main; v* tags publish :X.Y.Z, :X.Y and :latest to GHCR.
+# The test gate is ci.yml — this workflow never publishes unverified code
+# because ci runs on the same commits, and tags re-run the gate in release.yml
+# before any PyPI publish (the image ships from the same tagged tree).
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write # push the image to GHCR
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Compute image tags
+        id: meta
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            version="${GITHUB_REF_NAME#v}"
+            IFS=. read -r major minor _ <<< "$version"
+            echo "tags=${version},${major}.${minor},latest" >> "$GITHUB_OUTPUT"
+          else
+            echo "tags=main" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Log in to GHCR
+        if: github.event_name != 'pull_request'
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Build
+        run: |
+          docker build \
+            --tag ghcr.io/allentv/balt-loader:ci \
+            --label org.opencontainers.image.source="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" \
+            --label org.opencontainers.image.revision="${GITHUB_SHA}" \
+            .
+      - name: Push
+        if: github.event_name != 'pull_request'
+        run: |
+          for suffix in ${TAGS//,/ }; do
+            docker tag ghcr.io/allentv/balt-loader:ci "ghcr.io/allentv/balt-loader:${suffix}"
+            docker push "ghcr.io/allentv/balt-loader:${suffix}"
+          done
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
