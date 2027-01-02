@@ -19,7 +19,7 @@ project config in `openspec/config.yaml`, current behavior in
   `openspec-apply-change`, `openspec-update-change`, `openspec-sync-specs`,
   `openspec-archive-change`). Use them instead of hand-editing files under
   `openspec/`.
-- SPEC.md is the published BALT 0.2 protocol document. If a change alters the
+- SPEC.md is the published BALT 0.4 protocol document. If a change alters the
   contract it describes, its tasks MUST include the matching SPEC.md edit.
 - Docs-only or test-only changes that do not alter behavior do not need a
   change.

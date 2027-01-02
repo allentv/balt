@@ -51,7 +51,7 @@ optional extras. *[confirmed from README/pyproject]*
 ## Capabilities and Constraints
 
 - Confirmed docs-site content: intro & quickstart, connector catalog (all 89
-  connectors, generated from source), architecture & writer guide, BALT 0.2
+  connectors, generated from source), architecture & writer guide, BALT 0.4
   protocol spec, ADRs, examples. *[user answer, 2026-12-31]*
 - Confirmed host: GitHub Pages via Actions. *[user answer]*
 - Confirmed visitor jobs: evaluate vs Fivetran/Airbyte, find their source in
@@ -82,7 +82,7 @@ optional extras. *[confirmed from README/pyproject]*
 - README.md (badges, positioning, support matrices written 2026-12-31).
 - ARCHITECTURE.md (data flow, connector guide, writers, Airflow, testing,
   integration stack, release process).
-- SPEC.md (normative BALT 0.2, RFC 2119).
+- SPEC.md (normative BALT 0.4, RFC 2119).
 - docs/adr/ (0001 dependency policy, 0002 StreamSpec schemas, 0003 cloud SDKs).
 - examples/ (plain Python, Airflow, Prefect, Dagster, Luigi, Temporal).
 - 89 connector packages, each with README.md + CHANGELOG.md; 156 runtime

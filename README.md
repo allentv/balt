@@ -5,9 +5,9 @@
 [![Python](https://img.shields.io/pypi/pyversions/balt-etl.svg)](https://pypi.org/project/balt-etl/)
 [![License](https://img.shields.io/github/license/allentv/balt)](https://github.com/allentv/balt/blob/main/LICENSE)
 
-> ⚠️ **Work in progress** — balt is under active pre-1.0 development and is
-> not production-ready. The API and the BALT 0.4 specification may change
-> without notice.
+> ⚠️ **Beta** — usable, but pre-1.0: the API and the BALT 0.4 specification
+> may change without notice. Pin a version, read the release notes before
+> upgrading, and don't route your most critical pipelines through it yet.
 
 **Bounded Arrow Loading Transport — a thin Apache 2.0 connector contract for loading external sources into Iceberg and Delta from Airflow, with no Fivetran or Airbyte server required.**
 
