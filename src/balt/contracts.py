@@ -65,6 +65,11 @@ class StreamSpec:
     partition_by: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
+        if self.write_mode not in ("append", "overwrite_partition", "merge"):
+            raise ValueError(
+                f"stream {self.name!r}: write_mode {self.write_mode!r} is not one of "
+                "'append', 'overwrite_partition', 'merge'"
+            )
         if self.write_mode == "merge" and not self.primary_key:
             raise ValueError(
                 f"stream {self.name!r}: write_mode='merge' requires a non-empty primary_key"

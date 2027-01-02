@@ -54,7 +54,7 @@ def test_window_accepts_timezone_aware_bounds() -> None:
     assert window.partition_column is None
 
 
-def test_window_rejects_naive_start() -> None:
+def test_spec_3_2_window_rejects_naive_start() -> None:
     with pytest.raises(ValueError, match="ExtractWindow.start must be timezone-aware"):
         _window(datetime(2026, 1, 1, 10), datetime(2026, 1, 1, 11, tzinfo=UTC))
 
@@ -95,7 +95,7 @@ def test_stream_spec_defaults() -> None:
     assert spec.partition_by == ()
 
 
-def test_stream_spec_merge_requires_primary_key() -> None:
+def test_spec_2_4_stream_spec_merge_requires_primary_key() -> None:
     with pytest.raises(ValueError, match="non-empty primary_key"):
         StreamSpec(name="events", schema=SCHEMA, write_mode="merge")
 
@@ -105,7 +105,7 @@ def test_stream_spec_merge_with_primary_key_is_allowed() -> None:
     assert spec.primary_key == ("id",)
 
 
-def test_stream_spec_rejects_naive_timestamp() -> None:
+def test_spec_1_3_stream_spec_rejects_naive_timestamp() -> None:
     schema = pa.schema([pa.field("event_ts", pa.timestamp("us"))])
     with pytest.raises(ValueError, match="must use tz='UTC'"):
         StreamSpec(name="events", schema=schema)
@@ -122,14 +122,14 @@ def test_stream_spec_accepts_utc_timestamp() -> None:
     assert spec.schema.field("event_ts").type.tz == "UTC"
 
 
-def test_stream_spec_rejects_columns_missing_from_schema() -> None:
+def test_spec_2_5_stream_spec_rejects_columns_missing_from_schema() -> None:
     with pytest.raises(ValueError, match="not in schema"):
         StreamSpec(name="events", schema=SCHEMA, write_mode="merge", primary_key=("nope",))
     with pytest.raises(ValueError, match="not in schema"):
         StreamSpec(name="events", schema=SCHEMA, partition_by=("nope",))
 
 
-def test_connector_protocol_is_satisfied_structurally() -> None:
+def test_spec_2_1_connector_protocol_is_satisfied_structurally() -> None:
     class _Connector:
         name = "structural"
 
@@ -147,28 +147,28 @@ def test_connector_protocol_is_satisfied_structurally() -> None:
 # --- as_batch_reader / to_table -------------------------------------------
 
 
-def test_as_batch_reader_wraps_iterator() -> None:
+def test_spec_1_5_as_batch_reader_wraps_iterator() -> None:
     spec = StreamSpec(name="events", schema=SCHEMA)
     reader = as_batch_reader(spec, iter([_make_batch(0, 3), _make_batch(3, 2)]))
     assert reader.schema.equals(SCHEMA, check_metadata=False)
     assert [batch.num_rows for batch in reader] == [3, 2]
 
 
-def test_as_batch_reader_wraps_empty_iterator_with_spec_schema() -> None:
+def test_spec_1_6_as_batch_reader_wraps_empty_iterator_with_spec_schema() -> None:
     spec = StreamSpec(name="events", schema=SCHEMA)
     reader = as_batch_reader(spec, iter(()))
     assert reader.schema.equals(SCHEMA, check_metadata=False)
     assert list(reader) == []
 
 
-def test_as_batch_reader_consumes_py_capsule_exporter() -> None:
+def test_spec_1_7_as_batch_reader_consumes_py_capsule_exporter() -> None:
     spec = StreamSpec(name="events", schema=SCHEMA)
     reader = as_batch_reader(spec, _CapsuleExporter([_make_batch(0, 3)]))
     assert reader.schema.equals(SCHEMA, check_metadata=False)
     assert sum(batch.num_rows for batch in reader) == 3
 
 
-def test_to_table_materializes_and_validates() -> None:
+def test_spec_1_2_to_table_materializes_and_validates() -> None:
     spec = StreamSpec(name="events", schema=SCHEMA)
     table = to_table(spec, iter([_make_batch(0, 2), _make_batch(2, 1)]))
     assert table.num_rows == 3
@@ -190,7 +190,7 @@ def test_to_table_rejects_mismatched_batches() -> None:
         to_table(spec, iter([wrong]))
 
 
-def test_connector_batches_are_streamed_as_iterator() -> None:
+def test_spec_1_4_connector_batches_are_streamed_as_iterator() -> None:
     """The documented iterator form round-trips through the contract helpers."""
 
     class _BatchConnector:
@@ -208,3 +208,31 @@ def test_connector_batches_are_streamed_as_iterator() -> None:
         datetime(2026, 1, 1, 10, tzinfo=UTC), datetime(2026, 1, 1, 11, tzinfo=UTC)
     )))
     assert sum(batch.num_rows for batch in reader) == 4
+
+
+def test_spec_1_1_stream_maps_onto_arrow_ipc_messages() -> None:
+    """SPEC 1.1: one Schema message followed by zero or more RecordBatch messages."""
+    spec = StreamSpec(name="events", schema=SCHEMA)
+    sink = pa.BufferOutputStream()
+    with pa.ipc.RecordBatchStreamWriter(sink, spec.schema) as writer:
+        for batch in (_make_batch(0, 3), _make_batch(3, 2)):
+            writer.write_batch(batch)
+    kinds = [
+        str(message.type)
+        for message in pa.ipc.MessageReader.open_stream(sink.getvalue())
+    ]
+    assert kinds == ["schema", "record batch", "record batch"]
+
+    # zero batches: the schema message alone is still a valid stream
+    empty = pa.BufferOutputStream()
+    with pa.ipc.RecordBatchStreamWriter(empty, spec.schema):
+        pass
+    empty_kinds = [
+        str(message.type) for message in pa.ipc.MessageReader.open_stream(empty.getvalue())
+    ]
+    assert empty_kinds == ["schema"]
+
+
+def test_spec_2_3_stream_spec_rejects_unknown_write_mode() -> None:
+    with pytest.raises(ValueError, match="write_mode"):
+        StreamSpec(name="events", schema=SCHEMA, write_mode="upsert")  # type: ignore[arg-type]
