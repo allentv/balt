@@ -11,6 +11,17 @@ Pre-1.0: only the latest release line receives security fixes.
 
 Upgrade to the newest release; older lines are not backported.
 
+## Dependency advisories
+
+Dependabot alerts without an upstream fix are dismissed with a
+`tolerable_risk` justification and re-checked on a **quarterly cadence**
+(next review: 2027-04-02). As of 2027-01-02, eight alerts affecting the
+optional `chromadb` extra and its `orjson` transitive dependency had **no
+published fixed version** — the latest upstream releases were still inside
+the vulnerable ranges. The extra is optional and resolves empty on
+Python ≥3.15; when upstream ships a fix, the pin moves and the dismissals
+are removed rather than left standing.
+
 ## Reporting a vulnerability
 
 Report privately through

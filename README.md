@@ -77,6 +77,10 @@ Details per writer — load modes, partitioning, catalog configs — are in
 
 ## Install
 
+> **Requires Python ≥3.13** (`requires-python` in `pyproject.toml`). Check the
+> interpreter inside your orchestrator image before installing — `python -V`
+> must report 3.13 or newer, or pip fails the resolution with no fallback.
+
 ```bash
 pip install "balt-etl"       # core: 64 stdlib-HTTP connectors + Parquet/CSV/JSONL and SQLite writers
 pip install "balt-etl[all]"  # every extra below

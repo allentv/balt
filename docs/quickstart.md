@@ -13,6 +13,9 @@ description: Install balt, extract GitHub issues to Parquet, then load the same 
 pip install "balt-etl"
 ```
 
+balt requires **Python 3.13 or newer** — verify `python -V` in your
+environment (including the orchestrator's image) before installing.
+
 The core install covers the 64 standard-library HTTP connectors plus the
 Parquet, CSV, JSONL, and SQLite writers — no destination SDKs required.
 
