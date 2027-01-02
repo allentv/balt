@@ -32,6 +32,7 @@ emitted.
 """
 
 import json
+import logging
 import re
 import urllib.error
 import urllib.parse
@@ -185,6 +186,8 @@ class PardotConnector:
         return tuple(definition.spec for definition in self._bindings.values())
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         definition = self._resolve(stream)
         access_token, business_unit_id = self._config()
         transport = _stdlib_transport if self._transport is None else self._transport

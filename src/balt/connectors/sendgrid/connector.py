@@ -36,6 +36,7 @@ successful response) raise before any batch is emitted.
 """
 
 import json
+import logging
 import re
 import urllib.error
 import urllib.parse
@@ -187,6 +188,8 @@ class SendGridConnector:
         return (MESSAGES_SPEC, STATS_SPEC, BOUNCES_SPEC)
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         spec = self._resolve(stream)
         base_url, api_key = self._config()
         headers = {"Authorization": f"Bearer {api_key}", "Accept": "application/json"}

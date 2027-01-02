@@ -27,6 +27,7 @@ lazily via the ``kafka`` extra (``pip install "balt-etl[kafka]"``).
 """
 
 import json
+import logging
 import os
 import uuid
 from collections.abc import Iterator, Sequence
@@ -149,6 +150,8 @@ class KafkaConnector:
         consumer is closed on every path — success, validation failure, or
         client error — even if the caller never iterates the result.
         """
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         definition = self._resolve(stream)
         driver = _driver()
         config, env_names = self._consumer_config()

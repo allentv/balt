@@ -21,6 +21,7 @@ constructor seam instead of touching the network.
 """
 
 import json
+import logging
 import math
 from collections.abc import Callable, Iterator, Mapping
 from datetime import UTC, datetime
@@ -126,6 +127,8 @@ class HubSpotConnector:
         return (CONTACTS_SPEC,)
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         spec = self._resolve(stream)
         token = self._config()
         headers = {

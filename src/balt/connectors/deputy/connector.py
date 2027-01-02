@@ -28,6 +28,7 @@ idempotent.
 """
 
 import json
+import logging
 import re
 import urllib.error
 import urllib.request
@@ -212,6 +213,8 @@ class DeputyConnector:
         return tuple(stream.spec for stream in _STREAMS)
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         definition = self._resolve(stream)
         base_url, token = self._config()
         endpoint = (

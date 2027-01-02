@@ -40,6 +40,7 @@ variable. Projection and window rules follow SPEC.md section 2 and the
 
 import importlib
 import io
+import logging
 import os
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -194,6 +195,8 @@ class GoogleCloudStorageConnector:
         return tuple(stream.spec for stream in self._streams)
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         definition = self._resolve(stream)
         settings = self._config()
         client = _client(settings)

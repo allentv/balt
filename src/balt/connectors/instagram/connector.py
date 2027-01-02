@@ -34,6 +34,7 @@ parse description, always with zero batches emitted.
 """
 
 import json
+import logging
 import re
 import urllib.error
 import urllib.parse
@@ -164,6 +165,8 @@ class InstagramConnector:
         return (ACCOUNT_INSIGHTS_SPEC, MEDIA_SPEC)
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         binding = self._resolve(stream)
         access_token, account_id = self._config()
         headers = {"Authorization": f"Bearer {access_token}", "Accept": "application/json"}

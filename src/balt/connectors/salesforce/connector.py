@@ -28,6 +28,7 @@ field missing from a successful response raises before any batch is emitted.
 """
 
 import json
+import logging
 import re
 import urllib.error
 import urllib.parse
@@ -173,6 +174,8 @@ class SalesforceConnector:
         return tuple(definition.spec for definition in self._bindings.values())
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         definition = self._resolve(stream)
         instance_url, token = self._config()
         transport = _urllib_transport if self._transport is None else self._transport

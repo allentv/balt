@@ -33,6 +33,7 @@ instead of touching the network.
 
 import csv
 import io
+import logging
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
@@ -218,6 +219,8 @@ class AppsflyerConnector:
         return tuple(report.spec for report in _REPORTS.values())
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         report = self._resolve(stream)
         app_id, token = self._config()
         transport = _stdlib_transport if self._transport is None else self._transport

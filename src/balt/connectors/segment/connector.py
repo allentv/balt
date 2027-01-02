@@ -27,6 +27,7 @@ orchestrator owns backoff.
 """
 
 import json
+import logging
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -171,6 +172,8 @@ class SegmentConnector:
         return tuple(definition.spec for definition in self._definitions.values())
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         definition = self._resolve(stream)
         # An explicit constructor argument wins over the environment; a missing
         # value raises naming the variable either way.

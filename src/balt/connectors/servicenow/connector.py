@@ -31,6 +31,7 @@ orchestrator re-runs the same window, which stays idempotent.
 
 import base64
 import json
+import logging
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -146,6 +147,8 @@ class ServiceNowConnector:
         return _STREAMS
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         spec = self._resolve(stream)
         instance, username, password = self._config()
         credentials = base64.b64encode(f"{username}:{password}".encode()).decode()

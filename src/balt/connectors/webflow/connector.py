@@ -28,6 +28,7 @@ seam instead of touching the network.
 """
 
 import json
+import logging
 from collections.abc import Callable, Iterator, Mapping
 from datetime import UTC, datetime
 from typing import Any
@@ -151,6 +152,8 @@ class WebflowConnector:
         return _STREAMS
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         spec = self._resolve(stream)
         token, site_id = self._config()
         transport = _stdlib_transport if self._transport is None else self._transport

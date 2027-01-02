@@ -27,6 +27,7 @@ tests never touch the network.
 """
 
 import json
+import logging
 import urllib.error
 import urllib.request
 from collections.abc import Callable, Iterator, Mapping
@@ -167,6 +168,8 @@ class GoogleAnalyticsConnector:
         return (EVENTS_SPEC, SESSIONS_SPEC, ACTIVE_USERS_SPEC)
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         spec = self._resolve(stream)
         access_token, property_id = self._config()
         url = f"{_BASE_URL}/properties/{property_id}:runReport"

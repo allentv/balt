@@ -12,6 +12,7 @@ columns are never read, and a declared column missing from the table
 raises before the scan — never NULL-filled.
 """
 
+import logging
 import os
 import re
 from collections.abc import Iterator
@@ -90,6 +91,8 @@ class IcebergConnector:
         return tuple(stream.spec for stream in self._streams)
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         definition = self._resolve(stream)
         spec = definition.spec
         catalog_name = (

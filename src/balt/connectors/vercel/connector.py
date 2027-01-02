@@ -24,6 +24,7 @@ before the first batch, records are deduplicated by id, sorted by
 """
 
 import json
+import logging
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -160,6 +161,8 @@ class VercelConnector:
         return (DEPLOYMENTS_SPEC, PROJECTS_SPEC)
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         spec = self._resolve(stream)
         settings = VercelSettings()
         token = self._token if self._token is not None else settings.token

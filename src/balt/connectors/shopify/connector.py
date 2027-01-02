@@ -31,6 +31,7 @@ the same idempotent window.
 """
 
 import json
+import logging
 import re
 import urllib.error
 import urllib.request
@@ -286,6 +287,8 @@ class ShopifyConnector:
         return (ORDERS_SPEC, PRODUCTS_SPEC, CUSTOMERS_SPEC)
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         spec = self._resolve(stream)
         shop, token = self._config()
         endpoint = _ENDPOINT.format(shop=shop)

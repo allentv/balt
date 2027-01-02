@@ -35,6 +35,7 @@ re-extracts to identical batches.
 """
 
 import json
+import logging
 import math
 import re
 import urllib.error
@@ -157,6 +158,8 @@ class BitlyConnector:
         return (CLICKS_SPEC, LINKS_SPEC)
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         spec = self._resolve(stream)
         token, group_guid = self._config()
         transport = _stdlib_transport if self._transport is None else self._transport

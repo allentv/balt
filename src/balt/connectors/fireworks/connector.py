@@ -15,6 +15,7 @@ so the core dependency set stays pyarrow-only.
 """
 
 import json
+import logging
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -135,6 +136,8 @@ class FireworksConnector:
         return tuple(stream.spec for stream in _DEFAULT_STREAMS)
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         definition = self._resolve(stream)
         settings = self._settings()
         transport = self._transport if self._transport is not None else _urllib_transport

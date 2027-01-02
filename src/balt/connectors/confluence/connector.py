@@ -37,6 +37,7 @@ re-extracting an unchanged window is byte-identical.
 
 import base64
 import json
+import logging
 import re
 import urllib.error
 import urllib.parse
@@ -213,6 +214,8 @@ class ConfluenceConnector:
         return tuple(stream.spec for stream in _STREAMS)
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         definition = self._resolve(stream)
         base_url, email, api_token = self._config()
         credentials = base64.b64encode(f"{email}:{api_token}".encode()).decode("ascii")

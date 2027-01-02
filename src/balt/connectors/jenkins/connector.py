@@ -34,6 +34,7 @@ the first batch is yielded, so a failed request never emits partial results.
 import base64
 import fnmatch
 import json
+import logging
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -180,6 +181,8 @@ class JenkinsConnector:
         return tuple(definition.spec for definition in self._streams)
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         definition = self._resolve(stream)
         base, user, token = self._config()
         auth = base64.b64encode(f"{user}:{token}".encode()).decode("ascii")

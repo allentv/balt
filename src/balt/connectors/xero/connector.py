@@ -33,6 +33,7 @@ declared in ``pyproject.toml``) and tests never touch the network.
 
 import base64
 import json
+import logging
 import os
 import re
 import tempfile
@@ -246,6 +247,8 @@ class XeroConnector:
         return tuple(definition.spec for definition in _STREAMS)
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         definition = self._resolve(stream)
         client_id, client_secret, tenant_id, token_file = self._config()
         transport = _stdlib_transport if self._transport is None else self._transport

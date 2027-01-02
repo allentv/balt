@@ -18,6 +18,7 @@ deterministic, then batched at ``_BATCH_ROWS``.
 
 import importlib
 import json
+import logging
 from collections.abc import Callable, Iterator
 from datetime import UTC, datetime
 from typing import Any
@@ -186,6 +187,8 @@ class AWSGlueConnector:
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
         """Collect, validate, filter, sort, then batch — a plain function, not a
         generator: config, API, and drift failures raise before any batch exists."""
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         spec = self._resolve(stream)
         settings = self._config()
         client = _client(_resolve_region(settings))

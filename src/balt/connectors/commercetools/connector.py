@@ -28,6 +28,7 @@ actionable errors and the orchestrator owns backoff (reruns are idempotent).
 
 import base64
 import json
+import logging
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -251,6 +252,8 @@ class CommercetoolsConnector:
         return tuple(definition.spec for definition in self._by_name.values())
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         definition = self._resolve(stream)
         project_key, region, client_id, client_secret, scope = self._config()
         token = _fetch_token(self._transport, client_id, client_secret, region, scope)

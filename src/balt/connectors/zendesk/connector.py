@@ -34,6 +34,7 @@ value, not drift).
 
 import base64
 import json
+import logging
 import math
 import urllib.error
 import urllib.parse
@@ -166,6 +167,8 @@ class ZendeskConnector:
         return (TICKETS_SPEC, USERS_SPEC)
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         spec = self._resolve(stream)
         base_url, email, api_token = self._config()
         headers = {"Accept": "application/json", "Authorization": _basic(email, api_token)}

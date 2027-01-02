@@ -28,6 +28,7 @@ endpoint, body snippet; actionable 401/403 and 429 wording) or a chained
 """
 
 import json
+import logging
 import time
 import urllib.error
 import urllib.parse
@@ -173,6 +174,8 @@ class KisiConnector:
         return _SPECS
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         spec = self._resolve(stream)
         api_key = self._api_key if self._api_key is not None else KisiSettings().api_key
         if not api_key:

@@ -27,6 +27,7 @@ re-runs the same window, which stays idempotent.
 """
 
 import json
+import logging
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -183,6 +184,8 @@ class Auth0Connector:
         return tuple(definition.spec for definition in self._by_name.values())
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         definition = self._resolve(stream)
         domain, client_id, client_secret = self._config()
         token = _fetch_token(self._transport, domain, client_id, client_secret)

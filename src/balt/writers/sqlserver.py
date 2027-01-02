@@ -29,17 +29,22 @@ Conventions and caveats:
   when binding tz-aware parameters without it.
 """
 
+import logging
 import re
 from dataclasses import dataclass
 from datetime import UTC
+from time import perf_counter
 from typing import Any
 from urllib.parse import parse_qsl, unquote, urlparse
 
 import pyarrow as pa
 
+from balt._log import log_load_completed, table_counts
 from balt.contracts import ExtractResult, StreamSpec, as_batch_reader, to_table
 
 __all__ = ["write_sqlserver"]
+
+logger = logging.getLogger(__name__)
 
 _DSN_SCHEME = "sqlserver"
 _DEFAULT_PORT = 1433
@@ -78,6 +83,7 @@ def write_sqlserver(
     caller owns its literals. Connection settings come exclusively from
     arguments — nothing is read from the environment.
     """
+    started = perf_counter()
     if not dsn:
         raise ValueError(
             "write_sqlserver requires dsn, e.g. "
@@ -103,8 +109,11 @@ def write_sqlserver(
         cursor = connection.cursor()
         try:
             cursor.execute(_create_sql(spec, relation, ".".join(parts)))
-            _load(cursor, spec, result, relation, predicate)
+            rows, batches = _load(cursor, spec, result, relation, predicate, table)
             connection.commit()
+            log_load_completed(
+                logger, table, spec.write_mode, rows, batches, perf_counter() - started
+            )
         except BaseException:
             connection.rollback()
             raise
@@ -120,45 +129,54 @@ def _load(
     result: ExtractResult,
     relation: str,
     predicate: str | None,
-) -> None:
-    """Run the mode logic of one load inside the open transaction."""
+    table: str,
+) -> tuple[int, int]:
+    """Run the mode logic of one load inside the open transaction; return (rows, batches)."""
     columns = list(spec.schema.names)
 
     if spec.write_mode == "append":
         if spec.partition_by:
             # SPEC 5.2's streaming rule covers unpartitioned appends only.
-            _insert(cursor, relation, columns, to_table(spec, result).to_pylist())
-        else:
-            reader = as_batch_reader(spec, result)
-            try:
-                for batch in reader:
-                    rows = batch.to_pylist()
-                    if rows:
-                        _insert(cursor, relation, columns, rows)
-            finally:
-                reader.close()
-        return
+            data = to_table(spec, result)
+            _insert(cursor, relation, columns, data.to_pylist())
+            return table_counts(data)
+        reader = as_batch_reader(spec, result)
+        rows = 0
+        batches = 0
+        try:
+            for batch in reader:
+                rows += batch.num_rows
+                batches += 1
+                logger.debug("load progress relation=%s batch=%d rows=%d", table, batches, rows)
+                batch_rows = batch.to_pylist()
+                if batch_rows:
+                    _insert(cursor, relation, columns, batch_rows)
+        finally:
+            reader.close()
+        return rows, batches
 
-    table = to_table(spec, result)
-    rows = table.to_pylist()
+    data = to_table(spec, result)
+    records = data.to_pylist()
+    counts = table_counts(data)
 
     if spec.write_mode == "overwrite_partition":
         if predicate:
             cursor.execute(f"DELETE FROM {relation} WHERE {predicate}")
         elif spec.partition_by:
-            if not rows:
-                return  # SPEC 4.4: an empty partitioned load names no partitions
-            _delete_partitions(cursor, relation, spec, table)
+            if not records:
+                return counts  # SPEC 4.4: an empty partitioned load names no partitions
+            _delete_partitions(cursor, relation, spec, data)
         else:
             cursor.execute(f"DELETE FROM {relation}")
-        if rows:
-            _insert(cursor, relation, columns, rows)
-        return
+        if records:
+            _insert(cursor, relation, columns, records)
+        return counts
 
     # merge
-    if not rows:
-        return  # SPEC 4.4: an empty merge deletes and inserts nothing
-    _merge(cursor, relation, spec, rows)
+    if not records:
+        return counts  # SPEC 4.4: an empty merge deletes and inserts nothing
+    _merge(cursor, relation, spec, records)
+    return counts
 
 
 def _insert(cursor: Any, relation: str, columns: list[str], rows: list[dict[str, Any]]) -> None:

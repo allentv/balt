@@ -47,14 +47,19 @@ non-UTC timestamps, and ``TIMESTAMP_TZ`` storage preserves the UTC instant
 without value conversion.
 """
 
+import logging
 import re
+from time import perf_counter
 from typing import Any
 
 import pyarrow as pa
 
+from balt._log import log_load_completed, table_counts
 from balt.contracts import ExtractResult, StreamSpec, as_batch_reader, to_table
 
 __all__ = ["write_snowflake"]
+
+logger = logging.getLogger(__name__)
 
 # One INSERT page per execute keeps a load's statements bounded; the same
 # page-at-a-time shape the relational writers use.
@@ -99,6 +104,7 @@ def write_snowflake(
     environment; see the module docstring for the type map, mode, empty-load,
     and transaction contract.
     """
+    started = perf_counter()
     for name, value in (("account", account), ("user", user), ("password", password)):
         if not value:
             raise ValueError(f"write_snowflake requires {name}, pass it as the {name}= argument")
@@ -123,10 +129,15 @@ def write_snowflake(
             # correctly-shaped table, never partial rows.
             cursor.execute(_create_table_sql(relation, spec))
             if spec.write_mode == "append" and not spec.partition_by:
-                _append_streaming(cursor, relation, spec, result)
+                rows, batches = _append_streaming(cursor, relation, spec, result, table)
             else:
-                _load_materialized(cursor, relation, spec, to_table(spec, result), predicate)
+                data = to_table(spec, result)
+                rows, batches = table_counts(data)
+                _load_materialized(cursor, relation, spec, data, predicate)
             connection.commit()
+            log_load_completed(
+                logger, table, spec.write_mode, rows, batches, perf_counter() - started
+            )
         except BaseException:
             connection.rollback()
             raise
@@ -136,15 +147,23 @@ def write_snowflake(
         connection.close()
 
 
-def _append_streaming(cursor: Any, relation: str, spec: StreamSpec, result: ExtractResult) -> None:
-    """Unpartitioned append: one paged INSERT per Arrow batch, no deletes."""
+def _append_streaming(
+    cursor: Any, relation: str, spec: StreamSpec, result: ExtractResult, table: str
+) -> tuple[int, int]:
+    """Unpartitioned append: one paged INSERT per Arrow batch; return (rows, batches)."""
     columns = [field.name for field in spec.schema]
     reader = as_batch_reader(spec, result)
+    rows = 0
+    batches = 0
     try:
         for batch in reader:
+            rows += batch.num_rows
+            batches += 1
+            logger.debug("load progress relation=%s batch=%d rows=%d", table, batches, rows)
             _insert(cursor, relation, columns, _tuples(batch.to_pylist(), columns))
     finally:
         reader.close()
+    return rows, batches
 
 
 def _load_materialized(

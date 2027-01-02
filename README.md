@@ -210,6 +210,11 @@ Spec-driven development: this repo uses
 [OpenSpec](https://github.com/Fission-AI/OpenSpec) (`openspec/`); AI agents
 should follow the change workflow in [AGENTS.md](AGENTS.md).
 
+Runtime observability: balt is silent until your app configures logging for
+the `balt.*` logger hierarchy — load lifecycle at INFO, per-batch and
+vendor-CLI detail at DEBUG, no secrets in any record. See
+[docs/logging.md](docs/logging.md).
+
 ## Contributing
 
 Human or agent, start with [CONTRIBUTING.md](CONTRIBUTING.md) — dev setup, the

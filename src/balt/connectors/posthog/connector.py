@@ -13,6 +13,7 @@ seam, so core stays pyarrow-only and tests never touch the network.
 """
 
 import json
+import logging
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -145,6 +146,8 @@ class PostHogConnector:
         return (EVENTS_SPEC, ACTIVE_USERS_SPEC)
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         spec = self._resolve(stream)
         api_key, project_id, host = self._config()
         endpoint = host.rstrip("/") + _QUERY_PATH.format(

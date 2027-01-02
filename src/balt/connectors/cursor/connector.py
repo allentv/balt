@@ -27,6 +27,7 @@ orchestrator re-runs the same window, which stays idempotent.
 
 import base64
 import json
+import logging
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -177,6 +178,8 @@ class CursorConnector:
         return tuple(definition.spec for definition in _STREAMS)
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         definition = self._resolve(stream)
         api_key = self._config()
         credentials = base64.b64encode(f"{api_key}:".encode()).decode()

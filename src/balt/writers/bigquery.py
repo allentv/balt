@@ -65,18 +65,23 @@ written — with re-runs converging per SPEC 4.1 (delete and truncate-load both
 replace).
 """
 
+import logging
 import os
 import re
 import tempfile
 from datetime import date, datetime
+from time import perf_counter
 from typing import Any
 
 import pyarrow as pa
 import pyarrow.parquet as pq
 
+from balt._log import log_load_completed, table_counts
 from balt.contracts import ExtractResult, StreamSpec, to_table
 
 __all__ = ["write_bigquery"]
+
+logger = logging.getLogger(__name__)
 
 _IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*\Z")
 _STAGING_SUFFIX = "__balt_staging"
@@ -116,12 +121,15 @@ def write_bigquery(
     write-mode job map, empty-load rules, job-level atomicity, and the lazy
     client/ADC contract.
     """
+    started = perf_counter()
     parts = _table_parts(table)
     client = _client(project, location)
     bigquery = _sdk()
     data = to_table(spec, result)
     _ensure_table(bigquery, client, spec, ".".join(parts))
     _load(bigquery, client, spec, data, predicate, parts)
+    rows, batches = table_counts(data)
+    log_load_completed(logger, table, spec.write_mode, rows, batches, perf_counter() - started)
 
 
 def _table_parts(table: str) -> list[str]:

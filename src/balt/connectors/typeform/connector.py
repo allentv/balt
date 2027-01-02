@@ -24,6 +24,7 @@ the last 30 minutes may not be returned yet.
 """
 
 import json
+import logging
 import re
 import urllib.error
 import urllib.parse
@@ -124,6 +125,8 @@ class TypeformConnector:
         return tuple(definition.spec for definition in self._bindings.values())
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         definition = self._resolve(stream)
         # An explicit constructor argument (including empty string) wins over
         # the environment; a missing value names the variable either way.

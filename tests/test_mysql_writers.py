@@ -6,6 +6,7 @@ close, and the assertions pin statement shape and call order — the house
 pattern for the three server databases.
 """
 
+import logging
 import sys
 from datetime import UTC, date, datetime, timedelta, timezone
 from decimal import Decimal
@@ -408,3 +409,73 @@ def test_dsn_parsing_defaults_and_credentials(monkeypatch: pytest.MonkeyPatch) -
     assert kwargs["password"] == "secret"
     assert kwargs["database"] == "balt"
     assert kwargs["autocommit"] is False
+
+
+# --- Load lifecycle logging (add-stdlib-logging 2.2) -------------------------
+
+
+def _load_message(caplog: pytest.LogCaptureFixture) -> str:
+    """Assert the load emitted exactly one balt.* INFO record; return its message."""
+    records = [record for record in caplog.records if record.name.startswith("balt")]
+    assert len(records) == 1, [record.getMessage() for record in records]
+    record = records[0]
+    assert record.levelno == logging.INFO
+    assert record.name.startswith("balt.")
+    message = record.getMessage()
+    seconds = message.partition("seconds=")[2]
+    assert seconds and float(seconds) >= 0, message
+    return message
+
+
+def _two_batches() -> ExtractResult:
+    """ROWS split across two batches, so per-batch counting is observable."""
+    return iter(
+        [
+            pa.RecordBatch.from_pylist(ROWS[:1], schema=SCHEMA),
+            pa.RecordBatch.from_pylist(ROWS[1:], schema=SCHEMA),
+        ]
+    )
+
+
+def test_completed_load_logs_one_info_record(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    _install(monkeypatch)
+    with caplog.at_level(logging.INFO, logger="balt"):
+        write_mysql(_spec(write_mode="append"), _two_batches(), dsn=DSN, table="events")
+    message = _load_message(caplog)
+    assert "relation=events mode=append rows=2 batches=2 seconds=" in message
+
+
+def test_materialized_load_logs_info_record(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    _install(monkeypatch)
+    with caplog.at_level(logging.INFO, logger="balt"):
+        write_mysql(_spec(), _two_batches(), dsn=DSN, table="events")
+    message = _load_message(caplog)
+    assert "relation=events mode=overwrite_partition rows=2 batches=2 seconds=" in message
+
+
+def test_empty_load_logs_zero_rows(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    _install(monkeypatch)
+    empty = iter([pa.RecordBatch.from_pylist([], schema=SCHEMA)])
+    with caplog.at_level(logging.INFO, logger="balt"):
+        write_mysql(_spec(write_mode="append"), empty, dsn=DSN, table="events")
+    message = _load_message(caplog)
+    assert "relation=events mode=append rows=0 batches=1 seconds=" in message
+
+
+def test_batch_progress_is_debug_only(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    _install(monkeypatch)
+    with caplog.at_level(logging.DEBUG, logger="balt"):
+        write_mysql(_spec(write_mode="append"), _two_batches(), dsn=DSN, table="events")
+    records = [record for record in caplog.records if record.name.startswith("balt")]
+    debug = [record for record in records if record.levelno == logging.DEBUG]
+    assert len([record for record in records if record.levelno == logging.INFO]) == 1
+    assert len(debug) == 2
+    assert all("load progress relation=events batch=" in record.getMessage() for record in debug)

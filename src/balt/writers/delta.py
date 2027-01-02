@@ -5,16 +5,21 @@ Supports append, predicated partition overwrite, and merge on
 delta-rs call, including S3-compatible locking settings.
 """
 
+import logging
 from collections.abc import Mapping, Sequence
 from datetime import date, datetime
 from decimal import Decimal
+from time import perf_counter
 
 import pyarrow as pa
 from deltalake import DeltaTable, write_deltalake
 
+from balt._log import log_load_completed, table_counts
 from balt.contracts import ExtractResult, StreamSpec, to_table
 
 __all__ = ["write_delta"]
+
+logger = logging.getLogger(__name__)
 
 
 def write_delta(
@@ -47,9 +52,27 @@ def write_delta(
          "AWS_ENDPOINT": "http://localhost:9000",
          "AWS_ALLOW_HTTP": "true"}
     """
+    started = perf_counter()
     columns = list(spec.partition_by if partition_by is None else partition_by)
     options = dict(storage_options) if storage_options else None
     table_data = to_table(spec, result)
+    _write_loaded(
+        spec, table_data, location=location, predicate=predicate, options=options, columns=columns
+    )
+    rows, batches = table_counts(table_data)
+    log_load_completed(logger, location, spec.write_mode, rows, batches, perf_counter() - started)
+
+
+def _write_loaded(
+    spec: StreamSpec,
+    table_data: pa.Table,
+    *,
+    location: str,
+    predicate: str | None,
+    options: dict[str, str] | None,
+    columns: list[str],
+) -> None:
+    """Apply the load's write mode to the already-materialized data."""
     exists = DeltaTable.is_deltatable(location, storage_options=options)
 
     if not exists:

@@ -26,6 +26,7 @@ environment variable reference.
 """
 
 import json
+import logging
 from collections.abc import Callable, Iterator, Mapping
 from datetime import date, datetime, time
 from typing import Any
@@ -151,6 +152,8 @@ class GoogleSearchConsoleConnector:
         return (SEARCH_ANALYTICS_SPEC,)
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         spec = self._resolve(stream)
         site_url, access_token = self._config()
         transport = _stdlib_transport if self._transport is None else self._transport

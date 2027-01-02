@@ -31,6 +31,7 @@ of 10,000 for deterministic reruns.
 """
 
 import json
+import logging
 import re
 import urllib.error
 import urllib.parse
@@ -162,6 +163,8 @@ class SafetyCultureConnector:
         return tuple(_BY_NAME.values())
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         spec = self._resolve(stream)
         token, base_url = self._config()
         headers = {"Authorization": f"Bearer {token}", "Accept": "application/json"}

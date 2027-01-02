@@ -5,13 +5,17 @@ dumps live in a ``tempfile.TemporaryDirectory`` that is cleaned up on success an
 failure alike, and non-zero exits surface captured stderr.
 """
 
+import logging
 import shutil
 import subprocess
 import tempfile
+import time
 from collections.abc import Sequence
 from pathlib import Path
 
 __all__ = ["CliExecutionError", "run_cli"]
+
+logger = logging.getLogger(__name__)
 
 
 class CliExecutionError(RuntimeError):
@@ -51,16 +55,19 @@ def run_cli(
         )
 
     with tempfile.TemporaryDirectory(prefix="balt-cli-") as scratch:
+        started = time.perf_counter()
         proc = subprocess.run(
             [executable, *args],
             cwd=scratch,
             capture_output=True,
             timeout=timeout,
         )
+        elapsed = time.perf_counter() - started
         if proc.returncode != 0:
             raise CliExecutionError(
                 binary, proc.returncode, proc.stderr.decode("utf-8", errors="replace")
             )
+        logger.debug("vendor cli binary=%s seconds=%.3f", binary, elapsed)
         if output_file is not None:
             return Path(scratch, output_file).read_bytes()
         return proc.stdout

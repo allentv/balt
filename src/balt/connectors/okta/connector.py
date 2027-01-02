@@ -30,6 +30,7 @@ errors (401/403 naming the endpoint and required read scopes, 429 surfacing
 """
 
 import json
+import logging
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -182,6 +183,8 @@ class OktaConnector:
         return self._streams
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         spec = self._resolve(stream)
         base, token = self._config()
         headers = {"Authorization": f"SSWS {token}", "Accept": "application/json"}

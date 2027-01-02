@@ -23,6 +23,7 @@ Projection and window rules follow SPEC.md section 2 and the
 """
 
 import importlib
+import logging
 import math
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -120,6 +121,8 @@ class ElasticsearchConnector:
         return tuple(stream.spec for stream in self._streams)
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         definition = self._resolve(stream)
         client, es = _client(_settings(self._url))
         return _extract(client, es, definition, window)

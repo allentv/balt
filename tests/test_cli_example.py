@@ -9,6 +9,7 @@ Plus harness rejection cases (duplicate/empty/mismatched streams).
 """
 
 import json
+import logging
 import subprocess
 import tempfile
 from datetime import UTC, datetime
@@ -247,6 +248,44 @@ def test_malformed_payload_raises(monkeypatch: pytest.MonkeyPatch) -> None:
     connector = VendorCliConnector()
     with pytest.raises(pa.ArrowInvalid):
         connector.extract("events", POPULATED_WINDOW)
+
+
+# --- logging: the vendor-CLI seam (add-stdlib-logging) ----------------------
+
+
+def test_cli_success_emits_debug_record_naming_binary_and_duration(
+    fake_cli: list[tuple[list[str], dict[str, object]]],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    connector = VendorCliConnector()
+    with caplog.at_level(logging.DEBUG, logger="balt._cli"):
+        connector.extract("events", POPULATED_WINDOW)
+
+    records = [record for record in caplog.records if record.name == "balt._cli"]
+    assert len(records) == 1
+    message = records[0].getMessage()
+    assert records[0].levelno == logging.DEBUG
+    assert "vendorctl" in message
+    assert "seconds=" in message
+    assert float(message.partition("seconds=")[2]) >= 0
+
+
+def test_cli_failure_raises_exactly_as_before_and_logs_nothing(
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    def _run(cmd: list[str], **kwargs: object) -> subprocess.CompletedProcess[bytes]:
+        return subprocess.CompletedProcess(cmd, 2, stdout=b"", stderr=b"boom")
+
+    monkeypatch.setattr("balt._cli.subprocess.run", _run)
+    monkeypatch.setattr("balt._cli.shutil.which", _fake_which)
+
+    connector = VendorCliConnector()
+    with caplog.at_level(logging.DEBUG, logger="balt._cli"):
+        with pytest.raises(CliExecutionError, match="exited with status 2") as excinfo:
+            connector.extract("events", POPULATED_WINDOW)
+    assert excinfo.value.stderr == "boom"
+    assert [record for record in caplog.records if record.name == "balt._cli"] == []
 
 
 # --- harness rejection cases ------------------------------------------------

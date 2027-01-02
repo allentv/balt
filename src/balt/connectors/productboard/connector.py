@@ -25,6 +25,7 @@ never introspected from the workspace.
 """
 
 import json
+import logging
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -138,6 +139,8 @@ class ProductboardConnector:
         return (FEATURES_SPEC, ITEMS_SPEC, NOTES_SPEC)
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         spec = self._resolve(stream)
         token = (
             self._api_token

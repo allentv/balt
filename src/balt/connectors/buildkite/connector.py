@@ -20,6 +20,7 @@ client-side, independently of the API's boundary inclusiveness.
 """
 
 import json
+import logging
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -154,6 +155,8 @@ class BuildkiteConnector:
         return tuple(definition.spec for definition in self._streams)
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         definition = self._resolve(stream)
         settings = BuildkiteSettings()
         token = self._api_token if self._api_token is not None else settings.api_token

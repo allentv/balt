@@ -40,6 +40,7 @@ injectable ``transport=`` seam, and polling waits go through an injectable
 import csv
 import io
 import json
+import logging
 import time
 import urllib.error
 import urllib.request
@@ -179,6 +180,8 @@ class MarketoConnector:
         return (ACTIVITIES_SPEC, LEADS_SPEC)
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         spec = self._resolve(stream)
         base_url, access_token = self._config()
         transport = self._transport if self._transport is not None else _stdlib_transport

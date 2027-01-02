@@ -35,6 +35,7 @@ stays idempotent.
 """
 
 import json
+import logging
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -229,6 +230,8 @@ class LaunchDarklyConnector:
         return (FLAGS_SPEC, ENVIRONMENTS_SPEC, AUDIT_LOGS_SPEC)
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         spec = self._resolve(stream)
         token, project = self._config()
         start = window.start.astimezone(UTC)

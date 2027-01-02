@@ -26,6 +26,7 @@ collections and records — never creates, modifies, or deletes any.
 
 import fnmatch
 import importlib
+import logging
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -191,6 +192,8 @@ class ChromadbConnector:
         return tuple(stream.spec for stream in self._streams)
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         definition = self._resolve(stream)
         settings = self._config()
         client = self._connect(settings) if self._connect is not None else _client(settings)

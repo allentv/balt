@@ -15,6 +15,7 @@ never read, and a declared column missing from the source raises instead of
 being NULL-substituted.
 """
 
+import logging
 import os
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -91,6 +92,8 @@ class Neo4jConnector:
         return tuple(stream.spec for stream in self._streams)
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         definition = self._resolve(stream)
         uri, user, password = self._credentials()
         GraphDatabase, errors = _driver()

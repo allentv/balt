@@ -38,6 +38,7 @@ and credentials come exclusively from the SDK's standard credential chain.
 import base64
 import importlib
 import json
+import logging
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -141,6 +142,8 @@ class AWSSqsConnector:
         validation failure, or API failure — even if the caller never iterates
         the result.
         """
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         definition = self._resolve(stream)
         spec = definition.spec
         payload_columns = [column for column in spec.schema.names if column not in _ENVELOPE]

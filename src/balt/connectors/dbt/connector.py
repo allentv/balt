@@ -24,6 +24,7 @@ read: window bounds come solely from ``ExtractWindow``.
 """
 
 import json
+import logging
 from collections.abc import Iterator, Mapping
 from datetime import UTC, datetime
 from pathlib import Path
@@ -88,6 +89,8 @@ class DbtConnector:
         return (RUNS_SPEC, MODELS_SPEC)
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         spec = self._resolve(stream)
         target = self._resolve_target()
         start = window.start.astimezone(UTC)

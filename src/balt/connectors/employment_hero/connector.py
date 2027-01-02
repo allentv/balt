@@ -40,6 +40,7 @@ idempotent.
 """
 
 import json
+import logging
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -209,6 +210,8 @@ class EmploymentHeroConnector:
         return tuple(definition.spec for definition in _STREAMS)
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         definition = self._resolve(stream)
         client_id, client_secret, refresh_token, organisation_id = self._config()
         transport = _stdlib_transport if self._transport is None else self._transport

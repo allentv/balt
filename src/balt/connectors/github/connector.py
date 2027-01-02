@@ -22,6 +22,7 @@ ordered by ``(updated_at, id)`` so reruns are deterministic.
 """
 
 import json
+import logging
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -153,6 +154,8 @@ class GitHubConnector:
         return tuple(self._by_name.values())
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         spec = self._resolve(stream)
         settings = GitHubSettings()
         token = self._token if self._token is not None else settings.token

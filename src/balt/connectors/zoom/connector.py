@@ -33,6 +33,7 @@ re-extraction of an unchanged window is byte-identical.
 """
 
 import json
+import logging
 import re
 import urllib.error
 import urllib.parse
@@ -153,6 +154,8 @@ class ZoomConnector:
         # validation, and batch happens before returning, so a failed request or
         # a drift violation raises with zero batches emitted — even if the caller
         # never iterates the result.
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         spec = self._resolve(stream)
         headers = {
             "Authorization": f"Bearer {self._token()}",

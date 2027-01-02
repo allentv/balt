@@ -30,19 +30,24 @@ here.
 
 from __future__ import annotations
 
+import logging
 import re
 from datetime import UTC, date, datetime
 from decimal import Decimal
+from time import perf_counter
 from typing import TYPE_CHECKING
 
 import pyarrow as pa
 
+from balt._log import log_load_completed, table_counts
 from balt.contracts import ExtractResult, StreamSpec, as_batch_reader, to_table
 
 if TYPE_CHECKING:
     import sqlite3
 
 __all__ = ["write_sqlite"]
+
+logger = logging.getLogger(__name__)
 
 _IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_]*\Z")
 
@@ -65,6 +70,7 @@ def write_sqlite(
     ``spec.primary_key``. Any failure after the delete rolls the whole load
     back, so the target never keeps a partial write (SPEC 5.8).
     """
+    started = perf_counter()
     table_sql = _quote_table(table)
     import sqlite3  # lazy per SPEC 5.8: importing balt.writers never imports drivers
 
@@ -72,6 +78,8 @@ def write_sqlite(
     try:
         _create_table(connection, table_sql, spec)
         try:
+            rows = 0
+            batches = 0
             if spec.write_mode == "append" and not spec.partition_by:
                 # Design decision 2.3: only unpartitioned appends stream batch
                 # by batch; every other mode materializes first because
@@ -79,13 +87,22 @@ def write_sqlite(
                 reader = as_batch_reader(spec, result)
                 try:
                     for batch in reader:
+                        rows += batch.num_rows
+                        batches += 1
+                        logger.debug(
+                            "load progress relation=%s batch=%d rows=%d", table, batches, rows
+                        )
                         _write_rows(connection, table_sql, spec, _bound_rows(spec, batch))
                 finally:
                     reader.close()
             else:
                 data = to_table(spec, result)
+                rows, batches = table_counts(data)
                 _apply_mode(connection, table_sql, spec, predicate, data)
             connection.commit()
+            log_load_completed(
+                logger, table, spec.write_mode, rows, batches, perf_counter() - started
+            )
         except BaseException:
             connection.rollback()
             raise

@@ -97,11 +97,11 @@ and never replaces the exception.
 
 ### Requirement: No log record contains secrets
 
-No record balt emits MAY contain a password, token, API key, private key,
-session identifier, or a URI that embeds credentials. Records MAY name
-hosts, databases, schemas, tables, streams, windows, counts and durations —
-the identifying details an operator needs, never the material that grants
-access. This holds at every level.
+Every record balt emits MUST NOT contain a password, token, API key,
+private key, session identifier, or a URI that embeds credentials. Records
+MAY name hosts, databases, schemas, tables, streams, windows, counts and
+durations — the identifying details an operator needs, never the material
+that grants access. This holds at every level.
 
 #### Scenario: Load against a password-authenticated target leaks nothing
 

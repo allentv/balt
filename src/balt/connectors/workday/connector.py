@@ -23,6 +23,7 @@ window, which stays idempotent.
 
 import base64
 import json
+import logging
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -145,6 +146,8 @@ class WorkdayConnector:
         return (WORKERS_SPEC,)
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         spec = self._resolve(stream)
         report_url, username, password = self._config()
         url = _report_url_with_format(report_url)

@@ -28,6 +28,7 @@ The ``pika`` driver is loaded lazily via the ``rabbitmq`` extra
 """
 
 import json
+import logging
 from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -154,6 +155,8 @@ class RabbitMQConnector:
         payload columns (zero batches on failure); phase 3 returns the
         batching iterator.
         """
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         definition = self._resolve(stream)
         spec = definition.spec
         url = _resolve_url(self._url)

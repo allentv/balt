@@ -24,6 +24,7 @@ Projection and window rules follow SPEC.md section 2 and the
 ``stream-schema-projection`` capability.
 """
 
+import logging
 import os
 import tempfile
 from collections.abc import Iterator
@@ -148,6 +149,8 @@ class AzureBlobConnector:
         return tuple(stream.spec for stream in self._streams)
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         definition = self._resolve(stream)
         account_url, container, account_key = self._config()
         client, errors = _container_client(account_url, container, account_key)

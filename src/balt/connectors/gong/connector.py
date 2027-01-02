@@ -27,6 +27,7 @@ status, endpoint, and the response's ``errors``/``requestId`` context.
 
 import base64
 import json
+import logging
 import re
 import urllib.error
 import urllib.parse
@@ -150,6 +151,8 @@ class GongConnector:
         return (CALLS_SPEC,)
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         spec = self._resolve(stream)
         base_url, access_key, access_key_secret = self._config()
         endpoint = base_url.rstrip("/") + _CALLS_PATH

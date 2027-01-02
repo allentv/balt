@@ -22,6 +22,7 @@ seam instead of touching the network.
 """
 
 import json
+import logging
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
@@ -164,6 +165,8 @@ class ZuoraConnector:
         return tuple(binding.spec for binding in self._streams)
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         definition = self._resolve(stream)
         client_id, client_secret, host = self._config()
         transport = _stdlib_transport if self._transport is None else self._transport

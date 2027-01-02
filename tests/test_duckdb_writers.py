@@ -1,5 +1,6 @@
 """End-to-end tests for the DuckDB writer against real DuckDB databases (tmp_path)."""
 
+import logging
 import sys
 from datetime import UTC, date, datetime
 from decimal import Decimal
@@ -374,3 +375,72 @@ def test_missing_extra_import_error_names_the_install_target(
             path=str(tmp_path / "events.duckdb"),
             table="events",
         )
+
+
+# --- Load lifecycle logging (add-stdlib-logging 2.2) -------------------------
+
+
+def _load_message(caplog: pytest.LogCaptureFixture) -> str:
+    """Assert the load emitted exactly one balt.* INFO record; return its message."""
+    records = [record for record in caplog.records if record.name.startswith("balt")]
+    assert len(records) == 1, [record.getMessage() for record in records]
+    record = records[0]
+    assert record.levelno == logging.INFO
+    assert record.name.startswith("balt.")
+    message = record.getMessage()
+    seconds = message.partition("seconds=")[2]
+    assert seconds and float(seconds) >= 0, message
+    return message
+
+
+def test_completed_load_logs_one_info_record(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    path = str(tmp_path / "events.duckdb")
+    batches = _result(
+        _batch([_row(1, date(2026, 1, 1))]),
+        _batch([_row(2, date(2026, 1, 2), name="bob")]),
+    )
+    with caplog.at_level(logging.INFO, logger="balt"):
+        write_duckdb(_spec(write_mode="append", partition_by=()), batches, path=path, table="events")
+    message = _load_message(caplog)
+    assert "relation=events mode=append rows=2 batches=2 seconds=" in message
+
+
+def test_materialized_load_logs_info_record(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    path = str(tmp_path / "events.duckdb")
+    batches = _result(
+        _batch([_row(1, date(2026, 1, 1))]),
+        _batch([_row(2, date(2026, 1, 2), name="bob")]),
+    )
+    with caplog.at_level(logging.INFO, logger="balt"):
+        write_duckdb(_spec(), batches, path=path, table="events")
+    message = _load_message(caplog)
+    assert "relation=events mode=overwrite_partition rows=2 batches=2 seconds=" in message
+
+
+def test_empty_load_logs_zero_rows(tmp_path: Path, caplog: pytest.LogCaptureFixture) -> None:
+    path = str(tmp_path / "events.duckdb")
+    with caplog.at_level(logging.INFO, logger="balt"):
+        write_duckdb(
+            _spec(write_mode="append", partition_by=()), _result(_batch([])), path=path, table="events"
+        )
+    message = _load_message(caplog)
+    assert "relation=events mode=append rows=0 batches=1 seconds=" in message
+
+
+def test_batch_progress_is_debug_only(tmp_path: Path, caplog: pytest.LogCaptureFixture) -> None:
+    path = str(tmp_path / "events.duckdb")
+    batches = _result(
+        _batch([_row(1, date(2026, 1, 1))]),
+        _batch([_row(2, date(2026, 1, 2), name="bob")]),
+    )
+    with caplog.at_level(logging.DEBUG, logger="balt"):
+        write_duckdb(_spec(write_mode="append", partition_by=()), batches, path=path, table="events")
+    records = [record for record in caplog.records if record.name.startswith("balt")]
+    debug = [record for record in records if record.levelno == logging.DEBUG]
+    assert len([record for record in records if record.levelno == logging.INFO]) == 1
+    assert len(debug) == 2
+    assert all("load progress relation=events batch=" in record.getMessage() for record in debug)

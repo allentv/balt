@@ -5,9 +5,11 @@ is involved. The four-case checklist (populated / empty / idempotent / error)
 is joined by the fifth schema-drift case from AGENTS.md.
 """
 
+import logging
 import sys
+from collections.abc import Iterator
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, override
 
 import psycopg
 import pyarrow as pa
@@ -298,3 +300,64 @@ def test_compatible_values_emit_declared_types(monkeypatch: pytest.MonkeyPatch) 
     batch = next(iter(_connector().extract("events", WINDOW)))
     assert batch.schema.equals(SCHEMA, check_metadata=False)
     assert batch.schema.field("event_ts").type.tz == "UTC"
+
+
+# --- extract entry logging (add-stdlib-logging) ------------------------------
+
+
+class _Capture(logging.Handler):
+    """Captures records propagated to the ``balt`` package logger at INFO+."""
+
+    def __init__(self) -> None:
+        super().__init__(level=logging.INFO)
+        self.records: list[logging.LogRecord] = []
+
+    @override
+    def emit(self, record: logging.LogRecord) -> None:
+        self.records.append(record)
+
+
+@pytest.fixture
+def extract_records() -> Iterator[_Capture]:
+    """Give one test a capturing handler on the ``balt`` logger at INFO."""
+    handler = _Capture()
+    package_logger = logging.getLogger("balt")
+    previous_level = package_logger.level
+    package_logger.setLevel(logging.INFO)
+    package_logger.addHandler(handler)
+    try:
+        yield handler
+    finally:
+        package_logger.removeHandler(handler)
+        package_logger.setLevel(previous_level)
+
+
+def test_extract_entry_logs_stream_and_window(
+    monkeypatch: pytest.MonkeyPatch, extract_records: _Capture
+) -> None:
+    """(spec: "Connectors log the extraction window at entry") On entry,
+    extract() emits one INFO record naming the stream and both requested
+    UTC bounds, before any source data is read."""
+    _install(monkeypatch)
+    batches = list(_connector().extract("events", WINDOW))
+    assert batches  # populated window: the record precedes real data
+    assert len(extract_records.records) == 1
+    record = extract_records.records[0]
+    assert record.levelno == logging.INFO
+    assert record.name.startswith("balt.")
+    expected = f"extract stream=events window={WINDOW.start}..{WINDOW.end}"
+    assert record.getMessage() == expected
+
+
+def test_extract_entry_logs_zero_row_window(
+    monkeypatch: pytest.MonkeyPatch, extract_records: _Capture
+) -> None:
+    """The same entry record appears for a window with no source rows."""
+    _install(monkeypatch, rows=[])
+    batches = list(_connector().extract("events", WINDOW))
+    assert batches == []
+    assert len(extract_records.records) == 1
+    record = extract_records.records[0]
+    assert record.levelno == logging.INFO
+    expected = f"extract stream=events window={WINDOW.start}..{WINDOW.end}"
+    assert record.getMessage() == expected

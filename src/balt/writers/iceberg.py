@@ -9,16 +9,22 @@ Writes favor append and filtered partition overwrite (copy-on-write row filters)
 never Iceberg v2 equality deletes, so Unity Catalog compatibility holds.
 """
 
-from collections.abc import Mapping
+import logging
+from collections.abc import Iterator, Mapping
+from time import perf_counter
 
 import pyarrow as pa
 from pyiceberg.catalog import Catalog, load_catalog
 from pyiceberg.expressions import And, BooleanExpression, EqualTo, In, IsNull, Or
+from pyiceberg.table import Table
 from pyiceberg.transforms import IdentityTransform
 
+from balt._log import log_load_completed, table_counts
 from balt.contracts import ExtractResult, StreamSpec, as_batch_reader, to_table
 
 __all__ = ["load_iceberg_catalog", "write_iceberg"]
+
+logger = logging.getLogger(__name__)
 
 
 def load_iceberg_catalog(catalog_name: str, config: Mapping[str, str] | None = None) -> Catalog:
@@ -73,25 +79,54 @@ def write_iceberg(
     A missing table is bootstrapped from ``spec`` first (identity-partitioned
     from ``spec.partition_by``), mirroring the Delta writer's first-load path.
     """
+    started = perf_counter()
     catalog = load_iceberg_catalog(catalog_name, catalog_config)
     if not catalog.table_exists(table):
         _create_table(catalog, table, spec)
     tbl = catalog.load_table(table)
+    rows, batches = _write_loaded(
+        tbl, spec, result, relation=table, overwrite_filter=overwrite_filter
+    )
+    log_load_completed(logger, table, spec.write_mode, rows, batches, perf_counter() - started)
 
+
+def _write_loaded(
+    tbl: Table,
+    spec: StreamSpec,
+    result: ExtractResult,
+    *,
+    relation: str,
+    overwrite_filter: BooleanExpression | None,
+) -> tuple[int, int]:
+    """Run the load's write mode; return its ``(rows, batches)``."""
     if spec.write_mode == "append" and not spec.partition_by:
         reader = as_batch_reader(spec, result)
+        rows = 0
+        batches = 0
+
+        def counted_batches() -> Iterator[pa.RecordBatch]:
+            nonlocal rows, batches
+            for batch in reader:
+                rows += batch.num_rows
+                batches += 1
+                logger.debug("load progress relation=%s batch=%d rows=%d", relation, batches, rows)
+                yield batch
+
         try:
-            tbl.append(reader)  # stream directly from the Arrow reader
+            # Count through the stream without altering what pyiceberg
+            # consumes: from_batches keeps it a genuine RecordBatchReader.
+            tbl.append(pa.RecordBatchReader.from_batches(reader.schema, counted_batches()))
         finally:
             reader.close()
-        return
+        return rows, batches
 
     table_data = to_table(spec, result)
+    rows, batches = table_counts(table_data)
     if spec.write_mode == "append":
         tbl.append(table_data)
     elif spec.write_mode == "overwrite_partition":
         if table_data.num_rows == 0 and spec.partition_by and overwrite_filter is None:
-            return  # an empty load cannot name its partitions; never wipe others
+            return rows, batches  # an empty load cannot name its partitions; never wipe others
         if overwrite_filter is not None:
             tbl.overwrite(table_data, overwrite_filter=overwrite_filter)
         else:
@@ -102,12 +137,13 @@ def write_iceberg(
                 tbl.overwrite(table_data, overwrite_filter=derived)
     else:  # merge
         if table_data.num_rows == 0:
-            return
+            return rows, batches
         filt = _merge_filter(spec, table_data)
         if filt is None:
             tbl.append(table_data)  # every key was NULL: nothing existing can match
         else:
             tbl.overwrite(table_data, overwrite_filter=filt)
+    return rows, batches
 
 
 def _create_table(catalog: Catalog, identifier: str, spec: StreamSpec) -> None:

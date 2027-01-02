@@ -40,6 +40,7 @@ malformed payloads raise ``ValueError``; transport failures become a chained
 """
 
 import json
+import logging
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -189,6 +190,8 @@ class IterableConnector:
         return (CAMPAIGNS_SPEC, *self._specs.values())
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         catalog_name: str | None
         if stream == CAMPAIGNS_SPEC.name:
             spec, catalog_name = CAMPAIGNS_SPEC, None

@@ -24,6 +24,7 @@ seam instead of touching the network.
 import base64
 import calendar
 import json
+import logging
 from collections.abc import Callable, Iterator, Mapping
 from datetime import UTC, date, datetime
 from typing import Any
@@ -166,6 +167,8 @@ class HiBobConnector:
         return _STREAMS
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         spec = self._resolve(stream)
         _validate_window(window)
         service_user_id, service_token, base_url = self._config()

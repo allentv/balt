@@ -22,6 +22,7 @@ read-only: it only ever calls ``browse``.
 """
 
 import importlib
+import logging
 from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -133,6 +134,8 @@ class AlgoliaConnector:
         return tuple(stream.spec for stream in self._streams)
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         definition = self._resolve(stream)
         app_id, api_key, index = self._config(definition)
         client, errors = _client(app_id, api_key)

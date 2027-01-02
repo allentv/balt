@@ -10,6 +10,7 @@ lazy-driver/argument-only contract.
 """
 
 import importlib
+import logging
 import sys
 from collections.abc import Callable, Iterator
 from datetime import UTC, date, datetime
@@ -604,3 +605,66 @@ def test_extra_data_column_on_materialized_path_fails_before_insert(
     assert connection.rollbacks == 1
     assert connection.commits == 0
     assert connection.closed
+
+
+# --- Load lifecycle logging (add-stdlib-logging 2.2) -------------------------
+
+
+def _load_message(caplog: pytest.LogCaptureFixture) -> str:
+    """Assert the load emitted exactly one balt.* INFO record; return its message."""
+    records = [record for record in caplog.records if record.name.startswith("balt")]
+    assert len(records) == 1, [record.getMessage() for record in records]
+    record = records[0]
+    assert record.levelno == logging.INFO
+    assert record.name.startswith("balt.")
+    message = record.getMessage()
+    seconds = message.partition("seconds=")[2]
+    assert seconds and float(seconds) >= 0, message
+    return message
+
+
+def _write_events(spec: StreamSpec, result: Iterator[pa.RecordBatch]) -> None:
+    write_snowflake(spec, result, account=ACCOUNT, user=USER, password=PASSWORD, table="events")
+
+
+def test_completed_load_logs_one_info_record(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    _install(monkeypatch)
+    with caplog.at_level(logging.INFO, logger="balt"):
+        _write_events(_spec(write_mode="append"), _result(_batch([R1]), _batch([R2])))
+    message = _load_message(caplog)
+    assert "relation=events mode=append rows=2 batches=2 seconds=" in message
+
+
+def test_materialized_load_logs_info_record(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    _install(monkeypatch)
+    with caplog.at_level(logging.INFO, logger="balt"):
+        _write_events(_spec(), _result(_batch([R1]), _batch([R2])))
+    message = _load_message(caplog)
+    assert "relation=events mode=overwrite_partition rows=2 batches=2 seconds=" in message
+
+
+def test_empty_load_logs_zero_rows(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    _install(monkeypatch)
+    with caplog.at_level(logging.INFO, logger="balt"):
+        _write_events(_spec(write_mode="append"), _result(_batch([])))
+    message = _load_message(caplog)
+    assert "relation=events mode=append rows=0 batches=1 seconds=" in message
+
+
+def test_batch_progress_is_debug_only(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    _install(monkeypatch)
+    with caplog.at_level(logging.DEBUG, logger="balt"):
+        _write_events(_spec(write_mode="append"), _result(_batch([R1]), _batch([R2])))
+    records = [record for record in caplog.records if record.name.startswith("balt")]
+    debug = [record for record in records if record.levelno == logging.DEBUG]
+    assert len([record for record in records if record.levelno == logging.INFO]) == 1
+    assert len(debug) == 2
+    assert all("load progress relation=events batch=" in record.getMessage() for record in debug)

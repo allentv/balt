@@ -97,7 +97,10 @@ export default withMermaid(
         {
           text: 'Guides',
           collapsed: false,
-          items: [{text: 'Running in orchestrators', link: '/docs/guides/orchestration'}],
+          items: [
+            {text: 'Running in orchestrators', link: '/docs/guides/orchestration'},
+            {text: 'Logging', link: '/docs/logging'},
+          ],
         },
         {
           text: 'Reference',

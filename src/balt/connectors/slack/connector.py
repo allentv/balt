@@ -22,6 +22,7 @@ batches of 10,000 for deterministic reruns.
 """
 
 import json
+import logging
 import urllib.parse
 import urllib.request
 from collections.abc import Callable, Iterator, Mapping
@@ -113,6 +114,8 @@ class SlackConnector:
         return tuple(definition.spec for definition in self._bindings.values())
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         definition = self._resolve(stream)
         # An explicit constructor argument (including empty string) wins over
         # the environment; a missing value names the variable either way.

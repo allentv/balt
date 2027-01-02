@@ -25,6 +25,7 @@ injectable ``transport=`` seam (core stays pyarrow + pydantic-settings).
 """
 
 import json
+import logging
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -227,6 +228,8 @@ class NavanConnector:
         return (TRANSACTIONS_SPEC, AUDIT_LOGS_SPEC)
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         spec = self._resolve(stream)
         client_id, client_secret, region = self._config()
         token = self._fetch_token(client_id, client_secret, region)

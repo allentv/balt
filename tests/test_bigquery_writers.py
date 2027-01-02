@@ -10,6 +10,7 @@ ordering (SPEC 5.10).
 """
 
 import io
+import logging
 import subprocess
 import sys
 from collections.abc import Callable, Iterator
@@ -509,3 +510,55 @@ def test_project_and_location_come_from_arguments_never_environment(
     )
     write_bigquery(_spec(write_mode="append"), _result(_batch([R1])), table="balt.events")
     assert client.seen == [("arg-project", "arg-region"), (None, None)]
+
+
+# --- Load lifecycle logging (add-stdlib-logging 2.2) -------------------------
+
+
+def _load_message(caplog: pytest.LogCaptureFixture) -> str:
+    """Assert the load emitted exactly one balt.* INFO record; return its message."""
+    records = [record for record in caplog.records if record.name.startswith("balt")]
+    assert len(records) == 1, [record.getMessage() for record in records]
+    record = records[0]
+    assert record.levelno == logging.INFO
+    assert record.name.startswith("balt.")
+    message = record.getMessage()
+    seconds = message.partition("seconds=")[2]
+    assert seconds and float(seconds) >= 0, message
+    return message
+
+
+def test_completed_load_logs_one_info_record(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    _install(monkeypatch)
+    with caplog.at_level(logging.INFO, logger="balt"):
+        write_bigquery(
+            _spec(write_mode="append"), _result(_batch([R1]), _batch([R2])), table="balt.events"
+        )
+    message = _load_message(caplog)
+    assert "relation=balt.events mode=append rows=2 batches=2 seconds=" in message
+
+
+def test_empty_load_logs_zero_rows(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    _install(monkeypatch)
+    with caplog.at_level(logging.INFO, logger="balt"):
+        write_bigquery(_spec(write_mode="append"), _result(_batch([])), table="balt.events")
+    message = _load_message(caplog)
+    assert "relation=balt.events mode=append rows=0 batches=1 seconds=" in message
+
+
+def test_no_per_batch_record_even_at_debug(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    # The materialized BigQuery path has no per-batch loop: even a DEBUG host
+    # sees exactly the one completion record.
+    _install(monkeypatch)
+    with caplog.at_level(logging.DEBUG, logger="balt"):
+        write_bigquery(
+            _spec(write_mode="append"), _result(_batch([R1]), _batch([R2])), table="balt.events"
+        )
+    message = _load_message(caplog)
+    assert "relation=balt.events mode=append rows=2 batches=2 seconds=" in message

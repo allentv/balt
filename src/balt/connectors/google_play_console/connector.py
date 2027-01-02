@@ -34,6 +34,7 @@ failed page.
 """
 
 import json
+import logging
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -173,6 +174,8 @@ class GooglePlayConsoleConnector:
         return tuple(definition.spec for definition in self._bindings.values())
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         definition = self._resolve(stream)
         package_name, access_token = self._config()
         transport = self._transport if self._transport is not None else _urllib_transport

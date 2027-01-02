@@ -33,6 +33,7 @@ in-process retry — the orchestrator re-runs the same window.
 """
 
 import json
+import logging
 import re
 import urllib.error
 import urllib.parse
@@ -223,6 +224,8 @@ class SquareConnector:
         return (PAYMENTS_SPEC, ORDERS_SPEC, CUSTOMERS_SPEC, CATALOG_SPEC)
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         spec = self._resolve(stream)
         base_url, token, location_ids, api_version = self._config()
         headers = {

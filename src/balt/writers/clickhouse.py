@@ -36,15 +36,20 @@ mutation, an unpartitioned overwrite still truncates, and empty ``append``/
 ``merge`` insert nothing.
 """
 
+import logging
 import re
+from time import perf_counter
 from typing import Any
 from urllib.parse import urlparse
 
 import pyarrow as pa
 
+from balt._log import log_load_completed, table_counts
 from balt.contracts import ExtractResult, StreamSpec, as_batch_reader, to_table
 
 __all__ = ["write_clickhouse"]
+
+logger = logging.getLogger(__name__)
 
 _IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*\Z")
 
@@ -94,30 +99,42 @@ def write_clickhouse(
     is used only by ``overwrite_partition``; see the module docstring for the
     mode, empty-load, eventual-merge, and statement-atomicity contract.
     """
+    started = perf_counter()
     _dsn(dsn)
     ident = _relation(table)
     client = _client(dsn)
     try:
         client.command(_create_table_sql(ident, spec))
         if spec.write_mode == "append" and not spec.partition_by:
-            _append_streaming(client, ident, spec, result)
+            rows, batches = _append_streaming(client, ident, spec, result, table)
         else:
-            _load_materialized(client, ident, spec, to_table(spec, result), predicate)
+            data = to_table(spec, result)
+            rows, batches = table_counts(data)
+            _load_materialized(client, ident, spec, data, predicate)
+        log_load_completed(logger, table, spec.write_mode, rows, batches, perf_counter() - started)
     finally:
         client.close()
 
 
-def _append_streaming(client: Any, ident: str, spec: StreamSpec, result: ExtractResult) -> None:
-    """Unpartitioned append: one ``insert_arrow`` per Arrow batch, no deletes."""
+def _append_streaming(
+    client: Any, ident: str, spec: StreamSpec, result: ExtractResult, table: str
+) -> tuple[int, int]:
+    """Unpartitioned append: one ``insert_arrow`` per Arrow batch; return (rows, batches)."""
     columns = [field.name for field in spec.schema]
     reader = as_batch_reader(spec, result)
+    rows = 0
+    batches = 0
     try:
         for batch in reader:
+            rows += batch.num_rows
+            batches += 1
+            logger.debug("load progress relation=%s batch=%d rows=%d", table, batches, rows)
             if batch.num_rows:
                 # Project onto the declared columns: extra data columns are never written.
                 client.insert_arrow(ident, batch.select(columns))
     finally:
         reader.close()
+    return rows, batches
 
 
 def _load_materialized(

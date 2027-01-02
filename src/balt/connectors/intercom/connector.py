@@ -30,6 +30,7 @@ deterministic reruns.
 """
 
 import json
+import logging
 import urllib.error
 import urllib.request
 from collections.abc import Callable, Iterator
@@ -139,6 +140,8 @@ class IntercomConnector:
         return (CONVERSATIONS_SPEC,)
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         spec = self._resolve(stream)
         token, base_url = self._config()
         endpoint = base_url.rstrip("/") + _SEARCH_PATH

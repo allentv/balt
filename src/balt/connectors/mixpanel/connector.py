@@ -36,6 +36,7 @@ detail and never emit a partial batch; 429 is raised, never retried in place
 
 import base64
 import json
+import logging
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -159,6 +160,8 @@ class MixpanelConnector:
         return (EVENTS_SPEC,)
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         spec = self._resolve(stream)
         username, secret, project_id, host = self._config()
         url = _export_url(host, project_id, window)

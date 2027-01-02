@@ -33,6 +33,7 @@ the endpoint. No dependency beyond core pyarrow + pydantic-settings.
 """
 
 import json
+import logging
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -178,6 +179,8 @@ class StatsigConnector:
         return (GATES_SPEC, CONFIGS_SPEC, AUDIT_LOGS_SPEC)
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         spec = self._resolve(stream)
         api_key = self._config()
         headers = {

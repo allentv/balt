@@ -35,6 +35,7 @@ import base64
 import gzip
 import io
 import json
+import logging
 import re
 import urllib.error
 import urllib.parse
@@ -172,6 +173,8 @@ class AmplitudeConnector:
         return (EVENTS_SPEC,)
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         spec = self._resolve(stream)
         api_key, secret_key, host = self._config()
         # The span guard runs before any request so an oversized window fails fast.

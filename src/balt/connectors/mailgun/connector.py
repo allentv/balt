@@ -35,6 +35,7 @@ status, endpoint, and the API's own error message; malformed payloads raise
 
 import base64
 import json
+import logging
 import math
 import urllib.error
 import urllib.parse
@@ -205,6 +206,8 @@ class MailgunConnector:
         return (EVENTS_SPEC, MESSAGES_SPEC)
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         spec = self._resolve(stream)
         api_key, domain, api_base = self._config()
         plan = _PLANS[spec.name]

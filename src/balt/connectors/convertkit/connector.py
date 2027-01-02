@@ -37,6 +37,7 @@ transport-level failures become a chained ``ConnectionError``.
 """
 
 import json
+import logging
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -140,6 +141,8 @@ class ConvertKitConnector:
         return (SUBSCRIBERS_SPEC, CAMPAIGNS_SPEC)
 
     def extract(self, stream: str, window: ExtractWindow) -> Iterator[pa.RecordBatch]:
+        logger = logging.getLogger(__name__)
+        logger.info("extract stream=%s window=%s..%s", stream, window.start, window.end)
         spec = self._resolve(stream)
         api_key = self._config()
         headers = {"X-Kit-Api-Key": api_key, "Accept": "application/json"}

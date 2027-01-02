@@ -41,15 +41,20 @@ page of 100 rows with the ``%s`` paramstyle — the same page-at-a-time shape
 statement cache exactly like ``execute_values`` does.
 """
 
+import logging
 import re
+from time import perf_counter
 from typing import Any
 from urllib.parse import urlparse
 
 import pyarrow as pa
 
+from balt._log import log_load_completed, table_counts
 from balt.contracts import ExtractResult, StreamSpec, as_batch_reader, to_table
 
 __all__ = ["write_postgres"]
+
+logger = logging.getLogger(__name__)
 
 # One INSERT page per execute keeps parameter counts far below the wire
 # protocol's 65535-bind limit (the same page default as psycopg's
@@ -96,6 +101,7 @@ def write_postgres(
     is used only by ``overwrite_partition``; see the module docstring for the
     mode, empty-load, primary-key, and UTC-storage contract.
     """
+    started = perf_counter()
     psycopg = _driver()
     connection = psycopg.connect(_dsn(dsn))
     try:
@@ -109,10 +115,13 @@ def write_postgres(
         cursor.execute(create_sql)
         connection.autocommit = False
         if spec.write_mode == "append" and not spec.partition_by:
-            _append_streaming(cursor, ident, spec, result)
+            rows, batches = _append_streaming(cursor, ident, spec, result, table)
         else:
-            _load_materialized(cursor, ident, spec, to_table(spec, result), predicate)
+            data = to_table(spec, result)
+            rows, batches = table_counts(data)
+            _load_materialized(cursor, ident, spec, data, predicate)
         connection.commit()
+        log_load_completed(logger, table, spec.write_mode, rows, batches, perf_counter() - started)
     except BaseException:
         connection.rollback()
         raise
@@ -120,15 +129,23 @@ def write_postgres(
         connection.close()
 
 
-def _append_streaming(cursor: Any, ident: str, spec: StreamSpec, result: ExtractResult) -> None:
-    """Unpartitioned append: one paged INSERT per Arrow batch, no deletes."""
+def _append_streaming(
+    cursor: Any, ident: str, spec: StreamSpec, result: ExtractResult, table: str
+) -> tuple[int, int]:
+    """Unpartitioned append: one paged INSERT per Arrow batch; return (rows, batches)."""
     columns = [field.name for field in spec.schema]
     reader = as_batch_reader(spec, result)
+    rows = 0
+    batches = 0
     try:
         for batch in reader:
+            rows += batch.num_rows
+            batches += 1
+            logger.debug("load progress relation=%s batch=%d rows=%d", table, batches, rows)
             _insert(cursor, ident, columns, _tuples(batch.to_pylist(), columns))
     finally:
         reader.close()
+    return rows, batches
 
 
 def _load_materialized(
